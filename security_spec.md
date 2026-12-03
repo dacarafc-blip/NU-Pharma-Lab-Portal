@@ -4,22 +4,20 @@
 
 1. **Strict Ownership & PII Isolation (`/users/{userId}`)**:
    - Every document in `/users/{userId}` stores Personally Identifiable Information (`email`, `fullName`, `studentNumber`).
-   - Only the authenticated user whose `request.auth.uid == userId` may `get`, `create`, `update`, or `delete` their own document.
-   - `list` is permanently denied (`allow list: if false;`) to prevent user account enumeration or scraping.
-2. **Verified Identity Enforcement**:
-   - All write operations (`create`, `update`, `delete`) require `request.auth != null && request.auth.token.email_verified == true`.
-   - `uid` in the document body must strictly match both `request.auth.uid` and the `{userId}` path parameter.
-   - `email` in the document body must strictly match `request.auth.token.email`.
-3. **Immutable Identity & Temporal Integrity**:
-   - `uid`, `email`, and `createdAt` are immutable after creation.
-   - `createdAt` must equal `request.time` on `create`.
-   - `updatedAt` must equal `request.time` on both `create` and `update`.
-4. **Volumetric & Schema Strictness (Anti-Shadow-Field & Anti-DoW)**:
-   - Every document must contain the exact 9 allowed keys (`hasAll` + `hasOnly`).
-   - Every string field enforces strict `minLength`/`maxLength` boundaries and regex validation where applicable (`uid`, `studentNumber`).
-   - Document path ID `{userId}` is validated via `isValidId(userId)` (`<= 128` chars, `^[a-zA-Z0-9_\-]+$`).
-   - `programTrack` is restricted to the 3 allowed curriculum strings.
-5. **Default Deny Catch-All**:
+   - Only the authenticated owner (`request.auth.uid == userId`) may `get`, `create`, `update`, or `delete` their own document. `list` is permanently denied (`allow list: if false;`).
+2. **Master Gate & Relational Sync (`/users/{userId}/labAttempts/{attemptId}`)**:
+   - A `LabAttempt` cannot be created, read, updated, or deleted unless the parent profile document `/users/{userId}` exists and belongs to `request.auth.uid`.
+   - `allow list` strictly evaluates `isSignedIn() && isOwner(userId) && resource.data.userId == request.auth.uid;` without calling `get()`/`exists()` to prevent O(n) read cost explosions.
+3. **Terminal State Locking for Graded Submissions**:
+   - Once a `LabAttempt` reaches `status == 'locked'`, no subsequent `update` or `delete` is permitted.
+   - Any attempt transitioning to or created with `status == 'locked'` must supply a valid `CHK-XXXX-XXXX` checksum.
+4. **Verified Identity, Immutable Fields & Temporal Integrity**:
+   - All writes require `request.auth != null && request.auth.token.email_verified == true`.
+   - `uid`/`userId`, `email`, `attemptId`, `experimentId`, `mode`, `datasetCode`, and `createdAt` are immutable after creation.
+   - `createdAt == request.time` on `create`; `updatedAt == request.time` on both `create` and `update`.
+5. **Volumetric & Schema Strictness (Anti-Shadow-Field & Anti-DoW)**:
+   - Exact key allowlists (`hasAll` + `hasOnly`), integer score bounds (`0..100`), bounded `sectionSummary` map (`<= 20` keys), strict string lengths, and regex guards on IDs, `datasetCode`, `checksum`, and `studentNumber`.
+6. **Default Deny Catch-All**:
    - Any unmatched collection or path is explicitly denied for all reads and writes.
 
 ## 2. The "Dirty Dozen" Adversarial Payloads
@@ -28,13 +26,13 @@
 |---|---|---|---|---|
 | 1 | Unauthenticated Read | `GET /users/user_alice` | `auth: null` | `PERMISSION_DENIED` |
 | 2 | Cross-User PII Leak | `GET /users/user_alice` | `auth: { uid: "user_bob", email_verified: true }` | `PERMISSION_DENIED` |
-| 3 | Collection Enumeration | `LIST /users` | `auth: { uid: "user_alice", email_verified: true }` | `PERMISSION_DENIED` |
-| 4 | Unverified Email Write | `CREATE /users/user_alice` | `auth: { uid: "user_alice", email: "alice@nu.edu.ph", email_verified: false }` | `PERMISSION_DENIED` |
-| 5 | Identity Spoofing (UID Mismatch) | `CREATE /users/user_alice` | `{ uid: "user_bob", email: "alice@nu.edu.ph", ... }` as `user_alice` | `PERMISSION_DENIED` |
-| 6 | Email Spoofing | `CREATE /users/user_alice` | `{ uid: "user_alice", email: "dean@nu.edu.ph", ... }` as `alice@nu.edu.ph` | `PERMISSION_DENIED` |
-| 7 | Shadow Field / Privilege Escalation | `CREATE /users/user_alice` | Valid fields + `{ role: "admin", isVerified: true }` | `PERMISSION_DENIED` |
-| 8 | Timestamp Forgery | `CREATE /users/user_alice` | `{ ..., createdAt: Timestamp(2020-01-01), updatedAt: Timestamp(2020-01-01) }` | `PERMISSION_DENIED` |
-| 9 | Immutable Field Tampering | `UPDATE /users/user_alice` | Changing `email` or `createdAt` or `uid` | `PERMISSION_DENIED` |
-| 10 | Value Poisoning (Oversized String) | `UPDATE /users/user_alice` | `{ fullName: "A".repeat(200), updatedAt: request.time }` | `PERMISSION_DENIED` |
-| 11 | Invalid Regex / Enum Poisoning | `UPDATE /users/user_alice` | `{ studentNumber: "<script>alert(1)</script>", programTrack: "AdminTrack" }` | `PERMISSION_DENIED` |
-| 12 | Path ID Poisoning | `CREATE /users/../../../evil` | Invalid `{userId}` containing disallowed path characters or >128 chars | `PERMISSION_DENIED` |
+| 3 | Users Enumeration | `LIST /users` | `auth: { uid: "user_alice", email_verified: true }` | `PERMISSION_DENIED` |
+| 4 | Unverified Email Write | `CREATE /users/user_alice` | `email_verified: false` | `PERMISSION_DENIED` |
+| 5 | Shadow Field / Role Escalation | `CREATE /users/user_alice` | Valid fields + `{ role: "admin" }` | `PERMISSION_DENIED` |
+| 6 | Cross-User Attempt Access | `GET /users/user_alice/labAttempts/EXP1-2026-1001` | `auth: user_bob` | `PERMISSION_DENIED` |
+| 7 | Orphaned Attempt (Master Gate) | `CREATE /users/user_ghost/labAttempts/EXP1-2026-1002` | Parent `/users/user_ghost` does not exist | `PERMISSION_DENIED` |
+| 8 | Terminal State Tampering | `UPDATE /users/user_alice/labAttempts/EXP1-2026-1001` | Modifying `overallScore` after `existing.status == 'locked'` | `PERMISSION_DENIED` |
+| 9 | Locked Attempt Deletion | `DELETE /users/user_alice/labAttempts/EXP1-2026-1001` | Deleting a `locked` graded submission | `PERMISSION_DENIED` |
+| 10 | Score Overflow & Invalid Enum | `CREATE /users/user_alice/labAttempts/EXP1-2026-1003` | `{ overallScore: 150, experimentId: "exp99_hack" }` | `PERMISSION_DENIED` |
+| 11 | Locked Without Checksum | `UPDATE /users/user_alice/labAttempts/EXP1-2026-1004` | `{ status: "locked", checksum: "" }` | `PERMISSION_DENIED` |
+| 12 | Immutable Field / Timestamp Forgery | `UPDATE /users/user_alice/labAttempts/EXP1-2026-1004` | Changing `mode` from `guided` to `graded` or forging `createdAt` | `PERMISSION_DENIED` |

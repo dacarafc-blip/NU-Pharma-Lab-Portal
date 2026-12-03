@@ -77,6 +77,249 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "LabAttempt": {
+      "title": "LabAttempt",
+      "description": "Student virtual laboratory attempt storing progress checkpoints, rubric scores, checksum, and immutable locked graded state.",
+      "type": "object",
+      "properties": {
+        "attemptId": {
+          "type": "string",
+          "description": "Unique validated attempt identifier matching the document ID.",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Immutable owner Firebase Auth UID matching the parent user document.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "experimentId": {
+          "type": "string",
+          "description": "Normalized experiment identifier.",
+          "enum": [
+            "exp1_separation_tlc",
+            "exp3_acetanilide"
+          ],
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "experimentTitle": {
+          "type": "string",
+          "description": "Human-readable experiment title.",
+          "minLength": 4,
+          "maxLength": 140
+        },
+        "mode": {
+          "type": "string",
+          "description": "Laboratory assessment mode.",
+          "enum": [
+            "guided",
+            "graded"
+          ],
+          "minLength": 6,
+          "maxLength": 6
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle status of the lab attempt; locked is terminal and immutable.",
+          "enum": [
+            "in_progress",
+            "completed",
+            "locked"
+          ],
+          "minLength": 6,
+          "maxLength": 12
+        },
+        "datasetCode": {
+          "type": "string",
+          "description": "Randomized gravimetric/chromatography dataset identifier.",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "checksum": {
+          "type": "string",
+          "description": "Tamper-evident submission checksum (empty while in_progress, required when locked).",
+          "minLength": 0,
+          "maxLength": 32,
+          "pattern": "^(|CHK-[A-Z0-9]{4}-[A-Z0-9]{4})$"
+        },
+        "progressPercent": {
+          "type": "integer",
+          "description": "Overall completion percentage from 0 to 100."
+        },
+        "proceduralScore": {
+          "type": "integer",
+          "description": "Procedural technique score from 0 to 100."
+        },
+        "safetyScore": {
+          "type": "integer",
+          "description": "Laboratory safety compliance score from 0 to 100."
+        },
+        "overallScore": {
+          "type": "integer",
+          "description": "Weighted overall rubric score from 0 to 100."
+        },
+        "elapsedSeconds": {
+          "type": "integer",
+          "description": "Elapsed attempt timer in seconds (0 to 86400)."
+        },
+        "sectionSummary": {
+          "type": "object",
+          "description": "Compact native map of structured section summary values."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when the attempt was first saved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest sync or lock."
+        }
+      },
+      "required": [
+        "attemptId",
+        "userId",
+        "experimentId",
+        "experimentTitle",
+        "mode",
+        "status",
+        "datasetCode",
+        "checksum",
+        "progressPercent",
+        "proceduralScore",
+        "safetyScore",
+        "overallScore",
+        "elapsedSeconds",
+        "sectionSummary",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SimulatorLog": {
+      "title": "SimulatorLog",
+      "description": "Append-only simulator usage audit entry readable exclusively by the administrator.",
+      "type": "object",
+      "properties": {
+        "logId": {
+          "type": "string",
+          "description": "Unique validated log identifier matching the document ID.",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID of the user who used the simulator.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email address of the simulator user.",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Student display name at the time of simulator usage.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "studentNumber": {
+          "type": "string",
+          "description": "Student ID number if registered, or empty string.",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "courseSection": {
+          "type": "string",
+          "description": "Student course/year/section if registered, or empty string.",
+          "minLength": 0,
+          "maxLength": 60
+        },
+        "experimentId": {
+          "type": "string",
+          "description": "Normalized simulator experiment ID.",
+          "enum": [
+            "exp1_separation_tlc",
+            "exp3_acetanilide"
+          ],
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "experimentTitle": {
+          "type": "string",
+          "description": "Experiment display title.",
+          "minLength": 4,
+          "maxLength": 140
+        },
+        "eventType": {
+          "type": "string",
+          "description": "Lifecycle event recorded for simulator usage.",
+          "enum": [
+            "opened",
+            "progress_saved",
+            "graded_locked"
+          ],
+          "minLength": 6,
+          "maxLength": 20
+        },
+        "mode": {
+          "type": "string",
+          "description": "Simulator mode during the event.",
+          "enum": [
+            "guided",
+            "graded"
+          ],
+          "minLength": 6,
+          "maxLength": 6
+        },
+        "datasetCode": {
+          "type": "string",
+          "description": "Active dataset identifier.",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "progressPercent": {
+          "type": "integer",
+          "description": "Completion percentage at the time of the event (0 to 100)."
+        },
+        "overallScore": {
+          "type": "integer",
+          "description": "Overall rubric score at the time of the event (0 to 100)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when the usage event was logged."
+        }
+      },
+      "required": [
+        "logId",
+        "userId",
+        "userEmail",
+        "studentName",
+        "studentNumber",
+        "courseSection",
+        "experimentId",
+        "experimentTitle",
+        "eventType",
+        "mode",
+        "datasetCode",
+        "progressPercent",
+        "overallScore",
+        "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -85,6 +328,18 @@
         "$ref": "#/entities/UserAccount"
       },
       "description": "Private owner-only user account profiles containing verified student identity and lab metadata."
+    },
+    "/users/{userId}/labAttempts/{attemptId}": {
+      "schema": {
+        "$ref": "#/entities/LabAttempt"
+      },
+      "description": "Owner-scoped virtual laboratory progress checkpoints and immutable locked graded attempts."
+    },
+    "/simulatorLogs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/SimulatorLog"
+      },
+      "description": "Append-only simulator usage log written by verified users and readable exclusively by the administrator."
     }
   }
 }

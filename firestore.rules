@@ -33,8 +33,20 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    // Bootstrapped Admin check — enforces verified email to prevent spoofing
+    function isAdmin() {
+      return isSignedIn()
+        && (
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+          || (request.auth.token.email == 'dacarafc@gmail.com' && request.auth.token.email_verified == true)
+        );
+    }
+
+    function hasParentUserProfile(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
     // Validation Blueprint for UserAccount (/users/{userId})
-    // Synchronized verbatim with firebase-blueprint.json constraints
     function isValidUserAccount(data) {
       return data.keys().hasAll([
           'uid',
@@ -105,9 +117,225 @@ service cloud.firestore {
         ]);
     }
 
-    // Private User Account Profiles (PII Strictly Isolated to Owner)
+    // Validation Blueprint for LabAttempt (/users/{userId}/labAttempts/{attemptId})
+    function isValidLabAttempt(data) {
+      return data.keys().hasAll([
+          'attemptId',
+          'userId',
+          'experimentId',
+          'experimentTitle',
+          'mode',
+          'status',
+          'datasetCode',
+          'checksum',
+          'progressPercent',
+          'proceduralScore',
+          'safetyScore',
+          'overallScore',
+          'elapsedSeconds',
+          'sectionSummary',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'attemptId',
+          'userId',
+          'experimentId',
+          'experimentTitle',
+          'mode',
+          'status',
+          'datasetCode',
+          'checksum',
+          'progressPercent',
+          'proceduralScore',
+          'safetyScore',
+          'overallScore',
+          'elapsedSeconds',
+          'sectionSummary',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.attemptId)
+        && data.attemptId.size() >= 3
+        && data.attemptId.size() <= 64
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.experimentId is string
+        && data.experimentId.size() >= 4
+        && data.experimentId.size() <= 40
+        && data.experimentId in ['exp1_separation_tlc', 'exp3_acetanilide']
+        && data.experimentTitle is string
+        && data.experimentTitle.size() >= 4
+        && data.experimentTitle.size() <= 140
+        && data.mode is string
+        && data.mode.size() == 6
+        && data.mode in ['guided', 'graded']
+        && data.status is string
+        && data.status.size() >= 6
+        && data.status.size() <= 12
+        && data.status in ['in_progress', 'completed', 'locked']
+        && data.datasetCode is string
+        && data.datasetCode.size() >= 4
+        && data.datasetCode.size() <= 32
+        && data.datasetCode.matches('^[A-Z0-9\\-]+$')
+        && data.checksum is string
+        && data.checksum.size() <= 32
+        && data.checksum.matches('^(|CHK-[A-Z0-9]{4}-[A-Z0-9]{4})$')
+        && (data.status != 'locked' || (data.checksum.size() == 13 && data.checksum.matches('^CHK-[A-Z0-9]{4}-[A-Z0-9]{4}$')))
+        && data.progressPercent is int
+        && data.progressPercent >= 0
+        && data.progressPercent <= 100
+        && data.proceduralScore is int
+        && data.proceduralScore >= 0
+        && data.proceduralScore <= 100
+        && data.safetyScore is int
+        && data.safetyScore >= 0
+        && data.safetyScore <= 100
+        && data.overallScore is int
+        && data.overallScore >= 0
+        && data.overallScore <= 100
+        && data.elapsedSeconds is int
+        && data.elapsedSeconds >= 0
+        && data.elapsedSeconds <= 86400
+        && data.sectionSummary is map
+        && data.sectionSummary.size() <= 20
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasImmutableAttemptFields() {
+      return incoming().attemptId == existing().attemptId
+        && incoming().userId == existing().userId
+        && incoming().experimentId == existing().experimentId
+        && incoming().experimentTitle == existing().experimentTitle
+        && incoming().mode == existing().mode
+        && incoming().datasetCode == existing().datasetCode
+        && incoming().createdAt == existing().createdAt;
+    }
+
+    function isAttemptProgressUpdate(userId) {
+      return isOwner(userId)
+        && existing().status != 'locked'
+        && incoming().status in ['in_progress', 'completed']
+        && hasImmutableAttemptFields()
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'checksum',
+          'progressPercent',
+          'proceduralScore',
+          'safetyScore',
+          'overallScore',
+          'elapsedSeconds',
+          'sectionSummary',
+          'updatedAt'
+        ]);
+    }
+
+    function isAttemptLockSubmission(userId) {
+      return isOwner(userId)
+        && existing().status != 'locked'
+        && incoming().status == 'locked'
+        && hasImmutableAttemptFields()
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'checksum',
+          'progressPercent',
+          'proceduralScore',
+          'safetyScore',
+          'overallScore',
+          'elapsedSeconds',
+          'sectionSummary',
+          'updatedAt'
+        ]);
+    }
+
+    // Validation Blueprint for SimulatorLog (/simulatorLogs/{logId})
+    function isValidSimulatorLog(data) {
+      return data.keys().hasAll([
+          'logId',
+          'userId',
+          'userEmail',
+          'studentName',
+          'studentNumber',
+          'courseSection',
+          'experimentId',
+          'experimentTitle',
+          'eventType',
+          'mode',
+          'datasetCode',
+          'progressPercent',
+          'overallScore',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'logId',
+          'userId',
+          'userEmail',
+          'studentName',
+          'studentNumber',
+          'courseSection',
+          'experimentId',
+          'experimentTitle',
+          'eventType',
+          'mode',
+          'datasetCode',
+          'progressPercent',
+          'overallScore',
+          'createdAt'
+        ])
+        && isValidId(data.logId)
+        && data.logId.size() >= 3
+        && data.logId.size() <= 64
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.userEmail is string
+        && data.userEmail.size() >= 3
+        && data.userEmail.size() <= 254
+        && data.userEmail == request.auth.token.email
+        && data.studentName is string
+        && data.studentName.size() >= 2
+        && data.studentName.size() <= 120
+        && data.studentNumber is string
+        && data.studentNumber.size() <= 40
+        && data.courseSection is string
+        && data.courseSection.size() <= 60
+        && data.experimentId is string
+        && data.experimentId.size() >= 4
+        && data.experimentId.size() <= 40
+        && data.experimentId in ['exp1_separation_tlc', 'exp3_acetanilide']
+        && data.experimentTitle is string
+        && data.experimentTitle.size() >= 4
+        && data.experimentTitle.size() <= 140
+        && data.eventType is string
+        && data.eventType.size() >= 6
+        && data.eventType.size() <= 20
+        && data.eventType in ['opened', 'progress_saved', 'graded_locked']
+        && data.mode is string
+        && data.mode.size() == 6
+        && data.mode in ['guided', 'graded']
+        && data.datasetCode is string
+        && data.datasetCode.size() >= 4
+        && data.datasetCode.size() <= 32
+        && data.datasetCode.matches('^[A-Z0-9\\-]+$')
+        && data.progressPercent is int
+        && data.progressPercent >= 0
+        && data.progressPercent <= 100
+        && data.overallScore is int
+        && data.overallScore >= 0
+        && data.overallScore <= 100
+        && data.createdAt is timestamp;
+    }
+
+    // Admin registry (read-only for admin check; non-writable by clients)
+    match /admins/{adminId} {
+      allow read, write: if false;
+    }
+
+    // Private User Account Profiles (PII Strictly Isolated to Owner or Admin)
     match /users/{userId} {
-      allow get: if isSignedIn() && isValidId(userId) && isOwner(userId);
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
       allow list: if false;
 
       allow create: if isSignedIn()
@@ -131,6 +359,67 @@ service cloud.firestore {
         && isVerifiedUser()
         && isValidId(userId)
         && isOwner(userId);
+
+      // Owner-Scoped Virtual Lab Attempts Subcollection (Master Gate + Terminal State Lock)
+      match /labAttempts/{attemptId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(attemptId)
+          && (isOwner(userId) || isAdmin())
+          && hasParentUserProfile(userId);
+
+        // Secure list query without get()/exists() cost explosion
+        allow list: if isSignedIn()
+          && isOwner(userId)
+          && resource.data.userId == request.auth.uid;
+
+        allow create: if isSignedIn()
+          && isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(attemptId)
+          && isValidLabAttempt(incoming())
+          && isOwner(userId)
+          && incoming().attemptId == attemptId
+          && incoming().userId == userId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentUserProfile(userId);
+
+        allow update: if isSignedIn()
+          && isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(attemptId)
+          && isValidLabAttempt(incoming())
+          && (
+            isAttemptProgressUpdate(userId) ||
+            isAttemptLockSubmission(userId)
+          )
+          && hasParentUserProfile(userId);
+
+        allow delete: if isSignedIn()
+          && isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(attemptId)
+          && isOwner(userId)
+          && existing().status != 'locked'
+          && hasParentUserProfile(userId);
+      }
+    }
+
+    // Admin-Only Simulator Usage Log (Append-Only by Verified Users; Readable Only by Admin)
+    match /simulatorLogs/{logId} {
+      allow get: if isSignedIn() && isValidId(logId) && isAdmin();
+      allow list: if isSignedIn() && request.auth.token.email == 'dacarafc@gmail.com' && request.auth.token.email_verified == true;
+
+      allow create: if isSignedIn()
+        && isVerifiedUser()
+        && isValidId(logId)
+        && isValidSimulatorLog(incoming())
+        && incoming().logId == logId
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(logId) && isAdmin();
     }
   }
 }

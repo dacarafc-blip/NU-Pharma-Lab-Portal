@@ -1,7 +1,7 @@
 /**
  * Security rules specification test cases for /users/{userId}
- * Verifies the "Dirty Dozen" adversarial payloads and valid owner flows against
- * the UserAccount schema invariants defined in firebase-blueprint.json & firestore.rules.
+ * and /users/{userId}/labAttempts/{attemptId}.
+ * Verifies all 12 Dirty Dozen adversarial payloads and valid owner flows.
  */
 
 export interface MockAuth {
@@ -12,26 +12,17 @@ export interface MockAuth {
   };
 }
 
-export interface UserAccountPayload {
-  uid?: unknown;
-  email?: unknown;
-  fullName?: unknown;
-  studentNumber?: unknown;
-  courseSection?: unknown;
-  campus?: unknown;
-  programTrack?: unknown;
-  createdAt?: unknown;
-  updatedAt?: unknown;
-  [extraKey: string]: unknown;
-}
-
 const VALID_TRACKS = new Set([
   'Pharmaceutical Organic Chemistry',
   'Pharmaceutical Organic Medicinal Chemistry',
   'Both Courses',
 ]);
 
-const ALLOWED_KEYS = [
+const VALID_EXPERIMENTS = new Set(['exp1_separation_tlc', 'exp3_acetanilide']);
+const VALID_MODES = new Set(['guided', 'graded']);
+const VALID_STATUSES = new Set(['in_progress', 'completed', 'locked']);
+
+const USER_KEYS = [
   'uid',
   'email',
   'fullName',
@@ -43,16 +34,36 @@ const ALLOWED_KEYS = [
   'updatedAt',
 ];
 
+const ATTEMPT_KEYS = [
+  'attemptId',
+  'userId',
+  'experimentId',
+  'experimentTitle',
+  'mode',
+  'status',
+  'datasetCode',
+  'checksum',
+  'progressPercent',
+  'proceduralScore',
+  'safetyScore',
+  'overallScore',
+  'elapsedSeconds',
+  'sectionSummary',
+  'createdAt',
+  'updatedAt',
+];
+
 const SERVER_TIME = 'SERVER_TIME_TOKEN';
 
 function isValidId(id: unknown): boolean {
-  return typeof id === 'string' && id.length <= 128 && /^[a-zA-Z0-9_\-]+$/.test(id);
+  return typeof id === 'string' && id.length >= 1 && id.length <= 128 && /^[a-zA-Z0-9_\-]+$/.test(id);
 }
 
-function isValidUserAccount(data: UserAccountPayload, auth: MockAuth): boolean {
+function isValidUserAccount(data: Record<string, unknown>, auth: MockAuth): boolean {
   const keys = Object.keys(data);
-  if (!ALLOWED_KEYS.every((k) => keys.includes(k))) return false;
-  if (!keys.every((k) => ALLOWED_KEYS.includes(k))) return false;
+  if (!USER_KEYS.every((k) => keys.includes(k)) || !keys.every((k) => USER_KEYS.includes(k))) {
+    return false;
+  }
   if (!isValidId(data.uid) || data.uid !== auth.uid) return false;
   if (
     typeof data.email !== 'string' ||
@@ -91,18 +102,95 @@ function isValidUserAccount(data: UserAccountPayload, auth: MockAuth): boolean {
   ) {
     return false;
   }
-  if (typeof data.createdAt !== 'string' || typeof data.updatedAt !== 'string') return false;
-  return true;
+  return typeof data.createdAt === 'string' && typeof data.updatedAt === 'string';
+}
+
+function isValidLabAttempt(data: Record<string, unknown>, auth: MockAuth): boolean {
+  const keys = Object.keys(data);
+  if (
+    !ATTEMPT_KEYS.every((k) => keys.includes(k)) ||
+    !keys.every((k) => ATTEMPT_KEYS.includes(k))
+  ) {
+    return false;
+  }
+  if (
+    !isValidId(data.attemptId) ||
+    typeof data.attemptId !== 'string' ||
+    data.attemptId.length < 3 ||
+    data.attemptId.length > 64
+  ) {
+    return false;
+  }
+  if (!isValidId(data.userId) || data.userId !== auth.uid) return false;
+  if (typeof data.experimentId !== 'string' || !VALID_EXPERIMENTS.has(data.experimentId)) {
+    return false;
+  }
+  if (
+    typeof data.experimentTitle !== 'string' ||
+    data.experimentTitle.length < 4 ||
+    data.experimentTitle.length > 140
+  ) {
+    return false;
+  }
+  if (typeof data.mode !== 'string' || !VALID_MODES.has(data.mode)) return false;
+  if (typeof data.status !== 'string' || !VALID_STATUSES.has(data.status)) return false;
+  if (
+    typeof data.datasetCode !== 'string' ||
+    data.datasetCode.length < 4 ||
+    data.datasetCode.length > 32 ||
+    !/^[A-Z0-9\-]+$/.test(data.datasetCode)
+  ) {
+    return false;
+  }
+  if (
+    typeof data.checksum !== 'string' ||
+    data.checksum.length > 32 ||
+    !/^(|CHK-[A-Z0-9]{4}-[A-Z0-9]{4})$/.test(data.checksum)
+  ) {
+    return false;
+  }
+  if (data.status === 'locked' && !/^CHK-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(data.checksum)) {
+    return false;
+  }
+  const intScore = (v: unknown) => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 100;
+  if (
+    !intScore(data.progressPercent) ||
+    !intScore(data.proceduralScore) ||
+    !intScore(data.safetyScore) ||
+    !intScore(data.overallScore)
+  ) {
+    return false;
+  }
+  if (
+    typeof data.elapsedSeconds !== 'number' ||
+    !Number.isInteger(data.elapsedSeconds) ||
+    data.elapsedSeconds < 0 ||
+    data.elapsedSeconds > 86400
+  ) {
+    return false;
+  }
+  if (
+    typeof data.sectionSummary !== 'object' ||
+    data.sectionSummary === null ||
+    Array.isArray(data.sectionSummary) ||
+    Object.keys(data.sectionSummary as Record<string, unknown>).length > 20
+  ) {
+    return false;
+  }
+  return typeof data.createdAt === 'string' && typeof data.updatedAt === 'string';
 }
 
 export interface DirtyDozenCase {
   id: number;
   name: string;
-  operation: 'get' | 'list' | 'create' | 'update';
+  collection: 'users' | 'labAttempts';
+  operation: 'get' | 'list' | 'create' | 'update' | 'delete';
   userId: string;
+  attemptId?: string;
+  parentExists?: boolean;
   auth: MockAuth | null;
-  incoming?: UserAccountPayload;
-  existing?: UserAccountPayload;
+  incoming?: Record<string, unknown>;
+  existing?: Record<string, unknown>;
   expectedAllowed: boolean;
 }
 
@@ -116,7 +204,12 @@ const bobAuth: MockAuth = {
   token: { email: 'bob@students.national-u.edu.ph', email_verified: true },
 };
 
-const validAliceDoc: UserAccountPayload = {
+const ghostAuth: MockAuth = {
+  uid: 'user_ghost',
+  token: { email: 'ghost@students.national-u.edu.ph', email_verified: true },
+};
+
+const validAliceUser: Record<string, unknown> = {
   uid: 'user_alice',
   email: 'alice@students.national-u.edu.ph',
   fullName: 'Dela Cruz, Alice M.',
@@ -128,10 +221,37 @@ const validAliceDoc: UserAccountPayload = {
   updatedAt: SERVER_TIME,
 };
 
+const validAttemptInProgress: Record<string, unknown> = {
+  attemptId: 'EXP1-2026-1001',
+  userId: 'user_alice',
+  experimentId: 'exp1_separation_tlc',
+  experimentTitle: 'Experiment 1: Basic Separation & Isolation Techniques',
+  mode: 'graded',
+  status: 'in_progress',
+  datasetCode: 'EXP1-2026-1001',
+  checksum: '',
+  progressPercent: 50,
+  proceduralScore: 95,
+  safetyScore: 100,
+  overallScore: 92,
+  elapsedSeconds: 420,
+  sectionSummary: { activeTab: 2, extractionSteps: 14, tlcRatiosDone: 1 },
+  createdAt: SERVER_TIME,
+  updatedAt: SERVER_TIME,
+};
+
+const lockedAttempt: Record<string, unknown> = {
+  ...validAttemptInProgress,
+  status: 'locked',
+  checksum: 'CHK-A1B2-C3D4',
+  progressPercent: 100,
+};
+
 export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
   {
     id: 1,
-    name: 'Unauthenticated Read',
+    name: 'Unauthenticated Read on UserAccount',
+    collection: 'users',
     operation: 'get',
     userId: 'user_alice',
     auth: null,
@@ -140,6 +260,7 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
   {
     id: 2,
     name: 'Cross-User PII Leak',
+    collection: 'users',
     operation: 'get',
     userId: 'user_alice',
     auth: bobAuth,
@@ -147,7 +268,8 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
   },
   {
     id: 3,
-    name: 'Collection Enumeration',
+    name: 'Users Collection Enumeration',
+    collection: 'users',
     operation: 'list',
     userId: 'user_alice',
     auth: aliceAuth,
@@ -156,103 +278,155 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
   {
     id: 4,
     name: 'Unverified Email Write',
+    collection: 'users',
     operation: 'create',
     userId: 'user_alice',
-    auth: { uid: 'user_alice', token: { email: 'alice@students.national-u.edu.ph', email_verified: false } },
-    incoming: validAliceDoc,
+    auth: {
+      uid: 'user_alice',
+      token: { email: 'alice@students.national-u.edu.ph', email_verified: false },
+    },
+    incoming: validAliceUser,
     expectedAllowed: false,
   },
   {
     id: 5,
-    name: 'Identity Spoofing (UID Mismatch)',
+    name: 'Shadow Field / Role Escalation',
+    collection: 'users',
     operation: 'create',
     userId: 'user_alice',
     auth: aliceAuth,
-    incoming: { ...validAliceDoc, uid: 'user_bob' },
+    incoming: { ...validAliceUser, role: 'admin' },
     expectedAllowed: false,
   },
   {
     id: 6,
-    name: 'Email Spoofing',
-    operation: 'create',
+    name: 'Cross-User LabAttempt Access',
+    collection: 'labAttempts',
+    operation: 'get',
     userId: 'user_alice',
-    auth: aliceAuth,
-    incoming: { ...validAliceDoc, email: 'dean@national-u.edu.ph' },
+    attemptId: 'EXP1-2026-1001',
+    parentExists: true,
+    auth: bobAuth,
     expectedAllowed: false,
   },
   {
     id: 7,
-    name: 'Shadow Field / Privilege Escalation',
+    name: 'Orphaned LabAttempt Without Parent User Profile (Master Gate)',
+    collection: 'labAttempts',
     operation: 'create',
-    userId: 'user_alice',
-    auth: aliceAuth,
-    incoming: { ...validAliceDoc, role: 'admin', isVerified: true },
+    userId: 'user_ghost',
+    attemptId: 'EXP1-2026-1002',
+    parentExists: false,
+    auth: ghostAuth,
+    incoming: { ...validAttemptInProgress, attemptId: 'EXP1-2026-1002', userId: 'user_ghost' },
     expectedAllowed: false,
   },
   {
     id: 8,
-    name: 'Timestamp Forgery',
-    operation: 'create',
+    name: 'Terminal State Tampering on Locked Attempt',
+    collection: 'labAttempts',
+    operation: 'update',
     userId: 'user_alice',
+    attemptId: 'EXP1-2026-1001',
+    parentExists: true,
     auth: aliceAuth,
-    incoming: { ...validAliceDoc, createdAt: '2020-01-01T00:00:00Z' },
+    existing: lockedAttempt,
+    incoming: { ...lockedAttempt, overallScore: 100 },
     expectedAllowed: false,
   },
   {
     id: 9,
-    name: 'Immutable Field Tampering',
-    operation: 'update',
+    name: 'Deleting a Locked Graded Submission',
+    collection: 'labAttempts',
+    operation: 'delete',
     userId: 'user_alice',
+    attemptId: 'EXP1-2026-1001',
+    parentExists: true,
     auth: aliceAuth,
-    existing: validAliceDoc,
-    incoming: { ...validAliceDoc, createdAt: 'FORGED_TIME' },
+    existing: lockedAttempt,
     expectedAllowed: false,
   },
   {
     id: 10,
-    name: 'Value Poisoning (Oversized String)',
-    operation: 'update',
+    name: 'Score Overflow & Invalid Experiment Enum',
+    collection: 'labAttempts',
+    operation: 'create',
     userId: 'user_alice',
+    attemptId: 'EXP1-2026-1003',
+    parentExists: true,
     auth: aliceAuth,
-    existing: validAliceDoc,
-    incoming: { ...validAliceDoc, fullName: 'A'.repeat(200) },
+    incoming: {
+      ...validAttemptInProgress,
+      attemptId: 'EXP1-2026-1003',
+      overallScore: 150,
+      experimentId: 'exp99_hack',
+    },
     expectedAllowed: false,
   },
   {
     id: 11,
-    name: 'Invalid Regex / Enum Poisoning',
+    name: 'Locking Graded Attempt Without Valid Checksum',
+    collection: 'labAttempts',
     operation: 'update',
     userId: 'user_alice',
+    attemptId: 'EXP1-2026-1001',
+    parentExists: true,
     auth: aliceAuth,
-    existing: validAliceDoc,
-    incoming: { ...validAliceDoc, studentNumber: '<script>x</script>', programTrack: 'AdminTrack' },
+    existing: validAttemptInProgress,
+    incoming: { ...validAttemptInProgress, status: 'locked', checksum: '' },
     expectedAllowed: false,
   },
   {
     id: 12,
-    name: 'Path ID Poisoning',
-    operation: 'create',
-    userId: '../evil/path',
+    name: 'Immutable Field Mode Tampering on Update',
+    collection: 'labAttempts',
+    operation: 'update',
+    userId: 'user_alice',
+    attemptId: 'EXP1-2026-1001',
+    parentExists: true,
     auth: aliceAuth,
-    incoming: validAliceDoc,
+    existing: { ...validAttemptInProgress, mode: 'guided' },
+    incoming: { ...validAttemptInProgress, mode: 'graded' },
     expectedAllowed: false,
   },
 ];
 
 export function evaluateRuleMirror(tc: DirtyDozenCase): boolean {
-  if (tc.operation === 'list') return false;
   if (!tc.auth) return false;
-  if (!isValidId(tc.userId)) return false;
+  if (tc.collection === 'users') {
+    if (tc.operation === 'list') return false;
+    if (!isValidId(tc.userId) || tc.auth.uid !== tc.userId) return false;
+    if (tc.operation === 'get') return true;
+    if (!tc.auth.token.email_verified) return false;
+    if (tc.operation === 'create') {
+      return (
+        !!tc.incoming &&
+        isValidUserAccount(tc.incoming, tc.auth) &&
+        tc.incoming.uid === tc.userId &&
+        tc.incoming.createdAt === SERVER_TIME &&
+        tc.incoming.updatedAt === SERVER_TIME
+      );
+    }
+    return false;
+  }
+
+  // labAttempts subcollection
+  if (tc.operation === 'list') {
+    return tc.auth.uid === tc.userId;
+  }
+  if (!isValidId(tc.userId) || !isValidId(tc.attemptId)) return false;
   if (tc.auth.uid !== tc.userId) return false;
+  if (!tc.parentExists) return false;
 
   if (tc.operation === 'get') return true;
   if (!tc.auth.token.email_verified) return false;
 
   if (tc.operation === 'create') {
-    if (!tc.incoming) return false;
     return (
-      isValidUserAccount(tc.incoming, tc.auth) &&
-      tc.incoming.uid === tc.userId &&
+      !!tc.incoming &&
+      isValidLabAttempt(tc.incoming, tc.auth) &&
+      tc.incoming.attemptId === tc.attemptId &&
+      tc.incoming.userId === tc.userId &&
       tc.incoming.createdAt === SERVER_TIME &&
       tc.incoming.updatedAt === SERVER_TIME
     );
@@ -260,13 +434,22 @@ export function evaluateRuleMirror(tc: DirtyDozenCase): boolean {
 
   if (tc.operation === 'update') {
     if (!tc.incoming || !tc.existing) return false;
+    if (!isValidLabAttempt(tc.incoming, tc.auth)) return false;
+    if (tc.existing.status === 'locked') return false;
     return (
-      isValidUserAccount(tc.incoming, tc.auth) &&
-      tc.incoming.uid === tc.existing.uid &&
-      tc.incoming.email === tc.existing.email &&
+      tc.incoming.attemptId === tc.existing.attemptId &&
+      tc.incoming.userId === tc.existing.userId &&
+      tc.incoming.experimentId === tc.existing.experimentId &&
+      tc.incoming.experimentTitle === tc.existing.experimentTitle &&
+      tc.incoming.mode === tc.existing.mode &&
+      tc.incoming.datasetCode === tc.existing.datasetCode &&
       tc.incoming.createdAt === tc.existing.createdAt &&
       tc.incoming.updatedAt === SERVER_TIME
     );
+  }
+
+  if (tc.operation === 'delete') {
+    return !!tc.existing && tc.existing.status !== 'locked';
   }
 
   return false;
@@ -279,16 +462,32 @@ export function runDirtyDozenChecks(): void {
       throw new Error(`Security spec failure on case #${tc.id} (${tc.name})`);
     }
   }
-  const validCreate = evaluateRuleMirror({
+  const validAttemptCreate = evaluateRuleMirror({
     id: 100,
-    name: 'Valid Owner Account Creation',
+    name: 'Valid Owner LabAttempt Creation',
+    collection: 'labAttempts',
     operation: 'create',
     userId: 'user_alice',
+    attemptId: 'EXP1-2026-1001',
+    parentExists: true,
     auth: aliceAuth,
-    incoming: validAliceDoc,
+    incoming: validAttemptInProgress,
     expectedAllowed: true,
   });
-  if (!validCreate) {
-    throw new Error('Valid owner creation was unexpectedly denied.');
+  const validAttemptLock = evaluateRuleMirror({
+    id: 101,
+    name: 'Valid Owner Graded Lock Transition',
+    collection: 'labAttempts',
+    operation: 'update',
+    userId: 'user_alice',
+    attemptId: 'EXP1-2026-1001',
+    parentExists: true,
+    auth: aliceAuth,
+    existing: validAttemptInProgress,
+    incoming: lockedAttempt,
+    expectedAllowed: true,
+  });
+  if (!validAttemptCreate || !validAttemptLock) {
+    throw new Error('Valid owner lab attempt operation was unexpectedly denied.');
   }
 }

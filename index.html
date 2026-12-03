@@ -670,6 +670,102 @@
     .btn-danger-solid:hover {
       background: #B91C1C;
     }
+    .card-progress-line {
+      font-size: 11.5px;
+      margin-top: 0.65rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed #E2E8F0;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.45;
+    }
+    .admin-modal-card {
+      max-width: 68rem;
+      width: 100%;
+    }
+    .admin-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin: 0.85rem 0;
+    }
+    @media (max-width: 600px) {
+      .admin-kpi-strip { grid-template-columns: 1fr; }
+    }
+    .admin-kpi-box {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 0.7rem 0.9rem;
+    }
+    .admin-kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748B;
+    }
+    .admin-kpi-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #0F172A;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .admin-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 0.85rem;
+      align-items: center;
+    }
+    .admin-filter-row input,
+    .admin-filter-row select {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      font-size: 12.5px;
+      color: #0F172A;
+      background: #FFFFFF;
+      font-family: inherit;
+    }
+    .admin-filter-row input {
+      flex: 1;
+      min-width: 210px;
+    }
+    .admin-table-wrap {
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      overflow-x: auto;
+      max-height: 52vh;
+      overflow-y: auto;
+    }
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .admin-table thead th {
+      position: sticky;
+      top: 0;
+      background: #F1F5F9;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      text-align: left;
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid #CBD5E1;
+      white-space: nowrap;
+    }
+    .admin-table tbody td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid #F1F5F9;
+      vertical-align: top;
+    }
+    .admin-table tbody tr:hover {
+      background: #F8FAFC;
+    }
   </style>
 </head>
 <body>
@@ -702,6 +798,7 @@
           <span class="nav-pill">🇵🇭 CHED BS Pharmacy Curriculum</span>
           <button type="button" onclick="openModal('modal-sds')" class="btn btn-dark-ghost">☣️ Lab Safety &amp; PDEA Guide</button>
           <a href="experiment3_acetanilide_virtual_lab.html" class="btn btn-dark-ghost">⚗️ Exp. 3: Acetanilide</a>
+          <button id="btn-open-admin-logs" type="button" class="btn btn-dark-ghost hidden" style="border-color:rgba(250,204,21,0.55);color:#FEF08A;">📊 Admin Usage Log</button>
           <div id="nav-auth-guest" class="auth-nav-group">
             <button id="btn-open-sign-in" type="button" class="btn btn-dark-ghost">Sign In</button>
             <button id="btn-open-create-account" type="button" class="btn btn-nu-gold">👤 Create Account</button>
@@ -794,6 +891,7 @@
             <span class="meta-chip">🌈 1D &amp; Prep TLC (UV 254/365 nm)</span>
             <span class="meta-chip">☣️ GHS / MSDS Table</span>
           </div>
+          <div id="card-progress-exp1_separation_tlc" class="card-progress-line hidden"></div>
         </div>
         <div class="card-footer">
           <a href="experiment1_separation_isolation_lab.html" class="btn btn-teal" style="flex:1;">🧪 Launch Full Simulator</a>
@@ -816,6 +914,7 @@
             <span class="meta-chip">🧪 4 Wet Tests + Fume Hood</span>
             <span class="meta-chip">🌡️ Capillary MP</span>
           </div>
+          <div id="card-progress-exp3_acetanilide" class="card-progress-line hidden"></div>
         </div>
         <div class="card-footer">
           <a href="experiment3_acetanilide_virtual_lab.html" class="btn btn-teal" style="flex:1;">⚗️ Launch Full Simulator</a>
@@ -1148,6 +1247,14 @@
             </div>
           </form>
 
+          <div id="acct-lab-attempts-section" class="hidden" style="margin-top:1rem;padding-top:0.9rem;border-top:1px solid #E2E8F0;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.55rem;">
+              <h4 style="margin:0;font-size:13px;font-weight:800;color:#0F172A;">Saved Virtual Lab Progress &amp; Grades</h4>
+              <span style="font-size:11px;color:#64748B;">Synced to your NU account</span>
+            </div>
+            <div id="acct-lab-attempts-list" style="display:flex;flex-direction:column;gap:0.5rem;"></div>
+          </div>
+
           <div id="acct-existing-actions" class="hidden" style="margin-top:0.9rem;padding-top:0.85rem;border-top:1px dashed #CBD5E1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">
             <span style="font-size:11.5px;color:#64748B;">Account Data Controls</span>
             <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;">
@@ -1160,6 +1267,72 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN-ONLY SIMULATOR USAGE LOG MODAL -->
+  <div id="modal-admin-logs" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admin-logs-title">
+    <div class="modal-card admin-modal-card">
+      <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:0.75rem;border-bottom:1px solid #E2E8F0;padding-bottom:0.75rem;">
+        <div>
+          <span style="font-size:11px;font-weight:800;color:#B45309;text-transform:uppercase;letter-spacing:0.05em;">Administrator Console • Restricted Access</span>
+          <h3 id="admin-logs-title" style="margin:2px 0 0;font-size:1.15rem;font-weight:800;color:#0F172A;">Simulator Usage Log</h3>
+          <p style="margin:4px 0 0;font-size:12.5px;color:#475569;">Verified student launches, cloud-saved sessions, and locked graded assessments across interactive simulators.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;">
+          <button id="btn-refresh-admin-logs" type="button" class="btn btn-outline">↻ Refresh</button>
+          <button id="btn-export-admin-logs" type="button" class="btn btn-teal">⬇ Export CSV</button>
+          <button id="btn-close-admin-logs" type="button" class="btn btn-outline">✕ Close</button>
+        </div>
+      </div>
+
+      <div class="admin-kpi-strip">
+        <div class="admin-kpi-box">
+          <div class="admin-kpi-label">Logged Events</div>
+          <div id="admin-logs-count" class="admin-kpi-value">0</div>
+        </div>
+        <div class="admin-kpi-box">
+          <div class="admin-kpi-label">Unique Users</div>
+          <div id="admin-logs-unique" class="admin-kpi-value">0</div>
+        </div>
+        <div class="admin-kpi-box">
+          <div class="admin-kpi-label">Graded Submissions Locked</div>
+          <div id="admin-logs-locked" class="admin-kpi-value">0</div>
+        </div>
+      </div>
+
+      <div class="admin-filter-row">
+        <input id="admin-logs-search" type="search" placeholder="Search by student name, NU ID, email, section, or dataset..." />
+        <select id="admin-logs-exp-filter" aria-label="Filter by experiment">
+          <option value="all">All Simulators</option>
+          <option value="exp1_separation_tlc">Exp. 1: Separation &amp; TLC</option>
+          <option value="exp3_acetanilide">Exp. 3: Acetanilide</option>
+        </select>
+        <select id="admin-logs-event-filter" aria-label="Filter by event type">
+          <option value="all">All Activity Types</option>
+          <option value="opened">Opened Lab</option>
+          <option value="progress_saved">Progress Saved</option>
+          <option value="graded_locked">Graded Locked</option>
+        </select>
+      </div>
+
+      <div id="admin-logs-status" class="acct-feedback acct-feedback-info hidden"></div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Date &amp; Time</th>
+              <th>Student &amp; Section</th>
+              <th>Email</th>
+              <th>Simulator &amp; Dataset</th>
+              <th>Event &amp; Mode</th>
+              <th style="text-align:right;">Progress &amp; Score</th>
+            </tr>
+          </thead>
+          <tbody id="admin-logs-tbody"></tbody>
+        </table>
       </div>
     </div>
   </div>

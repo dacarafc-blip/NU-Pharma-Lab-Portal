@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npx esbuild src/account-client.ts --bundle --format=esm --outfile=public/account-client.js && node server.js",
+    "dev": "node server.js",
     "start": "node server.js",
-    "build": "npx esbuild src/account-client.ts --bundle --format=esm --outfile=public/account-client.js && npx tsc --noEmit && node --check server.js",
-    "lint": "npx eslint firestore.rules && npx tsc --noEmit && node --check server.js"
+    "build": "esbuild src/account-client.ts --bundle --minify --format=esm --outfile=public/account-client.js && tsc --noEmit && node --check server.js",
+    "lint": "eslint firestore.rules && tsc --noEmit && node --check server.js"
   },
   "dependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",

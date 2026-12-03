@@ -1,0 +1,2784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Experiment 1: Basic Separation &amp; Isolation Techniques — NU BS Pharmacy Virtual Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --canvas: #F8FAFC;
+      --surface: #FFFFFF;
+      --panel-muted: #F1F5F9;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --nu-navy: #0F172A;
+      --nu-blue: #1E3A8A;
+      --nu-gold: #EAB308;
+      --teal: #0F766E;
+      --teal-dark: #115E59;
+      --emerald: #059669;
+      --amber: #D97706;
+      --crimson: #DC2626;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --text-soft: #64748B;
+      --uv-dark: #090D16;
+    }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--canvas);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .hidden { display: none !important; }
+
+    /* Top Header */
+    .lab-header {
+      background: linear-gradient(180deg, #0B1120 0%, #0F172A 100%);
+      color: #FFFFFF;
+      border-bottom: 2px solid #CA8A04;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .wrap {
+      max-width: 90rem;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem 0;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .crest-link {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #020617;
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      flex-shrink: 0;
+      text-decoration: none;
+    }
+    .back-link {
+      font-size: 11px;
+      font-weight: 700;
+      color: #5EEAD4;
+      text-decoration: none;
+      letter-spacing: 0.02em;
+    }
+    .back-link:hover { text-decoration: underline; }
+    .lab-title {
+      margin: 2px 0 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.25;
+      text-wrap: balance;
+    }
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      min-height: 36px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:focus-visible { outline: 2px solid #FACC15; outline-offset: 2px; }
+    .btn-primary { background: var(--teal); color: #FFFFFF; }
+    .btn-primary:hover:not(:disabled) { background: var(--teal-dark); }
+    .btn-navy { background: var(--nu-blue); color: #FFFFFF; }
+    .btn-navy:hover:not(:disabled) { background: #172554; }
+    .btn-gold { background: linear-gradient(135deg, #FACC15 0%, #EAB308 100%); color: #0F172A; border-color: #FEF08A; }
+    .btn-gold:hover:not(:disabled) { filter: brightness(1.04); }
+    .btn-outline { background: #FFFFFF; color: #1E293B; border-color: var(--border-strong); }
+    .btn-outline:hover:not(:disabled) { background: #F8FAFC; border-color: #94A3B8; }
+    .btn-ghost-dark { background: rgba(255,255,255,0.08); color: #F1F5F9; border-color: rgba(255,255,255,0.16); }
+    .btn-ghost-dark:hover:not(:disabled) { background: rgba(255,255,255,0.16); }
+    .btn-danger { background: #DC2626; color: #FFFFFF; }
+    .btn-danger:hover:not(:disabled) { background: #B91C1C; }
+
+    /* Mode Switch Segmented Control */
+    .mode-switch {
+      display: inline-flex;
+      background: #1E293B;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #CBD5E1;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .mode-btn.active-guided { background: #0F766E; color: #FFFFFF; }
+    .mode-btn.active-graded { background: #CA8A04; color: #0F172A; }
+
+    /* Workstation Tabs & Telemetry Bar */
+    .header-tabs-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.5rem 0 0.65rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(30, 41, 59, 0.7);
+      color: #CBD5E1;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .tab-btn:hover { background: rgba(51, 65, 85, 0.9); color: #FFFFFF; }
+    .tab-btn.active {
+      background: #0F766E;
+      color: #FFFFFF;
+      border-color: #2DD4BF;
+    }
+    .tab-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      opacity: 0.88;
+    }
+    .telemetry-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 12px;
+      color: #CBD5E1;
+    }
+    .telemetry-sep { color: #475569; }
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: #1E293B;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #14B8A6;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Collapsible Outcomes Drawer */
+    .manual-drawer {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      padding: 0.85rem 0;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      font-size: 12.5px;
+      color: #CBD5E1;
+    }
+    @media (min-width: 800px) {
+      .manual-drawer { grid-template-columns: 1fr 1fr; }
+    }
+    .drawer-box {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+    }
+    .drawer-box h4 { margin: 0 0 0.4rem; color: #5EEAD4; font-size: 12.5px; }
+    .drawer-box ul { margin: 0; padding-left: 1.15rem; }
+    .drawer-box li { margin-bottom: 0.25rem; }
+
+    /* Main Workspace Layout */
+    main {
+      flex: 1;
+      padding: 1.25rem 0 2.5rem;
+    }
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (min-width: 1080px) {
+      .split-grid { grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.95fr); }
+      .split-grid.expanded { grid-template-columns: 1fr; }
+      .sticky-stage { position: sticky; top: 122px; }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .panel-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      text-wrap: balance;
+    }
+    .panel-sub {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .meta-inline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .status-nominal { color: var(--emerald); font-weight: 700; }
+    .status-caution { color: var(--amber); font-weight: 700; }
+    .status-hazard { color: var(--crimson); font-weight: 700; }
+
+    /* SVG Stage Frame */
+    .stage-frame {
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #F1F5F9;
+    }
+    .stage-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+    .tlc-crosshair { cursor: crosshair; }
+
+    /* Action & Reagent Decks */
+    .deck-section {
+      padding-top: 1rem;
+      margin-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+    .deck-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.55rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 0.5rem;
+    }
+    .reagent-btn {
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.14s ease;
+    }
+    .reagent-btn:hover:not(:disabled) {
+      border-color: var(--teal);
+      background: #F0FDFA;
+    }
+    .reagent-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .reagent-btn.spotlight {
+      border-color: var(--teal);
+      background: #F0FDFA;
+      box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.22);
+    }
+    .reagent-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-soft);
+    }
+
+    /* Protocol Checklist */
+    .step-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      max-height: 410px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .step-item {
+      padding: 0.6rem 0.75rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+    }
+    .step-item.active {
+      border-color: var(--teal);
+      background: #F0FDFA;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+    .step-item.done {
+      background: #F8FAFC;
+      color: #64748B;
+      border-color: #E2E8F0;
+    }
+    .step-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--teal);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .step-item.done .step-num { color: var(--emerald); }
+
+    /* Callouts (No thick left accent stripes — subtle surface + hairline border) */
+    .callout {
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-muted);
+      font-size: 12.5px;
+      color: var(--text-main);
+      line-height: 1.55;
+    }
+    .callout-teal { background: #F0FDFA; border-color: #99F6E4; color: #115E59; }
+    .callout-amber { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }
+    .callout-crimson { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
+
+    /* Tables & Form Inputs */
+    table.lab-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    table.lab-table th,
+    table.lab-table td {
+      padding: 0.6rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    table.lab-table th {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: #F8FAFC;
+    }
+    .lab-input, .lab-select, .lab-textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--text-main);
+      background: #FFFFFF;
+    }
+    .lab-input:focus, .lab-select:focus, .lab-textarea:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+    .lab-textarea { min-height: 76px; resize: vertical; }
+
+    /* Segmented Solvent & Lamp Controls */
+    .seg-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      background: var(--panel-muted);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .seg-btn {
+      flex: 1;
+      min-width: 90px;
+      padding: 7px 10px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--nu-blue);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    /* Progression Bar */
+    .progression-bar {
+      margin-top: 1.25rem;
+      padding: 1rem 1.25rem;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    /* Modals & Toasts */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.74);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 14px;
+      max-width: 48rem;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 1.35rem;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.32);
+    }
+    .toast-stack {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: 24rem;
+      width: calc(100% - 2rem);
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: #0F172A;
+      color: #F8FAFC;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);
+    }
+    .toast-ok { background: #065F46; border-color: #10B981; }
+    .toast-warn { background: #92400E; border-color: #F59E0B; }
+    .toast-err { background: #991B1B; border-color: #EF4444; }
+
+    /* Digital Report Formatting */
+    .report-sheet {
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 1.5rem;
+    }
+    .report-heading {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--nu-blue);
+      margin: 1.35rem 0 0.6rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin: 1rem 0;
+    }
+    .kpi-box {
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #F8FAFC;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--text-soft); font-weight: 700; }
+    .kpi-val { font-size: 1.45rem; font-weight: 800; color: var(--text-main); margin-top: 2px; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF; }
+      .report-sheet { border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP INSTITUTIONAL LABORATORY HEADER -->
+  <header class="lab-header no-print">
+    <div class="wrap">
+      <div class="header-top">
+        <div class="brand-row">
+          <a href="index.html" class="crest-link" title="Return to NU BS Pharmacy Virtual Lab Portal">
+            <svg viewBox="0 0 64 64" style="width:100%;height:100%;display:block;" aria-label="NU Department of Pharmacy Seal">
+              <circle cx="32" cy="32" r="29" fill="#1E3A8A" stroke="#FACC15" stroke-width="3.2"/>
+              <path d="M27,12 H37 V27 H52 V37 H37 V52 H27 V37 H12 V27 H27 Z" fill="#10B981" fill-opacity="0.22"/>
+              <path d="M20,21 H44 C44,30 37.5,34 32,34 C26.5,34 20,30 20,21 Z" fill="#FACC15"/>
+              <rect x="30" y="33" width="4" height="13" rx="1.5" fill="#FACC15"/>
+              <path d="M23,49 H41 L38.5,45.5 H25.5 Z" fill="#FACC15"/>
+              <path d="M26,45 C22,42 23,37 32,36 C41,35 42,29 36,27 C31,25.5 29,21 33,17 C35,15 38,15.5 39,17.5" fill="none" stroke="#FEF9C3" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </a>
+          <div>
+            <a href="index.html" class="back-link">← NU BS Pharmacy Lab Portal · Department of Pharmacy</a>
+            <h1 class="lab-title">Experiment 1: Basic Separation &amp; Isolation Techniques in Organic Medicinals</h1>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <span class="mono" style="font-size:12px;color:#94A3B8;">Dataset: <strong id="hud-dataset" style="color:#5EEAD4;">EXP1-2026-0000</strong></span>
+          <button type="button" onclick="openModal('modal-reset')" class="btn btn-ghost-dark" style="min-height:32px;padding:5px 10px;font-size:11.5px;">New Dataset</button>
+          <div class="mode-switch" role="group" aria-label="Assessment Mode">
+            <button id="btn-mode-guided" type="button" onclick="requestModeSwitch('guided')" class="mode-btn active-guided">Guided Pre-Lab</button>
+            <button id="btn-mode-graded" type="button" onclick="requestModeSwitch('graded')" class="mode-btn">Graded Assessment</button>
+          </div>
+          <button type="button" onclick="openModal('modal-flowchart')" class="btn btn-ghost-dark">pKa Flowchart</button>
+          <button type="button" onclick="toggleManualDrawer()" class="btn btn-ghost-dark">Outcomes &amp; Materials</button>
+          <button id="btn-cloud-sync-top" type="button" onclick="syncProgressToCloud(false)" class="btn btn-primary">Save to Account</button>
+          <a id="lab-account-badge" href="index.html#create-account" class="btn btn-gold" style="min-height:34px;padding:6px 11px;font-size:12px;">Create Account</a>
+        </div>
+      </div>
+
+      <div id="manual-drawer" class="manual-drawer hidden">
+        <div class="drawer-box">
+          <h4>Learning Outcomes (Garcia et al., 2002 · CHED BS Pharmacy)</h4>
+          <ul>
+            <li>Separate a quaternary organic drug mixture (Naphthalene, Aniline, Benzoic Acid, Phenol) in DCM by exploiting acid–base $pK_a$ equilibria.</li>
+            <li>Compare 1D analytical TLC separation of tomato paste pigments across three DCM : Petroleum Ether ratios under Daylight, I₂ vapor, UV 254 nm, and UV 365 nm.</li>
+            <li>Isolate target carotenoids via Preparative TLC, compute percentage recoveries, and classify chemical hazards under GHS &amp; DENR DAO 2013-22.</li>
+          </ul>
+        </div>
+        <div class="drawer-box">
+          <h4>Reagents, Solvents &amp; Apparatus</h4>
+          <p style="margin:0;line-height:1.6;">50 mL Separatory Funnel, Fume Hood, Analytical Balance (±0.0001 g), 15 mL DCM quaternary mixture (~2.0 g each analyte), 5% HCl, 10% NaOH, 5% NaHCO₃, 5% NaOH, 6 M HCl, Anhydrous Na₂SO₄, Silica Gel F254 1D &amp; Prep TLC plates, Tomato Paste extract, DCM : Petroleum Ether (5:95, 10:90, 15:85), I₂ vapor chamber, UV 254/365 nm cabinet.</p>
+        </div>
+      </div>
+
+      <div class="header-tabs-row">
+        <nav class="tabs-bar" aria-label="Laboratory Sections">
+          <button id="tab-btn-1" type="button" onclick="switchTab(1)" class="tab-btn active">I. Liquid-Liquid Extraction <span id="tab-badge-1" class="tab-count">0/14</span></button>
+          <button id="tab-btn-2" type="button" onclick="switchTab(2)" class="tab-btn"><span id="tab-lock-2" class="hidden">Locked ·</span> II. 1D Analytical TLC <span id="tab-badge-2" class="tab-count">0/3</span></button>
+          <button id="tab-btn-3" type="button" onclick="switchTab(3)" class="tab-btn"><span id="tab-lock-3" class="hidden">Locked ·</span> III. Prep TLC &amp; GHS Safety <span id="tab-badge-3" class="tab-count">0/2</span></button>
+          <button id="tab-btn-4" type="button" onclick="switchTab(4)" class="tab-btn"><span id="tab-lock-4" class="hidden">Locked ·</span> IV. Digital Report &amp; Export <span id="tab-badge-4" class="tab-count">0%</span></button>
+        </nav>
+
+        <div class="telemetry-strip">
+          <span id="hud-mode-label" style="color:#FDE047;font-weight:700;">Guided Pre-Lab</span>
+          <span id="hud-timer-wrap" class="hidden"><span class="telemetry-sep">·</span> Timer: <strong id="hud-timer" class="mono" style="color:#5EEAD4;">00:00</strong></span>
+          <span class="telemetry-sep">·</span>
+          <span>Procedural: <strong id="hud-proc" class="mono">100%</strong></span>
+          <span class="telemetry-sep">·</span>
+          <span>Safety: <strong id="hud-safe" class="mono">100%</strong></span>
+          <span id="hud-locked-badge" class="hidden" style="color:#34D399;font-weight:800;">· ● GRADED LOCKED</span>
+        </div>
+      </div>
+    </div>
+    <div class="progress-track">
+      <div id="global-progress-fill" class="progress-fill"></div>
+    </div>
+  </header>
+
+  <div id="toast-stack" class="toast-stack no-print" aria-live="polite"></div>
+
+  <main class="wrap">
+
+    <!-- =================================================================== -->
+    <!-- SECTION I: 14-STEP ACID-BASE LIQUID-LIQUID EXTRACTION BENCH         -->
+    <!-- =================================================================== -->
+    <section id="tab-panel-1" class="split-grid">
+      <div class="sticky-stage">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Section I. Multi-Component Acid–Base Liquid–Liquid Extraction</h2>
+              <p class="panel-sub">Separate Naphthalene, Aniline, Benzoic Acid, and Phenol in DCM (ρ = 1.33 g/mL) using a 50 mL separatory funnel.</p>
+            </div>
+            <div class="meta-inline">
+              <span id="hud-hood-status" class="status-caution">▲ Fume Hood: OFF</span>
+              <span>·</span>
+              <span>Active Stage: <strong id="hud-funnel-stage" class="mono">Step 1/14</strong></span>
+              <button id="btn-expand-1" type="button" onclick="toggleExpand(1)" class="btn btn-outline" style="min-height:30px;padding:4px 10px;font-size:11.5px;">Expand Bench</button>
+            </div>
+          </div>
+
+          <!-- Interactive SVG Extraction Workbench -->
+          <div class="stage-frame">
+            <svg id="extraction-svg" viewBox="0 0 920 420" role="img" aria-label="Interactive 50 mL Separatory Funnel Extraction Workbench">
+              <defs>
+                <linearGradient id="labWall" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#F8FAFC"/>
+                  <stop offset="100%" stop-color="#E2E8F0"/>
+                </linearGradient>
+                <linearGradient id="benchTop" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#334155"/>
+                  <stop offset="100%" stop-color="#1E293B"/>
+                </linearGradient>
+                <linearGradient id="glassShine" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+                  <stop offset="30%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+                  <stop offset="100%" stop-color="#94A3B8" stop-opacity="0.2"/>
+                </linearGradient>
+                <clipPath id="funnelClip">
+                  <path d="M 380,96 C 350,126 346,176 383,240 L 392,262 L 408,262 L 417,240 C 454,176 450,126 420,96 Z"/>
+                </clipPath>
+              </defs>
+
+              <!-- Background Wall & Benchtop -->
+              <rect x="0" y="0" width="920" height="335" fill="url(#labWall)"/>
+              <rect x="0" y="335" width="920" height="85" fill="url(#benchTop)"/>
+              <line x1="0" y1="335" x2="920" y2="335" stroke="#64748B" stroke-width="2"/>
+
+              <!-- Exhaust Fume Hood Frame & Sash Indicator -->
+              <rect x="24" y="18" width="530" height="305" rx="8" fill="#FFFFFF" fill-opacity="0.45" stroke="#94A3B8" stroke-width="1.5"/>
+              <rect id="svg-hood-bar" x="24" y="18" width="530" height="28" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1"/>
+              <text id="svg-hood-label" x="40" y="36" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700" fill="#92400E">▲ FUME HOOD EXHAUST: OFF — Toggle ON before handling DCM or HCl</text>
+              <g id="svg-hood-airflow" opacity="0">
+                <path d="M 100,66 Q 112,56 124,66" stroke="#0D9488" stroke-width="2" fill="none"/>
+                <path d="M 260,66 Q 272,56 284,66" stroke="#0D9488" stroke-width="2" fill="none"/>
+                <path d="M 460,66 Q 472,56 484,66" stroke="#0D9488" stroke-width="2" fill="none"/>
+              </g>
+
+              <!-- Iron Ring Stand & Clamp -->
+              <rect x="278" y="322" width="175" height="13" rx="3" fill="#475569"/>
+              <rect x="305" y="72" width="9" height="252" fill="#64748B"/>
+              <rect x="305" y="168" width="60" height="7" rx="3" fill="#475569"/>
+              <ellipse cx="400" cy="172" rx="46" ry="7" fill="none" stroke="#475569" stroke-width="4.5"/>
+
+              <!-- 50 mL Separatory Funnel -->
+              <g id="svg-funnel-group">
+                <!-- Stopper -->
+                <path id="svg-stopper" d="M 389,70 L 411,70 L 408,94 L 392,94 Z" fill="#CBD5E1" stroke="#475569" stroke-width="1.5"/>
+                <!-- Funnel Glass Body -->
+                <path d="M 388,94 L 412,94 L 420,96 C 450,126 454,176 417,240 L 408,262 L 408,308 L 392,308 L 392,262 L 383,240 C 346,176 350,126 380,96 Z" fill="#FFFFFF" fill-opacity="0.78" stroke="#334155" stroke-width="2"/>
+
+                <!-- Liquid Layers Clipped Inside Funnel -->
+                <g clip-path="url(#funnelClip)">
+                  <!-- Upper Aqueous Layer -->
+                  <rect id="svg-aq-layer" x="335" y="145" width="130" height="58" fill="#BAE6FD" fill-opacity="0" />
+                  <!-- Lower Dense DCM Organic Layer (rho = 1.33 g/mL) -->
+                  <rect id="svg-org-layer" x="335" y="203" width="130" height="65" fill="#FDE68A" fill-opacity="0" />
+                  <!-- Emulsion / Shaking Overlay -->
+                  <rect id="svg-shake-layer" x="335" y="145" width="130" height="123" fill="#E0F2FE" fill-opacity="0" />
+                  <!-- Phase Meniscus Line -->
+                  <line id="svg-meniscus" x1="345" y1="203" x2="455" y2="203" stroke="#0F766E" stroke-width="2" opacity="0"/>
+                </g>
+
+                <!-- CO2 Pressure / Gas Bubbles Overlay -->
+                <g id="svg-co2-bubbles" opacity="0">
+                  <circle cx="385" cy="185" r="4" fill="#FFFFFF" stroke="#D97706" stroke-width="1.2"/>
+                  <circle cx="404" cy="170" r="5" fill="#FFFFFF" stroke="#D97706" stroke-width="1.2"/>
+                  <circle cx="416" cy="190" r="3.5" fill="#FFFFFF" stroke="#D97706" stroke-width="1.2"/>
+                  <text x="456" y="142" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#B45309">CO₂ PRESSURE ▲</text>
+                </g>
+
+                <!-- Glass Highlight -->
+                <path d="M 380,96 C 350,126 346,176 383,240 L 392,262 L 408,262 L 417,240 C 454,176 450,126 420,96 Z" fill="url(#glassShine)" pointer-events="none"/>
+
+                <!-- Stopcock -->
+                <rect x="382" y="274" width="36" height="10" rx="3" fill="#0F766E"/>
+                <rect id="svg-stopcock-handle" x="415" y="271" width="16" height="16" rx="3" fill="#EAB308" stroke="#0F172A" stroke-width="1.2"/>
+
+                <!-- Drain Stream -->
+                <rect id="svg-drain-stream" x="398" y="308" width="4" height="36" fill="#F59E0B" opacity="0"/>
+              </g>
+
+              <!-- Phase Labels Beside Funnel -->
+              <g id="svg-layer-callouts" opacity="0">
+                <line x1="444" y1="176" x2="474" y2="176" stroke="#0284C7" stroke-width="1.5"/>
+                <text id="svg-aq-tag" x="478" y="179" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#0369A1">Upper: Aqueous (ρ≈1.00)</text>
+                <line x1="436" y1="228" x2="474" y2="228" stroke="#B45309" stroke-width="1.5"/>
+                <text id="svg-org-tag" x="478" y="231" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#92400E">Lower: DCM (ρ=1.33)</text>
+              </g>
+
+              <!-- Receiving Erlenmeyer Flask Under Funnel -->
+              <path d="M 388,332 L 412,332 L 430,382 C 432,388 428,392 422,392 L 378,392 C 372,392 368,388 370,382 Z" fill="#FFFFFF" fill-opacity="0.88" stroke="#334155" stroke-width="2"/>
+              <path id="svg-receiver-liq" d="M 378,372 L 422,372 L 428,386 C 429,389 426,391 422,391 L 378,391 C 374,391 371,389 372,386 Z" fill="#FDE68A" fill-opacity="0"/>
+              <text id="svg-receiver-label" x="400" y="408" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#E2E8F0">Receiving Flask</text>
+
+              <!-- Isolated Samples Rack (Samples A, B, C, D) -->
+              <g transform="translate(575, 42)">
+                <rect x="0" y="0" width="322" height="156" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+                <text x="14" y="24" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="800" fill="#0F172A">Isolated Fractions (Samples A – D)</text>
+
+                <!-- Sample B: Aniline -->
+                <g transform="translate(14, 42)">
+                  <rect id="card-sample-B" x="0" y="0" width="142" height="46" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+                  <text x="10" y="19" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Sample B · Aniline</text>
+                  <text id="svg-status-B" x="10" y="36" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#64748B">Pending (5% HCl)</text>
+                </g>
+
+                <!-- Sample C: Benzoic Acid -->
+                <g transform="translate(166, 42)">
+                  <rect id="card-sample-C" x="0" y="0" width="142" height="46" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+                  <text x="10" y="19" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Sample C · Benzoic Acid</text>
+                  <text id="svg-status-C" x="10" y="36" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#64748B">Pending (5% NaHCO₃)</text>
+                </g>
+
+                <!-- Sample D: Phenol -->
+                <g transform="translate(14, 98)">
+                  <rect id="card-sample-D" x="0" y="0" width="142" height="46" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+                  <text x="10" y="19" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Sample D · Phenol</text>
+                  <text id="svg-status-D" x="10" y="36" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#64748B">Pending (5% NaOH)</text>
+                </g>
+
+                <!-- Sample A: Naphthalene -->
+                <g transform="translate(166, 98)">
+                  <rect id="card-sample-A" x="0" y="0" width="142" height="46" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+                  <text x="10" y="19" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700" fill="#0F172A">Sample A · Naphthalene</text>
+                  <text id="svg-status-A" x="10" y="36" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#64748B">Pending (Neutral DCM)</text>
+                </g>
+              </g>
+
+              <!-- Analytical Balance Widget on Right Bench -->
+              <g transform="translate(575, 214)">
+                <rect x="0" y="0" width="322" height="109" rx="10" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+                <text x="14" y="23" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700" fill="#94A3B8">ANALYTICAL BALANCE (±0.0001 g)</text>
+                <rect x="14" y="34" width="188" height="44" rx="6" fill="#020617" stroke="#0F766E" stroke-width="1.2"/>
+                <text id="svg-balance-readout" x="192" y="64" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="22" font-weight="700" fill="#2DD4BF">0.0000 g</text>
+                <text id="svg-balance-sample" x="14" y="96" font-family="JetBrains Mono, monospace" font-size="11" fill="#CBD5E1">Pan empty · Click Tare or Weigh Sample</text>
+                <rect x="214" y="34" width="94" height="44" rx="6" fill="#1E293B" stroke="#475569"/>
+                <text x="261" y="53" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="700" fill="#94A3B8">TARE STATUS</text>
+                <text id="svg-balance-tare" x="261" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#FDE047">READY</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Benchtop Controls Deck -->
+          <div class="deck-section">
+            <div class="deck-label">
+              <span>Benchtop Apparatus &amp; Safety Controls</span>
+              <span id="ext-current-contents" class="mono" style="font-size:11.5px;color:#0F766E;">Funnel: Empty</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.85rem;">
+              <button id="btn-hood-toggle" type="button" onclick="toggleFumeHood()" class="btn btn-outline">Toggle Fume Hood (OFF)</button>
+              <button id="btn-ext-shake" type="button" onclick="performExtractionAction('shake')" class="btn btn-outline">Shake Funnel</button>
+              <button id="btn-ext-vent" type="button" onclick="performExtractionAction('vent')" class="btn btn-outline">Vent Stopcock</button>
+              <button id="btn-ext-drain-org" type="button" onclick="performExtractionAction('drain_org')" class="btn btn-navy">Drain Lower Layer (DCM)</button>
+              <button id="btn-ext-pour-aq" type="button" onclick="performExtractionAction('pour_aq')" class="btn btn-primary">Isolate Upper Layer (Aqueous)</button>
+              <button id="btn-ext-workup" type="button" onclick="performExtractionAction('workup')" class="btn btn-gold">Precipitate / Dry &amp; Evaporate</button>
+            </div>
+
+            <div class="deck-label"><span>Reagent &amp; Solvent Shelf</span></div>
+            <div class="btn-grid">
+              <button id="reag-mix" type="button" onclick="addExtractionReagent('dcm_mix')" class="reagent-btn">
+                <span>15 mL DCM Mixture</span>
+                <span class="reagent-sub">Naphth + Anil + Benz + Phen</span>
+              </button>
+              <button id="reag-hcl5" type="button" onclick="addExtractionReagent('hcl_5')" class="reagent-btn">
+                <span>5% HCl (10 mL)</span>
+                <span class="reagent-sub">Protonates basic Aniline</span>
+              </button>
+              <button id="reag-naoh10" type="button" onclick="addExtractionReagent('naoh_10_dcm')" class="reagent-btn">
+                <span>10% NaOH + Fresh DCM</span>
+                <span class="reagent-sub">Basify &amp; back-extract Sample B</span>
+              </button>
+              <button id="reag-nahco3" type="button" onclick="addExtractionReagent('nahco3_5')" class="reagent-btn">
+                <span>5% NaHCO₃ (10 mL)</span>
+                <span class="reagent-sub">Extracts Benzoic Acid (CO₂!)</span>
+              </button>
+              <button id="reag-naoh5" type="button" onclick="addExtractionReagent('naoh_5')" class="reagent-btn">
+                <span>5% NaOH (10 mL)</span>
+                <span class="reagent-sub">Deprotonates weak Phenol</span>
+              </button>
+              <button id="reag-hcl6" type="button" onclick="addExtractionReagent('hcl_6')" class="reagent-btn">
+                <span>6 M HCl Acidification</span>
+                <span class="reagent-sub">Regenerate free acid / phenol</span>
+              </button>
+              <button id="reag-na2so4" type="button" onclick="addExtractionReagent('na2so4')" class="reagent-btn">
+                <span>Anhydrous Na₂SO₄</span>
+                <span class="reagent-sub">Dry final DCM organic layer</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Analytical Balance Gravimetric Recovery Table -->
+          <div class="deck-section">
+            <div class="deck-label">
+              <span>Gravimetric Weighing &amp; Percentage Recovery (Samples A–D)</span>
+              <span class="mono" style="font-size:11.5px;color:#475569;">% Recovery = (Recovered g / Starting g) × 100</span>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="lab-table">
+                <thead>
+                  <tr>
+                    <th>Fraction</th>
+                    <th>Starting Mass (g)</th>
+                    <th>Weigh Isolated Solid/Oil</th>
+                    <th>Your % Recovery</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="ext-balance-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: 14-Step Protocol Guide & Live Rationale -->
+      <div class="panel">
+        <div class="panel-header" style="margin-bottom:0.65rem;">
+          <div>
+            <h3 class="panel-title" style="font-size:1rem;">14-Step Extraction Protocol</h3>
+            <p class="panel-sub">Follow acid–base selectivity order: Base → Strong Acid → Weak Acid → Neutral.</p>
+          </div>
+          <span id="ext-step-counter" class="mono" style="font-size:12px;font-weight:700;color:#0F766E;">0 / 14</span>
+        </div>
+
+        <div id="ext-guided-box" class="callout callout-teal" style="margin-bottom:0.85rem;">
+          <strong>Guided Pre-Lab Hint:</strong> Turn the <strong>Fume Hood ON</strong> first before charging 15 mL DCM quaternary mixture into the 50 mL separatory funnel.
+        </div>
+
+        <ol id="ext-step-list" class="step-list"></ol>
+      </div>
+    </section>
+
+    <div id="prog-bar-1" class="progression-bar no-print">
+      <div style="font-size:13px;color:#334155;">
+        <strong>Next Section:</strong> Section II — 1D Analytical TLC of Tomato Paste Pigments (3 DCM : Petroleum Ether Solvent Ratios)
+      </div>
+      <button type="button" onclick="switchTab(2)" class="btn btn-primary">Proceed to Section II: 1D TLC →</button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SECTION II: 1D ANALYTICAL TLC OF TOMATO PASTE PIGMENTS              -->
+    <!-- =================================================================== -->
+    <section id="tab-panel-2" class="split-grid hidden">
+      <div class="sticky-stage">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Section II. 1D Analytical TLC of Tomato Paste Pigments</h2>
+              <p class="panel-sub">Compare mobile-phase polarity across 3 DCM : Petroleum Ether ratios and measure exact Rf values with the digital caliper.</p>
+            </div>
+            <div class="meta-inline">
+              <span>Logged Ratios: <strong id="tlc-ratios-done" class="mono">0 / 3</strong></span>
+              <span>·</span>
+              <span id="tlc-front-readout" class="mono">Front: 0.0 mm</span>
+            </div>
+          </div>
+
+          <!-- Solvent Ratio & Lamp Mode Selectors -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:0.75rem;margin-bottom:0.9rem;">
+            <div>
+              <div class="deck-label" style="margin-bottom:0.35rem;"><span>Mobile Phase (DCM : Pet. Ether)</span></div>
+              <div class="seg-bar" role="group" aria-label="TLC Solvent System">
+                <button id="solv-btn-5-95" type="button" onclick="selectTlcRatio('5:95')" class="seg-btn active">5 : 95 (Low)</button>
+                <button id="solv-btn-10-90" type="button" onclick="selectTlcRatio('10:90')" class="seg-btn">10 : 90 (Mid)</button>
+                <button id="solv-btn-15-85" type="button" onclick="selectTlcRatio('15:85')" class="seg-btn">15 : 85 (High)</button>
+              </div>
+            </div>
+            <div>
+              <div class="deck-label" style="margin-bottom:0.35rem;"><span>Visualization Mode</span></div>
+              <div class="seg-bar" role="group" aria-label="TLC Visualization Lamp">
+                <button id="lamp-visual" type="button" onclick="setTlcLamp('visual')" class="seg-btn active">Daylight</button>
+                <button id="lamp-iodine" type="button" onclick="setTlcLamp('iodine')" class="seg-btn">I₂ Vapor</button>
+                <button id="lamp-uv254" type="button" onclick="setTlcLamp('uv254')" class="seg-btn">UV 254 nm</button>
+                <button id="lamp-uv365" type="button" onclick="setTlcLamp('uv365')" class="seg-btn">UV 365 nm</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive SVG TLC Cabinet & Digital Caliper -->
+          <div class="stage-frame">
+            <svg id="tlc-svg" viewBox="0 0 920 420" class="tlc-crosshair" role="img" aria-label="Interactive 1D TLC Developing Chamber and UV Viewing Cabinet">
+              <!-- Cabinet Background (dynamically switches to obsidian #090D16 in UV modes) -->
+              <rect id="tlc-bg" x="0" y="0" width="920" height="420" fill="#F1F5F9"/>
+
+              <!-- Left: Developing Jar Schematic -->
+              <g transform="translate(36, 36)">
+                <rect x="0" y="0" width="230" height="348" rx="12" fill="#FFFFFF" fill-opacity="0.92" stroke="#94A3B8" stroke-width="1.5"/>
+                <text x="115" y="24" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="800" fill="#0F172A">Developing Chamber</text>
+                <text id="tlc-chamber-ratio" x="115" y="41" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#0F766E">5:95 DCM : Pet. Ether</text>
+                <!-- Glass Jar -->
+                <rect x="40" y="64" width="150" height="238" rx="8" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+                <rect x="32" y="54" width="166" height="12" rx="4" fill="#CBD5E1" stroke="#475569" stroke-width="1.5"/>
+                <!-- Filter Paper Saturation Wick -->
+                <rect x="46" y="74" width="16" height="220" fill="#E2E8F0" stroke="#94A3B8" stroke-dasharray="3,2"/>
+                <!-- Mobile Phase Pool at Bottom -->
+                <rect x="42" y="268" width="146" height="32" fill="#BAE6FD" fill-opacity="0.72"/>
+                <!-- Mini Plate inside Chamber -->
+                <rect x="86" y="86" width="60" height="206" fill="#FFFFFF" stroke="#64748B" stroke-width="1.2"/>
+                <rect id="tlc-mini-front" x="87" y="268" width="58" height="0" fill="#38BDF8" fill-opacity="0.22"/>
+                <line x1="87" y1="262" x2="145" y2="262" stroke="#94A3B8" stroke-dasharray="2,2"/>
+                <text x="115" y="328" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#475569">Stop before 65 mm front!</text>
+              </g>
+
+              <!-- Center: High-Resolution Interactive TLC Plate with Millimeter Scale -->
+              <g id="tlc-plate-area" transform="translate(310, 28)">
+                <text id="tlc-lamp-banner" x="145" y="14" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#334155">DAYLIGHT INSPECTION · HOVER PLATE TO MEASURE (mm)</text>
+
+                <!-- Silica Gel F254 Plate (70 mm active height = 280 px => 4 px per mm; Origin at y=340, Top at y=60) -->
+                <rect id="tlc-plate-rect" x="55" y="32" width="180" height="332" rx="3" fill="#FFFFFF" stroke="#475569" stroke-width="2"/>
+
+                <!-- Millimeter Ruler Ticks on Left Side of Plate -->
+                <g id="tlc-ruler-ticks" font-family="JetBrains Mono, monospace" font-size="10" fill="#64748B"></g>
+
+                <!-- Origin Pencil Line (0 mm -> y=340) -->
+                <line id="tlc-origin-line" x1="57" y1="340" x2="233" y2="340" stroke="#64748B" stroke-width="1.3" stroke-dasharray="5,3" opacity="0.25"/>
+                <text x="242" y="344" font-family="JetBrains Mono, monospace" font-size="10" fill="#64748B">0 mm (Origin)</text>
+
+                <!-- Solvent Front Wetting Fill & Line -->
+                <rect id="tlc-wet-rect" x="56" y="340" width="178" height="0" fill="#38BDF8" fill-opacity="0.1"/>
+                <line id="tlc-front-line" x1="57" y1="340" x2="233" y2="340" stroke="#0284C7" stroke-width="1.8" stroke-dasharray="4,2" opacity="0"/>
+                <text id="tlc-front-tag" x="242" y="340" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#0284C7" opacity="0">Solvent Front</text>
+
+                <!-- Origin Sample Spot -->
+                <circle id="tlc-origin-spot" cx="145" cy="340" r="6" fill="#C2410C" opacity="0"/>
+
+                <!-- Migrating Pigment Bands -->
+                <ellipse id="spot-xantho" cx="145" cy="340" rx="14" ry="7" fill="#FACC15" opacity="0"/>
+                <ellipse id="spot-lycopene" cx="145" cy="340" rx="16" ry="8" fill="#DC2626" opacity="0"/>
+                <ellipse id="spot-carotene" cx="145" cy="340" rx="15" ry="7.5" fill="#F97316" opacity="0"/>
+
+                <!-- Spot Labels (shown after development in Guided or on hover) -->
+                <text id="lbl-xantho" x="242" y="300" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="700" fill="#A16207" opacity="0">Xanthophylls</text>
+                <text id="lbl-lycopene" x="242" y="210" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="700" fill="#B91C1C" opacity="0">Lycopene</text>
+                <text id="lbl-carotene" x="242" y="120" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="700" fill="#C2410C" opacity="0">β-Carotene</text>
+
+                <!-- Interactive Digital Caliper Hairline -->
+                <line id="tlc-caliper-line" x1="45" y1="200" x2="245" y2="200" stroke="#0F766E" stroke-width="1.5" stroke-dasharray="3,2" opacity="0"/>
+                <rect id="tlc-caliper-bg" x="246" y="187" width="128" height="24" rx="5" fill="#0F172A" opacity="0"/>
+                <text id="tlc-caliper-text" x="310" y="203" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#5EEAD4" opacity="0">0.0 mm · Rf 0.00</text>
+              </g>
+
+              <!-- Right Live Telemetry Panel Inside SVG -->
+              <g transform="translate(698, 36)">
+                <rect x="0" y="0" width="194" height="348" rx="12" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+                <text x="14" y="28" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="800" fill="#FDE047">DIGITAL CALIPER HUD</text>
+                <text x="14" y="54" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#94A3B8">Cursor Distance (d_spot)</text>
+                <text id="hud-tlc-cursor-mm" x="14" y="80" font-family="JetBrains Mono, monospace" font-size="22" font-weight="700" fill="#FFFFFF">0.0 mm</text>
+                <text x="14" y="110" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#94A3B8">Solvent Front (d_front)</text>
+                <text id="hud-tlc-front-mm" x="14" y="136" font-family="JetBrains Mono, monospace" font-size="22" font-weight="700" fill="#38BDF8">0.0 mm</text>
+                <text x="14" y="166" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#94A3B8">Live Computed Rf</text>
+                <text id="hud-tlc-live-rf" x="14" y="194" font-family="JetBrains Mono, monospace" font-size="24" font-weight="700" fill="#2DD4BF">0.00</text>
+                <line x1="14" y1="214" x2="180" y2="214" stroke="#334155"/>
+                <text x="14" y="238" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#E2E8F0">Polarity Reference:</text>
+                <text x="14" y="258" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#CBD5E1">• β-Carotene: Least polar</text>
+                <text x="14" y="276" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#CBD5E1">• Lycopene: Slightly polar</text>
+                <text x="14" y="294" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#CBD5E1">• Xanthophylls: Polar –OH</text>
+                <text x="14" y="324" font-family="JetBrains Mono, monospace" font-size="10" fill="#94A3B8">↑ DCM % = ↑ Elution Power</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Plate Procedure Buttons -->
+          <div class="deck-section" style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+            <button id="btn-tlc-origin" type="button" onclick="tlcMarkOrigin()" class="btn btn-outline">1. Mark Pencil Origin (10 mm)</button>
+            <button id="btn-tlc-spot" type="button" onclick="tlcSpotSample()" class="btn btn-outline">2. Spot Tomato Extract</button>
+            <button id="btn-tlc-run" type="button" onclick="tlcStartRun()" class="btn btn-primary">3. Develop in Chamber</button>
+            <button id="btn-tlc-stop" type="button" onclick="tlcStopRun()" class="btn btn-gold" disabled>4. Remove &amp; Mark Front</button>
+            <button type="button" onclick="tlcResetCurrentRatio()" class="btn btn-outline">Reset Current Plate</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Rf Data Entry & 3-Ratio Comparison -->
+      <div class="panel">
+        <div class="panel-header" style="margin-bottom:0.75rem;">
+          <div>
+            <h3 class="panel-title" style="font-size:1rem;">1D TLC Rf Measurement &amp; Polarity Comparison</h3>
+            <p class="panel-sub">Hover over each developed spot on the plate, read its Rf, and verify all 3 solvent ratios.</p>
+          </div>
+        </div>
+
+        <div id="tlc-guided-hint" class="callout callout-teal" style="margin-bottom:0.85rem;">
+          <strong>Tip:</strong> Mark the pencil origin, spot the tomato paste extract, start development, and click <strong>Remove &amp; Mark Front</strong> when the solvent reaches <strong>55–64 mm</strong>.
+        </div>
+
+        <div style="margin-bottom:0.9rem;">
+          <div class="deck-label">
+            <span>Enter Measured Rf for <strong id="tlc-active-ratio-title" class="mono">5:95 DCM : Pet. Ether</strong></span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr;gap:0.6rem;">
+            <div>
+              <label for="rf-in-carotene" style="font-size:12px;font-weight:700;display:block;margin-bottom:3px;">β-Carotene (Top orange band) Rf</label>
+              <input id="rf-in-carotene" type="number" step="0.01" min="0" max="1" placeholder="0.00" class="lab-input mono" />
+            </div>
+            <div>
+              <label for="rf-in-lycopene" style="font-size:12px;font-weight:700;display:block;margin-bottom:3px;">Lycopene (Middle red band) Rf</label>
+              <input id="rf-in-lycopene" type="number" step="0.01" min="0" max="1" placeholder="0.00" class="lab-input mono" />
+            </div>
+            <div>
+              <label for="rf-in-xantho" style="font-size:12px;font-weight:700;display:block;margin-bottom:3px;">Xanthophylls (Lower yellow band) Rf</label>
+              <input id="rf-in-xantho" type="number" step="0.01" min="0" max="1" placeholder="0.00" class="lab-input mono" />
+            </div>
+            <button type="button" onclick="verifyTlcRatioRf()" class="btn btn-navy">Verify &amp; Log This Solvent Ratio</button>
+          </div>
+        </div>
+
+        <div class="deck-section">
+          <div class="deck-label"><span>Logged 3-Ratio Rf Comparison Table</span></div>
+          <div style="overflow-x:auto;">
+            <table class="lab-table">
+              <thead>
+                <tr>
+                  <th>Ratio</th>
+                  <th>β-Carotene</th>
+                  <th>Lycopene</th>
+                  <th>Xantho.</th>
+                  <th>State</th>
+                </tr>
+              </thead>
+              <tbody id="tlc-summary-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="prog-bar-2" class="progression-bar hidden no-print">
+      <button type="button" onclick="switchTab(1)" class="btn btn-outline">← Back to Section I</button>
+      <button type="button" onclick="switchTab(3)" class="btn btn-primary">Proceed to Section III: Preparative TLC &amp; GHS →</button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SECTION III: PREPARATIVE TLC & GHS/MSDS SAFETY MATRIX               -->
+    <!-- =================================================================== -->
+    <section id="tab-panel-3" class="split-grid hidden">
+      <div class="sticky-stage">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Section III. Preparative TLC Band Recovery</h2>
+              <p class="panel-sub">Streak concentrated tomato paste extract, isolate the Lycopene band under UV, scrape silica, elute, and weigh recovery.</p>
+            </div>
+            <div class="meta-inline">
+              <span>Prep Stage: <strong id="prep-stage-label" class="mono">0 / 6</strong></span>
+            </div>
+          </div>
+
+          <div class="stage-frame" style="margin-bottom:1rem;">
+            <svg id="prep-svg" viewBox="0 0 920 310" role="img" aria-label="Preparative TLC Wide Plate and Silica Band Scraping Workbench">
+              <rect x="0" y="0" width="920" height="310" fill="#F1F5F9"/>
+              <!-- Wide Preparative Plate -->
+              <g transform="translate(38, 28)">
+                <rect id="prep-plate" x="0" y="0" width="440" height="254" rx="6" fill="#FFFFFF" stroke="#475569" stroke-width="2"/>
+                <line x1="20" y1="224" x2="420" y2="224" stroke="#94A3B8" stroke-dasharray="5,3"/>
+                <text x="24" y="242" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#64748B">Origin Streak Line (20 × 20 cm Prep Silica Plate)</text>
+
+                <!-- Streaked Origin Band -->
+                <rect id="prep-origin-band" x="38" y="218" width="364" height="10" rx="4" fill="#C2410C" opacity="0"/>
+
+                <!-- Developed Horizontal Bands -->
+                <rect id="prep-band-xantho" x="38" y="168" width="364" height="14" rx="4" fill="#FACC15" opacity="0"/>
+                <rect id="prep-band-lycopene" x="38" y="106" width="364" height="18" rx="4" fill="#DC2626" opacity="0"/>
+                <rect id="prep-band-carotene" x="38" y="48" width="364" height="15" rx="4" fill="#F97316" opacity="0"/>
+
+                <!-- UV Outline Marker Around Target Lycopene Band -->
+                <rect id="prep-uv-outline" x="32" y="100" width="376" height="30" rx="5" fill="none" stroke="#22C55E" stroke-width="2.5" stroke-dasharray="6,4" opacity="0"/>
+                <!-- Scraped Silica Gap Indicator -->
+                <rect id="prep-scraped-gap" x="38" y="106" width="364" height="18" rx="4" fill="#E2E8F0" stroke="#94A3B8" stroke-dasharray="3,2" opacity="0"/>
+
+                <text id="prep-plate-status" x="220" y="24" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0F766E">Select optimal mobile phase and streak extract band</text>
+              </g>
+
+              <!-- Right Prep Recovery Readout -->
+              <g transform="translate(514, 28)">
+                <rect x="0" y="0" width="368" height="254" rx="12" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+                <text x="18" y="30" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="800" fill="#FDE047">PREPARATIVE RECOVERY TELEMETRY</text>
+
+                <text x="18" y="64" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#94A3B8">Crude Tomato Extract Loaded</text>
+                <text id="prep-loaded-mass" x="18" y="90" font-family="JetBrains Mono, monospace" font-size="20" font-weight="700" fill="#FFFFFF">0.4200 g</text>
+
+                <text x="18" y="128" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#94A3B8">Recovered Lycopene-Rich Fraction</text>
+                <text id="prep-recovered-mass" x="18" y="154" font-family="JetBrains Mono, monospace" font-size="20" font-weight="700" fill="#2DD4BF">Pending elution</text>
+
+                <text x="18" y="192" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#94A3B8">Workflow Progress</text>
+                <text id="prep-step-desc" x="18" y="216" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600" fill="#E2E8F0">Step 1: Confirm optimal DCM : Pet. Ether ratio</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Optimal Solvent Picker & 6-Step Controls -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:0.75rem;margin-bottom:0.9rem;">
+            <div>
+              <label for="prep-optimal-select" style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Optimal Mobile Phase from Section II</label>
+              <select id="prep-optimal-select" class="lab-select">
+                <option value="">Select optimal ratio...</option>
+                <option value="5:95">5 : 95 (DCM : Pet. Ether)</option>
+                <option value="10:90">10 : 90 (DCM : Pet. Ether)</option>
+                <option value="15:85">15 : 85 (DCM : Pet. Ether)</option>
+              </select>
+            </div>
+            <div>
+              <label for="prep-recovery-input" style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">Calculated % Recovery (after Step 6)</label>
+              <div style="display:flex;gap:0.45rem;">
+                <input id="prep-recovery-input" type="number" step="0.1" min="0" max="100" placeholder="e.g., 18.5" class="lab-input mono" />
+                <button type="button" onclick="verifyPrepRecovery()" class="btn btn-navy">Verify %</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+            <button id="btn-prep-1" type="button" onclick="runPrepStep(1)" class="btn btn-outline">1. Confirm Solvent &amp; Streak Band</button>
+            <button id="btn-prep-2" type="button" onclick="runPrepStep(2)" class="btn btn-outline">2. Develop Prep Plate</button>
+            <button id="btn-prep-3" type="button" onclick="runPrepStep(3)" class="btn btn-outline">3. Mark Band Under UV 254 nm</button>
+            <button id="btn-prep-4" type="button" onclick="runPrepStep(4)" class="btn btn-outline">4. Scrape Lycopene Silica Band</button>
+            <button id="btn-prep-5" type="button" onclick="runPrepStep(5)" class="btn btn-primary">5. Elute, Filter &amp; Evaporate (Fume Hood)</button>
+            <button id="btn-prep-6" type="button" onclick="runPrepStep(6)" class="btn btn-gold">6. Weigh Recovered Pigment</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: GHS / MSDS Safety & DENR Waste Segregation Table -->
+      <div class="panel">
+        <div class="panel-header" style="margin-bottom:0.65rem;">
+          <div>
+            <h3 class="panel-title" style="font-size:1rem;">GHS / MSDS Chemical Safety &amp; Waste Matrix</h3>
+            <p class="panel-sub">Classify each reagent's primary GHS hazard and DENR DAO 2013-22 waste stream.</p>
+          </div>
+          <span id="ghs-score-label" class="mono" style="font-size:12px;font-weight:700;color:#0F766E;">0 / 6</span>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="lab-table">
+            <thead>
+              <tr>
+                <th>Chemical</th>
+                <th>Primary GHS Hazard</th>
+                <th>DENR Waste Stream</th>
+              </tr>
+            </thead>
+            <tbody id="ghs-tbody"></tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:0.85rem;display:flex;justify-content:flex-end;">
+          <button type="button" onclick="verifyGhsMatrix()" class="btn btn-navy">Verify GHS / MSDS Classification</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="prog-bar-3" class="progression-bar hidden no-print">
+      <button type="button" onclick="switchTab(2)" class="btn btn-outline">← Back to Section II</button>
+      <button type="button" onclick="switchTab(4)" class="btn btn-primary">Proceed to Section IV: Digital Report &amp; Export →</button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SECTION IV: DIGITAL LABORATORY REPORT, CLOUD SYNC & EXPORT          -->
+    <!-- =================================================================== -->
+    <section id="tab-panel-4" class="hidden">
+      <div class="report-sheet">
+        <div class="panel-header" style="border-bottom:2px solid #0F172A;padding-bottom:0.9rem;">
+          <div>
+            <div style="font-size:11px;font-weight:800;color:#0F766E;text-transform:uppercase;letter-spacing:0.05em;">National University · College of Allied Health — Department of Pharmacy</div>
+            <h2 class="panel-title" style="font-size:1.25rem;margin-top:3px;">Experiment 1: Formal Digital Laboratory Report</h2>
+            <p class="panel-sub">Basic Separation &amp; Isolation Techniques in Organic Medicinals (Liquid–Liquid Extraction &amp; TLC)</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:0.5rem;" class="no-print">
+            <button type="button" onclick="syncProgressToCloud(false)" class="btn btn-outline">Save Progress to Account</button>
+            <button id="btn-lock-submit" type="button" onclick="lockAndSubmitGraded()" class="btn btn-gold">Lock &amp; Submit Graded Report</button>
+            <button type="button" onclick="window.print()" class="btn btn-navy">Print / Export PDF</button>
+          </div>
+        </div>
+
+        <!-- Student Metadata Table (Auto-filled from Firebase Account) -->
+        <div class="report-heading">1. Student &amp; Submission Verification</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));gap:0.75rem;margin-bottom:0.75rem;">
+          <div>
+            <label for="rep-name" style="font-size:11.5px;font-weight:700;color:#475569;display:block;margin-bottom:3px;">Student Name</label>
+            <input id="rep-name" type="text" oninput="saveLocalState(); updateAllUI()" placeholder="Surname, First Name M.I." class="lab-input" />
+          </div>
+          <div>
+            <label for="rep-student-number" style="font-size:11.5px;font-weight:700;color:#475569;display:block;margin-bottom:3px;">NU Student Number</label>
+            <input id="rep-student-number" type="text" oninput="saveLocalState(); updateAllUI()" placeholder="e.g., 2026-104281" class="lab-input mono" />
+          </div>
+          <div>
+            <label for="rep-section" style="font-size:11.5px;font-weight:700;color:#475569;display:block;margin-bottom:3px;">Course / Year / Section</label>
+            <input id="rep-section" type="text" oninput="saveLocalState(); updateAllUI()" placeholder="e.g., BSPH 2-A" class="lab-input" />
+          </div>
+          <div>
+            <div style="font-size:11.5px;font-weight:700;color:#475569;margin-bottom:3px;">Tamper-Evident Checksum</div>
+            <div id="rep-checksum" class="mono" style="padding:7px 10px;border-radius:8px;background:#F8FAFC;border:1px solid #CBD5E1;font-weight:700;color:#0F766E;">PENDING LOCK</div>
+          </div>
+        </div>
+
+        <!-- Rubric Score KPI Strip -->
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">Procedural Technique (40%)</div>
+            <div id="rep-kpi-proc" class="kpi-val mono">100%</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Laboratory Safety (20%)</div>
+            <div id="rep-kpi-safe" class="kpi-val mono">100%</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Data &amp; Post-Lab (40%)</div>
+            <div id="rep-kpi-data" class="kpi-val mono">0%</div>
+          </div>
+          <div class="kpi-box" style="background:#F0FDFA;border-color:#99F6E4;">
+            <div class="kpi-label" style="color:#0F766E;">Weighted Overall Score</div>
+            <div id="rep-kpi-overall" class="kpi-val mono" style="color:#0F766E;">60%</div>
+          </div>
+        </div>
+
+        <div id="rep-cloud-banner" class="callout callout-teal hidden" style="margin-bottom:1rem;"></div>
+
+        <!-- Summary Tables -->
+        <div class="report-heading">2. Part I — Acid–Base Liquid–Liquid Extraction Recovery (Samples A–D)</div>
+        <div style="overflow-x:auto;">
+          <table class="lab-table">
+            <thead>
+              <tr>
+                <th>Sample</th>
+                <th>Compound &amp; Acid–Base Class</th>
+                <th>Extracting Reagent</th>
+                <th>Starting Mass (g)</th>
+                <th>Recovered Mass (g)</th>
+                <th>% Recovery</th>
+              </tr>
+            </thead>
+            <tbody id="rep-ext-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="report-heading">3. Part II &amp; III — 1D Analytical TLC Rf Comparison &amp; Preparative Recovery</div>
+        <div style="overflow-x:auto;margin-bottom:0.75rem;">
+          <table class="lab-table">
+            <thead>
+              <tr>
+                <th>DCM : Pet. Ether Ratio</th>
+                <th>Solvent Front (mm)</th>
+                <th>β-Carotene Rf</th>
+                <th>Lycopene Rf</th>
+                <th>Xanthophylls Rf</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="rep-tlc-tbody"></tbody>
+          </table>
+        </div>
+        <p id="rep-prep-summary" class="mono" style="font-size:12.5px;color:#334155;margin:0.4rem 0 0;"></p>
+
+        <!-- Post-Lab Questions -->
+        <div class="report-heading">4. Post-Laboratory Pharmaceutical &amp; Analytical Discussion</div>
+        <div style="display:grid;grid-template-columns:1fr;gap:0.85rem;">
+          <div>
+            <label for="pq-1" style="font-size:12.5px;font-weight:700;display:block;margin-bottom:4px;">Q1. Why does Dichloromethane (DCM, ρ = 1.33 g/mL) form the lower phase in the separatory funnel, and what error occurs if a student drains the wrong layer?</label>
+            <textarea id="pq-1" oninput="saveLocalState(); updateAllUI()" class="lab-textarea" placeholder="Explain solvent density relative to water (1.00 g/mL) and cross-contamination impact..."></textarea>
+          </div>
+          <div>
+            <label for="pq-2" style="font-size:12.5px;font-weight:700;display:block;margin-bottom:4px;">Q2. Using pKa principles, explain why 5% NaHCO₃ selectively extracts Benzoic Acid (pKa ≈ 4.2) while leaving Phenol (pKa ≈ 10.0) in the organic DCM phase.</label>
+            <textarea id="pq-2" oninput="saveLocalState(); updateAllUI()" class="lab-textarea" placeholder="Compare pKa of Benzoic Acid, Carbonic Acid (6.35), and Phenol..."></textarea>
+          </div>
+          <div>
+            <label for="pq-3" style="font-size:12.5px;font-weight:700;display:block;margin-bottom:4px;">Q3. How did increasing the DCM fraction from 5:95 to 15:85 affect pigment Rf values on polar silica gel, and why was 10:90 optimal for Preparative TLC?</label>
+            <textarea id="pq-3" oninput="saveLocalState(); updateAllUI()" class="lab-textarea" placeholder="Discuss normal-phase adsorption vs. mobile-phase polarity and band resolution..."></textarea>
+          </div>
+          <div>
+            <label for="pq-4" style="font-size:12.5px;font-weight:700;display:block;margin-bottom:4px;">Q4. Why must DCM and aniline manipulations occur inside an active Fume Hood and be segregated under DENR DAO 2013-22 halogenated waste streams?</label>
+            <textarea id="pq-4" oninput="saveLocalState(); updateAllUI()" class="lab-textarea" placeholder="Discuss vapor toxicity, hepatotoxicity/carcinogenicity, and halogenated waste disposal..."></textarea>
+          </div>
+        </div>
+
+        <!-- Audit Log -->
+        <div class="report-heading">5. Procedural &amp; Safety Audit Log</div>
+        <div id="rep-audit-log" class="mono" style="font-size:11.5px;color:#475569;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:0.75rem;max-height:170px;overflow-y:auto;"></div>
+      </div>
+
+      <div class="progression-bar no-print">
+        <button type="button" onclick="switchTab(3)" class="btn btn-outline">← Back to Section III</button>
+        <a href="index.html" class="btn btn-navy">Return to NU Pharmacy Lab Portal</a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: ACID-BASE SEPARATION FLOWCHART & PKA PARTITIONING -->
+  <div id="modal-flowchart" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #E2E8F0;padding-bottom:0.7rem;">
+        <div>
+          <span style="font-size:11px;font-weight:800;color:#0F766E;text-transform:uppercase;">Henderson–Hasselbalch Partitioning Logic</span>
+          <h3 style="margin:2px 0 0;font-size:1.05rem;font-weight:800;">Quaternary Mixture Acid–Base Separation Flowchart</h3>
+        </div>
+        <button type="button" onclick="closeModal('modal-flowchart')" class="btn btn-outline">Close</button>
+      </div>
+      <div style="padding-top:0.9rem;font-size:12.5px;color:#334155;line-height:1.6;">
+        <p style="margin-top:0;"><strong>Starting Organic Solution (15 mL DCM, Lower Layer, ρ = 1.33 g/mL):</strong> Contains Naphthalene (neutral), Aniline (base, conjugate acid pKa 4.6), Benzoic Acid (strong organic acid, pKa 4.2), and Phenol (weak organic acid, pKa 10.0).</p>
+        <div style="display:grid;grid-template-columns:1fr;gap:0.65rem;margin-top:0.75rem;">
+          <div class="callout callout-teal">
+            <strong>Stage 1 — Extract with 5% HCl (Sample B · Aniline):</strong><br/>
+            <span class="mono">C₆H₅NH₂ (DCM) + HCl (aq) → C₆H₅NH₃⁺Cl⁻ (Upper Aqueous)</span><br/>
+            Basifying the aqueous layer with <strong>10% NaOH</strong> regenerates free Aniline, which is back-extracted into fresh DCM and isolated.
+          </div>
+          <div class="callout callout-amber">
+            <strong>Stage 2 — Extract Remaining DCM with 5% NaHCO₃ (Sample C · Benzoic Acid):</strong><br/>
+            <span class="mono">C₆H₅COOH (DCM) + NaHCO₃ → C₆H₅COO⁻Na⁺ (aq) + H₂O + CO₂(g) ↑</span><br/>
+            Because pKa(Benzoic Acid, 4.2) &lt; pKa(H₂CO₃, 6.35) &lt; pKa(Phenol, 10.0), only Benzoic Acid reacts! <strong>Vent stopcock frequently to release CO₂.</strong> Acidify aqueous layer with 6 M HCl to precipitate white Benzoic Acid crystals.
+          </div>
+          <div class="callout">
+            <strong>Stage 3 — Extract Remaining DCM with 5% NaOH (Sample D · Phenol):</strong><br/>
+            <span class="mono">C₆H₅OH (DCM) + NaOH → C₆H₅O⁻Na⁺ (Upper Aqueous) + H₂O</span><br/>
+            Strong base deprotonates Phenol. Acidifying with 6 M HCl regenerates Phenol.
+          </div>
+          <div class="callout">
+            <strong>Stage 4 — Dry &amp; Evaporate Remaining DCM (Sample A · Naphthalene):</strong><br/>
+            Only neutral Naphthalene remains in the lower DCM layer. Dry over anhydrous <strong>Na₂SO₄</strong> and evaporate DCM in the Fume Hood to recover white Naphthalene flakes.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM NEW DATASET -->
+  <div id="modal-reset" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:28rem;">
+      <h3 style="margin:0 0 0.5rem;font-size:1.05rem;font-weight:800;">Generate a Fresh Randomized Dataset?</h3>
+      <p style="margin:0 0 1rem;font-size:13px;color:#475569;">This starts a brand-new attempt with new randomized starting masses and clears local unsaved progress. Previously locked submissions in your Firebase account remain untouched.</p>
+      <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+        <button type="button" onclick="closeModal('modal-reset')" class="btn btn-outline">Cancel</button>
+        <button type="button" onclick="startFreshDataset(STATE.mode); closeModal('modal-reset');" class="btn btn-danger">Start New Dataset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM MODE SWITCH TO GRADED -->
+  <div id="modal-mode" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:30rem;">
+      <h3 style="margin:0 0 0.5rem;font-size:1.05rem;font-weight:800;">Switch to Graded Assessment Mode?</h3>
+      <p style="margin:0 0 1rem;font-size:13px;color:#475569;">Graded mode generates a fresh locked dataset, starts the live attempt timer, disables guided spotlights, enforces sequential section unlocking, and produces a verifiable checksum (<span class="mono">CHK-XXXX-XXXX</span>) saved to your NU Firebase account.</p>
+      <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+        <button type="button" onclick="closeModal('modal-mode')" class="btn btn-outline">Stay in Guided Mode</button>
+        <button type="button" onclick="confirmGradedMode()" class="btn btn-gold">Start Graded Assessment</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'nu_pharm_exp1_separation_tlc_v1';
+
+    const EXTRACTION_STEPS = [
+      { id: 1, title: 'Charge 15 mL DCM quaternary mixture into the 50 mL separatory funnel (Fume Hood ON).', expected: 'reag:dcm_mix', spotlight: 'reag-mix', hint: 'Turn Fume Hood ON, then click "15 mL DCM Mixture" to charge the separatory funnel.' },
+      { id: 2, title: 'Add 10 mL of 5% HCl to protonate basic Aniline into water-soluble Anilinium Chloride.', expected: 'reag:hcl_5', spotlight: 'reag-hcl5', hint: 'Add 5% HCl from the reagent shelf to create a two-phase system.' },
+      { id: 3, title: 'Shake the separatory funnel gently and vent pressure through the stopcock.', expected: 'action:shake_vent', spotlight: 'btn-ext-shake', hint: 'Click "Shake Funnel", then immediately click "Vent Stopcock" to equalize vapor pressure.' },
+      { id: 4, title: 'Drain the denser LOWER DCM organic layer into the receiving flask (retains Naphthalene, Benzoic Acid, Phenol).', expected: 'action:drain_org', spotlight: 'btn-ext-drain-org', hint: 'DCM (ρ = 1.33 g/mL) is denser than water — click "Drain Lower Layer (DCM)".' },
+      { id: 5, title: 'Isolate the UPPER aqueous Anilinium Chloride layer and basify with 10% NaOH + fresh DCM.', expected: 'reag:naoh_10_dcm', spotlight: 'reag-naoh10', hint: 'Click "10% NaOH + Fresh DCM" to neutralize Anilinium Chloride and back-extract free Aniline.' },
+      { id: 6, title: 'Work up and evaporate the back-extracted DCM to isolate Sample B (Aniline).', expected: 'action:workup', spotlight: 'btn-ext-workup', hint: 'Click "Precipitate / Dry & Evaporate" to isolate Sample B (Aniline) for weighing.' },
+      { id: 7, title: 'Return the remaining DCM organic layer and add 10 mL of 5% NaHCO₃ to selectively extract Benzoic Acid.', expected: 'reag:nahco3_5', spotlight: 'reag-nahco3', hint: 'Add 5% NaHCO₃. Watch for CO₂ gas effervescence!' },
+      { id: 8, title: 'Shake carefully and VENT CO₂ gas pressure immediately to prevent stopper blow-out!', expected: 'action:shake_vent_co2', spotlight: 'btn-ext-shake', hint: 'Click "Shake Funnel", then click "Vent Stopcock" to release CO₂ pressure safely.' },
+      { id: 9, title: 'Drain the denser LOWER DCM organic layer (retains Naphthalene and Phenol).', expected: 'action:drain_org', spotlight: 'btn-ext-drain-org', hint: 'Drain the lower DCM layer so aqueous Sodium Benzoate stays separated.' },
+      { id: 10, title: 'Acidify the aqueous Sodium Benzoate layer with 6 M HCl and filter crystals to isolate Sample C (Benzoic Acid).', expected: 'reag:hcl_6', spotlight: 'reag-hcl6', hint: 'Click "6 M HCl Acidification" to precipitate pure white Benzoic Acid (Sample C).' },
+      { id: 11, title: 'Add 10 mL of 5% NaOH to the remaining DCM layer to deprotonate weakly acidic Phenol.', expected: 'reag:naoh_5', spotlight: 'reag-naoh5', hint: 'Strong base 5% NaOH converts Phenol (pKa 10.0) into water-soluble Sodium Phenoxide.' },
+      { id: 12, title: 'Shake, vent, and drain the LOWER DCM layer (now containing only neutral Naphthalene).', expected: 'action:drain_org_after_shake', spotlight: 'btn-ext-shake', hint: 'Shake, vent, then click "Drain Lower Layer (DCM)".' },
+      { id: 13, title: 'Acidify the aqueous Sodium Phenoxide layer with 6 M HCl to isolate Sample D (Phenol).', expected: 'reag:hcl_6_phenol', spotlight: 'reag-hcl6', hint: 'Click "6 M HCl Acidification" to regenerate and isolate Sample D (Phenol).' },
+      { id: 14, title: 'Dry the final DCM layer over Anhydrous Na₂SO₄ and evaporate in Fume Hood to isolate Sample A (Naphthalene).', expected: 'reag:na2so4', spotlight: 'reag-na2so4', hint: 'Add "Anhydrous Na₂SO₄" to remove trace water and recover flaky Naphthalene (Sample A).' },
+    ];
+
+    // Realistic pigment Rf profiles across the 3 DCM : Petroleum Ether mobile phases
+    const TLC_RF_TRUE = {
+      '5:95':  { carotene: 0.72, lycopene: 0.34, xantho: 0.11 },
+      '10:90': { carotene: 0.84, lycopene: 0.56, xantho: 0.24 },
+      '15:85': { carotene: 0.93, lycopene: 0.76, xantho: 0.42 },
+    };
+
+    const GHS_ITEMS = [
+      { id: 'dcm', name: 'Dichloromethane (DCM)', hazard: 'health_carcinogen', waste: 'halogenated' },
+      { id: 'pet_ether', name: 'Petroleum Ether', hazard: 'flammable', waste: 'non_halogenated' },
+      { id: 'hcl', name: '5% & 6 M HCl', hazard: 'corrosive', waste: 'acidic' },
+      { id: 'naoh', name: '5% & 10% NaOH', hazard: 'corrosive', waste: 'alkaline' },
+      { id: 'aniline', name: 'Aniline', hazard: 'acute_toxic', waste: 'toxic_organic' },
+      { id: 'phenol', name: 'Phenol', hazard: 'corrosive', waste: 'toxic_organic' },
+    ];
+
+    const HAZARD_OPTIONS = [
+      ['', 'Select GHS Hazard...'],
+      ['flammable', 'Flammable Liquid (GHS02)'],
+      ['corrosive', 'Corrosive / Skin Burn (GHS05)'],
+      ['acute_toxic', 'Acute Toxicity / Skull (GHS06)'],
+      ['health_carcinogen', 'Health Hazard / Suspected Carcinogen (GHS08)'],
+    ];
+
+    const WASTE_OPTIONS = [
+      ['', 'Select DENR Waste...'],
+      ['halogenated', 'Halogenated Organic Carboy'],
+      ['non_halogenated', 'Non-Halogenated Flammable'],
+      ['acidic', 'Aqueous Acidic Waste'],
+      ['alkaline', 'Aqueous Alkaline Waste'],
+      ['toxic_organic', 'Toxic Aromatic Organic Waste'],
+    ];
+
+    let STATE = createFreshState('guided');
+    let tlcAnimTimer = null;
+    let attemptTimerInterval = null;
+    let openedEventLogged = false;
+
+    function randFloat(min, max, dec = 4) {
+      return Number((min + Math.random() * (max - min)).toFixed(dec));
+    }
+
+    function createFreshState(mode) {
+      const codeNum = Math.floor(1000 + Math.random() * 9000);
+      const startA = randFloat(1.94, 2.08, 4);
+      const startB = randFloat(1.92, 2.06, 4);
+      const startC = randFloat(1.95, 2.09, 4);
+      const startD = randFloat(1.91, 2.05, 4);
+      const prepLoaded = randFloat(0.39, 0.46, 4);
+
+      return {
+        datasetCode: `EXP1-2026-${codeNum}`,
+        mode,
+        locked: false,
+        checksum: '',
+        activeTab: 1,
+        elapsedSeconds: 0,
+        procScore: 100,
+        safeScore: 100,
+        hoodOn: false,
+        ext: {
+          step: 0, // 0..14 completed
+          shaken: false,
+          vented: false,
+          hasOrg: false,
+          hasAq: false,
+          co2Pending: false,
+          aqLabel: '',
+          samples: {
+            A: { name: 'Naphthalene', cls: 'Neutral Aromatic', reagent: 'Remaining DCM + Na₂SO₄', start: startA, rec: Number((startA * randFloat(0.84, 0.93)).toFixed(4)), isolated: false, weighed: false, verifiedPct: false, userPct: '' },
+            B: { name: 'Aniline', cls: 'Weak Aromatic Base (pKa 4.6)', reagent: '5% HCl → 10% NaOH/DCM', start: startB, rec: Number((startB * randFloat(0.79, 0.89)).toFixed(4)), isolated: false, weighed: false, verifiedPct: false, userPct: '' },
+            C: { name: 'Benzoic Acid', cls: 'Strong Organic Acid (pKa 4.2)', reagent: '5% NaHCO₃ → 6 M HCl', start: startC, rec: Number((startC * randFloat(0.86, 0.95)).toFixed(4)), isolated: false, weighed: false, verifiedPct: false, userPct: '' },
+            D: { name: 'Phenol', cls: 'Weak Organic Acid (pKa 10.0)', reagent: '5% NaOH → 6 M HCl', start: startD, rec: Number((startD * randFloat(0.80, 0.90)).toFixed(4)), isolated: false, weighed: false, verifiedPct: false, userPct: '' },
+          },
+        },
+        tlc: {
+          activeRatio: '5:95',
+          lamp: 'visual',
+          ratios: {
+            '5:95':  { origin: false, spotted: false, running: false, developed: false, frontMm: 0, logged: false, uCar: '', uLyc: '', uXan: '' },
+            '10:90': { origin: false, spotted: false, running: false, developed: false, frontMm: 0, logged: false, uCar: '', uLyc: '', uXan: '' },
+            '15:85': { origin: false, spotted: false, running: false, developed: false, frontMm: 0, logged: false, uCar: '', uLyc: '', uXan: '' },
+          },
+        },
+        prep: {
+          step: 0, // 0..6
+          optimalChoice: '',
+          loadedMass: prepLoaded,
+          recoveredMass: Number((prepLoaded * randFloat(0.16, 0.23)).toFixed(4)),
+          userPct: '',
+          verifiedPct: false,
+        },
+        ghs: {
+          answers: {},
+          verified: false,
+          score: 0,
+        },
+        report: {
+          name: '',
+          studentNumber: '',
+          section: '',
+          pq1: '',
+          pq2: '',
+          pq3: '',
+          pq4: '',
+        },
+        audit: [`[${new Date().toLocaleTimeString()}] Initialized ${mode.toUpperCase()} dataset EXP1-2026-${codeNum}.`],
+      };
+    }
+
+    function addAudit(msg) {
+      const stamp = new Date().toLocaleTimeString();
+      STATE.audit.unshift(`[${stamp}] ${msg}`);
+      if (STATE.audit.length > 60) STATE.audit.length = 60;
+    }
+
+    function showToast(msg, kind = 'info') {
+      const stack = document.getElementById('toast-stack');
+      if (!stack) return;
+      const el = document.createElement('div');
+      el.className = `toast ${kind === 'ok' ? 'toast-ok' : kind === 'warn' ? 'toast-warn' : kind === 'err' ? 'toast-err' : ''}`;
+      el.textContent = msg;
+      stack.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3600);
+    }
+
+    function penalize(procDelta, safeDelta, reason) {
+      STATE.procScore = Math.max(0, STATE.procScore - procDelta);
+      STATE.safeScore = Math.max(0, STATE.safeScore - safeDelta);
+      addAudit(`DEDUCTION (-${procDelta} Proc / -${safeDelta} Safe): ${reason}`);
+      showToast(reason, safeDelta > 0 ? 'err' : 'warn');
+    }
+
+    function saveLocalState() {
+      STATE.report.name = document.getElementById('rep-name')?.value || STATE.report.name;
+      STATE.report.studentNumber = document.getElementById('rep-student-number')?.value || STATE.report.studentNumber;
+      STATE.report.section = document.getElementById('rep-section')?.value || STATE.report.section;
+      STATE.report.pq1 = document.getElementById('pq-1')?.value || '';
+      STATE.report.pq2 = document.getElementById('pq-2')?.value || '';
+      STATE.report.pq3 = document.getElementById('pq-3')?.value || '';
+      STATE.report.pq4 = document.getElementById('pq-4')?.value || '';
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
+      } catch (e) {
+        console.warn('Local storage write failed:', e);
+      }
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.datasetCode && parsed.ext && parsed.tlc && parsed.prep) {
+          STATE = parsed;
+          // Never resume mid-animation loop
+          Object.values(STATE.tlc.ratios).forEach((r) => { r.running = false; });
+        }
+      } catch (e) {
+        console.warn('Could not parse local state:', e);
+      }
+    }
+
+    function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+    function toggleManualDrawer() { document.getElementById('manual-drawer')?.classList.toggle('hidden'); }
+    function toggleExpand(sec) {
+      const el = document.getElementById(`tab-panel-${sec}`);
+      if (el) el.classList.toggle('expanded');
+    }
+
+    function requestModeSwitch(targetMode) {
+      if (STATE.mode === targetMode) return;
+      if (targetMode === 'graded') {
+        openModal('modal-mode');
+      } else {
+        startFreshDataset('guided');
+        showToast('Switched to Guided Pre-Lab mode.', 'ok');
+      }
+    }
+
+    function confirmGradedMode() {
+      closeModal('modal-mode');
+      startFreshDataset('graded');
+      showToast('Graded Assessment started! Sequential locking and timer are active.', 'warn');
+    }
+
+    function startFreshDataset(mode) {
+      if (tlcAnimTimer) { clearInterval(tlcAnimTimer); tlcAnimTimer = null; }
+      const prevStudent = {
+        name: STATE.report.name,
+        studentNumber: STATE.report.studentNumber,
+        section: STATE.report.section,
+      };
+      STATE = createFreshState(mode);
+      STATE.report.name = prevStudent.name;
+      STATE.report.studentNumber = prevStudent.studentNumber;
+      STATE.report.section = prevStudent.section;
+      saveLocalState();
+      hydrateReportInputs();
+      updateAllUI();
+      switchTab(1);
+    }
+
+    function isSectionUnlocked(tabNum) {
+      if (STATE.mode === 'guided' || tabNum === 1) return true;
+      if (tabNum === 2) return STATE.ext.step >= 14;
+      if (tabNum === 3) return Object.values(STATE.tlc.ratios).every((r) => r.logged);
+      if (tabNum === 4) return STATE.prep.step >= 6 && STATE.ghs.verified;
+      return true;
+    }
+
+    function switchTab(tabNum) {
+      if (!isSectionUnlocked(tabNum)) {
+        showToast(`Complete the previous section first to unlock Section ${tabNum} in Graded mode.`, 'warn');
+        return;
+      }
+      STATE.activeTab = tabNum;
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`tab-panel-${i}`)?.classList.toggle('hidden', i !== tabNum);
+        document.getElementById(`prog-bar-${i}`)?.classList.toggle('hidden', i !== tabNum);
+        document.getElementById(`tab-btn-${i}`)?.classList.toggle('active', i === tabNum);
+      }
+      saveLocalState();
+      updateAllUI();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // SECTION I: EXTRACTION BENCH LOGIC
+    // =========================================================================
+
+    function toggleFumeHood() {
+      if (STATE.locked) return;
+      STATE.hoodOn = !STATE.hoodOn;
+      addAudit(`Fume Hood switched ${STATE.hoodOn ? 'ON' : 'OFF'}.`);
+      showToast(`Fume Hood is now ${STATE.hoodOn ? 'ON — Safe for DCM & HCl' : 'OFF'}.`, STATE.hoodOn ? 'ok' : 'warn');
+      saveLocalState();
+      updateAllUI();
+    }
+
+    function addExtractionReagent(reagKey) {
+      if (STATE.locked) return;
+      const nextIdx = STATE.ext.step;
+      if (nextIdx >= 14) {
+        showToast('All 14 extraction steps are complete! Weigh Samples A–D below.', 'ok');
+        return;
+      }
+      const cur = EXTRACTION_STEPS[nextIdx];
+
+      // Safety check: DCM & concentrated acid steps require active Fume Hood
+      if (!STATE.hoodOn && ['dcm_mix', 'hcl_5', 'naoh_10_dcm', 'hcl_6', 'na2so4'].includes(reagKey)) {
+        penalize(0, 10, 'Safety Warning: Turn the Fume Hood ON before dispensing volatile DCM or HCl!');
+        saveLocalState();
+        updateAllUI();
+        return;
+      }
+
+      // Handle Step 13 (second 6 M HCl acidification for Phenol)
+      if (cur.expected === 'reag:hcl_6_phenol' && reagKey === 'hcl_6') {
+        STATE.ext.samples.D.isolated = true;
+        STATE.ext.step = 13;
+        addAudit('Step 13: Acidified Sodium Phenoxide with 6 M HCl → Isolated Sample D (Phenol).');
+        showToast('Sample D (Phenol) isolated! Proceed to Step 14 to dry & isolate Naphthalene.', 'ok');
+        saveLocalState();
+        updateAllUI();
+        return;
+      }
+
+      if (cur.expected !== `reag:${reagKey}`) {
+        penalize(5, 0, `Incorrect reagent for Step ${cur.id}. Review the pKa separation sequence.`);
+        saveLocalState();
+        updateAllUI();
+        return;
+      }
+
+      // Execute valid reagent step
+      if (reagKey === 'dcm_mix') {
+        STATE.ext.hasOrg = true;
+        STATE.ext.hasAq = false;
+        STATE.ext.step = 1;
+        addAudit('Step 1: Charged 15 mL DCM quaternary mixture into separatory funnel.');
+      } else if (reagKey === 'hcl_5') {
+        STATE.ext.hasAq = true;
+        STATE.ext.aqLabel = '5% HCl (Anilinium Cl⁻)';
+        STATE.ext.shaken = false;
+        STATE.ext.vented = false;
+        STATE.ext.step = 2;
+        addAudit('Step 2: Added 10 mL 5% HCl to extract basic Aniline.');
+      } else if (reagKey === 'naoh_10_dcm') {
+        STATE.ext.hasAq = true;
+        STATE.ext.hasOrg = true;
+        STATE.ext.aqLabel = '10% NaOH + Back-Extract DCM';
+        STATE.ext.step = 5;
+        addAudit('Step 5: Basified aqueous layer with 10% NaOH and back-extracted free Aniline into fresh DCM.');
+      } else if (reagKey === 'nahco3_5') {
+        STATE.ext.hasOrg = true;
+        STATE.ext.hasAq = true;
+        STATE.ext.co2Pending = true;
+        STATE.ext.shaken = false;
+        STATE.ext.vented = false;
+        STATE.ext.aqLabel = '5% NaHCO₃ (Na Benzoate + CO₂)';
+        STATE.ext.step = 7;
+        addAudit('Step 7: Added 10 mL 5% NaHCO₃ — CO₂ gas evolution started.');
+      } else if (reagKey === 'hcl_6') {
+        STATE.ext.samples.C.isolated = true;
+        STATE.ext.hasAq = false;
+        STATE.ext.step = 10;
+        addAudit('Step 10: Acidified Sodium Benzoate with 6 M HCl → Precipitated Sample C (Benzoic Acid).');
+        showToast('White crystalline Sample C (Benzoic Acid) precipitated!', 'ok');
+      } else if (reagKey === 'naoh_5') {
+        STATE.ext.hasOrg = true;
+        STATE.ext.hasAq = true;
+        STATE.ext.shaken = false;
+        STATE.ext.vented = false;
+        STATE.ext.aqLabel = '5% NaOH (Na Phenoxide)';
+        STATE.ext.step = 11;
+        addAudit('Step 11: Added 10 mL 5% NaOH to deprotonate weakly acidic Phenol.');
+      } else if (reagKey === 'na2so4') {
+        STATE.ext.samples.A.isolated = true;
+        STATE.ext.hasOrg = false;
+        STATE.ext.hasAq = false;
+        STATE.ext.step = 14;
+        addAudit('Step 14: Dried final DCM layer over Anhydrous Na₂SO₄ and evaporated → Isolated Sample A (Naphthalene).');
+        showToast('All 4 fractions (Samples A–D) isolated! Weigh each sample on the balance.', 'ok');
+      }
+
+      saveLocalState();
+      updateAllUI();
+    }
+
+    function performExtractionAction(action) {
+      if (STATE.locked) return;
+      const nextIdx = STATE.ext.step;
+      if (nextIdx >= 14) return;
+      const cur = EXTRACTION_STEPS[nextIdx];
+
+      if (action === 'shake') {
+        if (!STATE.ext.hasOrg || !STATE.ext.hasAq) {
+          showToast('Both organic and aqueous layers must be in the funnel before shaking.', 'warn');
+          return;
+        }
+        STATE.ext.shaken = true;
+        STATE.ext.vented = false;
+        showToast(STATE.ext.co2Pending ? 'CO₂ pressure building! Click "Vent Stopcock" immediately!' : 'Funnel shaken — now click "Vent Stopcock".', STATE.ext.co2Pending ? 'warn' : 'info');
+        saveLocalState();
+        updateAllUI();
+        return;
+      }
+
+      if (action === 'vent') {
+        if (!STATE.ext.shaken) {
+          showToast('Shake the separatory funnel first before venting.', 'warn');
+          return;
+        }
+        STATE.ext.vented = true;
+        STATE.ext.co2Pending = false;
+        if (cur.expected === 'action:shake_vent' || cur.expected === 'action:shake_vent_co2') {
+          STATE.ext.step += 1;
+          addAudit(`Step ${cur.id}: Shook and vented separatory funnel safely; layers settled cleanly.`);
+          showToast('Pressure vented safely! Layers settled: DCM bottom, Aqueous top.', 'ok');
+        } else {
+          showToast('Vented cleanly! Now drain the denser LOWER DCM layer.', 'ok');
+        }
+        saveLocalState();
+        updateAllUI();
+        return;
+      }
+
+      if (action === 'pour_aq') {
+        if (cur.expected.startsWith('action:drain_org')) {
+          penalize(8, 0, 'Layer Error: DCM (ρ = 1.33 g/mL) is the LOWER layer! Drain the bottom organic layer through the stopcock first.');
+          saveLocalState();
+          updateAllUI();
+          return;
+        }
+        showToast('Follow the current protocol step before pouring the upper aqueous layer.', 'warn');
+        return;
+      }
+
+      if (action === 'drain_org') {
+        if (cur.expected === 'action:shake_vent_co2' && !STATE.ext.vented) {
+          penalize(10, 10, 'Hazard: Attempted to drain without venting CO₂ pressure after NaHCO₃ addition!');
+          saveLocalState();
+          updateAllUI();
+          return;
+        }
+        if (cur.expected === 'action:drain_org_after_shake') {
+          if (!STATE.ext.shaken || !STATE.ext.vented) {
+            penalize(5, 0, 'Shake and vent the funnel first before draining the lower DCM layer.');
+            saveLocalState();
+            updateAllUI();
+            return;
+          }
+          STATE.ext.hasOrg = false;
+          STATE.ext.step = 12;
+          addAudit('Step 12: Shook, vented, and drained lower DCM layer (Naphthalene only).');
+          showToast('Lower DCM layer drained! Now acidify the aqueous Sodium Phenoxide layer with 6 M HCl.', 'ok');
+          saveLocalState();
+          updateAllUI();
+          return;
+        }
+        if (cur.expected === 'action:drain_org') {
+          STATE.ext.hasOrg = false;
+          STATE.ext.step += 1;
+          addAudit(`Step ${cur.id}: Drained denser lower DCM layer cleanly via stopcock.`);
+          showToast('Lower DCM layer drained cleanly! Proceed with the aqueous fraction.', 'ok');
+          saveLocalState();
+          updateAllUI();
+          return;
+        }
+        penalize(5, 0, `Not ready to drain lower layer at Step ${cur.id}.`);
+        saveLocalState();
+        updateAllUI();
+        return;
+      }
+
+      if (action === 'workup') {
+        if (cur.expected === 'action:workup') {
+          if (!STATE.hoodOn) {
+            penalize(0, 10, 'Safety Warning: Keep Fume Hood ON while evaporating DCM for Sample B!');
+            saveLocalState();
+            updateAllUI();
+            return;
+          }
+          STATE.ext.samples.B.isolated = true;
+          STATE.ext.hasOrg = false;
+          STATE.ext.hasAq = false;
+          STATE.ext.step = 6;
+          addAudit('Step 6: Dried & evaporated back-extracted DCM → Isolated Sample B (Aniline).');
+          showToast('Sample B (Aniline) isolated! Return the remaining DCM and add 5% NaHCO₃.', 'ok');
+          saveLocalState();
+          updateAllUI();
+          return;
+        }
+        showToast('Workup/evaporation is performed after back-extraction (Step 6).', 'warn');
+      }
+    }
+
+    function weighSample(code) {
+      const s = STATE.ext.samples[code];
+      if (!s || !s.isolated) {
+        showToast(`Isolate Sample ${code} in the extraction workflow before weighing.`, 'warn');
+        return;
+      }
+      s.weighed = true;
+      document.getElementById('svg-balance-readout').textContent = `${s.rec.toFixed(4)} g`;
+      document.getElementById('svg-balance-sample').textContent = `Sample ${code} (${s.name}) weighed`;
+      addAudit(`Weighed Sample ${code} (${s.name}): ${s.rec.toFixed(4)} g recovered from ${s.start.toFixed(4)} g.`);
+      saveLocalState();
+      updateAllUI();
+    }
+
+    function verifySampleRecovery(code) {
+      const s = STATE.ext.samples[code];
+      if (!s || !s.weighed) {
+        showToast(`Weigh Sample ${code} on the analytical balance first.`, 'warn');
+        return;
+      }
+      const inp = document.getElementById(`rec-pct-${code}`);
+      const val = parseFloat(inp?.value || '');
+      if (!Number.isFinite(val)) {
+        showToast('Enter a valid percentage recovery number.', 'warn');
+        return;
+      }
+      s.userPct = inp.value;
+      const expected = (s.rec / s.start) * 100;
+      if (Math.abs(val - expected) <= 1.2) {
+        s.verifiedPct = true;
+        addAudit(`Verified Sample ${code} % Recovery: ${val.toFixed(1)}% (Expected ${expected.toFixed(1)}%).`);
+        showToast(`Sample ${code} recovery verified (${expected.toFixed(1)}%)!`, 'ok');
+      } else {
+        penalize(3, 0, `Sample ${code} % Recovery off target. Formula: (${s.rec.toFixed(4)} / ${s.start.toFixed(4)}) × 100.`);
+      }
+      saveLocalState();
+      updateAllUI();
+    }
+
+    // =========================================================================
+    // SECTION II: 1D ANALYTICAL TLC LOGIC
+    // =========================================================================
+
+    function selectTlcRatio(ratio) {
+      if (tlcAnimTimer) {
+        showToast('Stop the currently developing TLC plate before switching solvent ratios.', 'warn');
+        return;
+      }
+      STATE.tlc.activeRatio = ratio;
+      const r = STATE.tlc.ratios[ratio];
+      const cIn = document.getElementById('rf-in-carotene');
+      const lIn = document.getElementById('rf-in-lycopene');
+      const xIn = document.getElementById('rf-in-xantho');
+      if (cIn) cIn.value = r.uCar;
+      if (lIn) lIn.value = r.uLyc;
+      if (xIn) xIn.value = r.uXan;
+      saveLocalState();
+      updateAllUI();
+    }
+
+    function setTlcLamp(lamp) {
+      STATE.tlc.lamp = lamp;
+      saveLocalState();
+      updateAllUI();
+    }
+
+    function tlcMarkOrigin() {
+      if (STATE.locked) return;
+      const r = STATE.tlc.ratios[STATE.tlc.activeRatio];
+      r.origin = true;
+      showToast(`Pencil origin line drawn at 0 mm for ${STATE.tlc.activeRatio} plate.`, 'ok');
+      saveLocalState();
+      updateAllUI();
+    }
+
+    function tlcSpotSample() {
+      if (STATE.locked) return;
+      const r = STATE.tlc.ratios[STATE.tlc.activeRatio];
+      if (!r.origin) {
+        penalize(3, 0, 'Draw the pencil origin line first before spotting tomato paste extract.');
+        saveLocalState();
+        updateAllUI();
+        return;
+      }
+      r.spotted = true;
+      showToast('Tomato paste pigment extract spotted cleanly on the origin.', 'ok');
+      saveLocalState();
+      updateAllUI();
+    }
+
+    function tlcStartRun() {
+      if (STATE.locked) return;
+      const ratio = STATE.tlc.activeRatio;
+      const r = STATE.tlc.ratios[ratio];
+      if (!r.origin || !r.spotted) {
+        showToast('Mark the origin line and spot the extract before developing the plate.', 'warn');
+        return;
+      }
+      if (r.running) return;
+      r.running = true;
+      r.developed = false;
+      r.frontMm = 0;
+      document.getElementById('btn-tlc-stop').disabled = false;
+      showToast(`Developing ${ratio} DCM : Pet. Ether — click "Remove & Mark Front" between 55–64 mm!`, 'info');
+
+      tlcAnimTimer = setInterval(() => {
+        r.frontMm = Number((r.frontMm + 1.2).toFixed(1));
+        if (r.frontMm >= 70) {
+          r.frontMm = 70;
+          tlcStopRun(true);
+        } else {
+          renderTlcVisuals();
+        }
+      }, 130);
+    }
+
+    function tlcStopRun(forcedOverrun = false) {
+      if (tlcAnimTimer) { clearInterval(tlcAnimTimer); tlcAnimTimer = null; }
+      const ratio = STATE.tlc.activeRatio;
+      const r = STATE.tlc.ratios[ratio];
+      r.running = false;
+      r.developed = true;
+      document.getElementById('btn-tlc-stop').disabled = true;
+
+      if (forcedOverrun || r.frontMm > 66.5) {
+        penalize(8, 0, `TLC Overrun (${r.frontMm.toFixed(1)} mm)! Remove the plate before the solvent front hits the top edge.`);
+      } else if (r.frontMm < 42) {
+        penalize(5, 0, `Under-developed plate (${r.frontMm.toFixed(1)} mm). Allow front to reach 55–64 mm for accurate Rf.`);
+      } else {
+        addAudit(`Developed 1D TLC (${ratio}) cleanly to solvent front = ${r.frontMm.toFixed(1)} mm.`);
+        showToast(`Solvent front marked at ${r.frontMm.toFixed(1)} mm! Hover plate with caliper to read Rf.`, 'ok');
+      }
+      saveLocalState();
+      updateAllUI();
+    }
+
+    function tlcResetCurrentRatio() {
+      if (STATE.locked) return;
+      if (tlcAnimTimer) { clearInterval(tlcAnimTimer); tlcAnimTimer = null; }
+      STATE.tlc.ratios[STATE.tlc.activeRatio] = {
+        origin: false, spotted: false, running: false, developed: false, frontMm: 0, logged: false, uCar: '', uLyc: '', uXan: ''
+      };
+      document.getElementById('btn-tlc-stop').disabled = true;
+      saveLocalState();
+      updateAllUI();
+    }
+
+    function verifyTlcRatioRf() {
+      if (STATE.locked) return;
+      const ratio = STATE.tlc.activeRatio;
+      const r = STATE.tlc.ratios[ratio];
+      if (!r.developed || r.frontMm < 20) {
+        showToast('Develop and stop the TLC plate first before entering Rf values.', 'warn');
+        return;
+      }
+      const cVal = parseFloat(document.getElementById('rf-in-carotene')?.value || '');
+      const lVal = parseFloat(document.getElementById('rf-in-lycopene')?.value || '');
+      const xVal = parseFloat(document.getElementById('rf-in-xantho')?.value || '');
+      if (![cVal, lVal, xVal].every(Number.isFinite)) {
+        showToast('Enter Rf values (0.00 to 1.00) for all three pigment bands.', 'warn');
+        return;
+      }
+      r.uCar = cVal.toFixed(2);
+      r.uLyc = lVal.toFixed(2);
+      r.uXan = xVal.toFixed(2);
+
+      const truth = TLC_RF_TRUE[ratio];
+      const ok =
+        Math.abs(cVal - truth.carotene) <= 0.05 &&
+        Math.abs(lVal - truth.lycopene) <= 0.05 &&
+        Math.abs(xVal - truth.xantho) <= 0.05;
+
+      if (ok) {
+        r.logged = true;
+        addAudit(`Verified 1D TLC Rf (${ratio}): β-Car=${r.uCar}, Lyc=${r.uLyc}, Xan=${r.uXan}.`);
+        showToast(`Rf values for ${ratio} verified and logged!`, 'ok');
+      } else {
+        penalize(4, 0, `Rf mismatch for ${ratio}. Hover the digital caliper directly over each band center (tolerance ±0.05).`);
+      }
+      saveLocalState();
+      updateAllUI();
+    }
+
+    // =========================================================================
+    // SECTION III: PREPARATIVE TLC & GHS SAFETY MATRIX
+    // =========================================================================
+
+    function runPrepStep(stepNum) {
+      if (STATE.locked) return;
+      if (stepNum !== STATE.prep.step + 1) {
+        showToast(`Complete Preparative TLC Step ${STATE.prep.step + 1} next.`, 'warn');
+        return;
+      }
+      if (stepNum === 1) {
+        const chosen = document.getElementById('prep-optimal-select')?.value || '';
+        STATE.prep.optimalChoice = chosen;
+        if (chosen !== '10:90') {
+          penalize(5, 0, 'Select the optimal mobile phase (10:90 DCM : Pet. Ether) that best resolves Lycopene from β-Carotene and Xanthophylls.');
+          saveLocalState();
+          updateAllUI();
+          return;
+        }
+      }
+      if (stepNum === 5 && !STATE.hoodOn) {
+        penalize(0, 8, 'Safety Warning: Turn the Fume Hood ON (in Section I) or enable ventilation — activating Fume Hood now for safe DCM evaporation.');
+        STATE.hoodOn = true;
+      }
+      STATE.prep.step = stepNum;
+      addAudit(`Preparative TLC Step ${stepNum}/6 completed.`);
+      if (stepNum === 6) {
+        showToast(`Recovered Lycopene-rich fraction weighed: ${STATE.prep.recoveredMass.toFixed(4)} g. Calculate % Recovery!`, 'ok');
+      } else {
+        showToast(`Preparative TLC Step ${stepNum} complete.`, 'ok');
+      }
+      saveLocalState();
+      updateAllUI();
+    }
+
+    function verifyPrepRecovery() {
+      if (STATE.locked) return;
+      if (STATE.prep.step < 6) {
+        showToast('Complete all 6 Preparative TLC steps first to obtain recovered mass.', 'warn');
+        return;
+      }
+      const val = parseFloat(document.getElementById('prep-recovery-input')?.value || '');
+      if (!Number.isFinite(val)) {
+        showToast('Enter a valid percentage recovery.', 'warn');
+        return;
+      }
+      STATE.prep.userPct = val.toFixed(1);
+      const expected = (STATE.prep.recoveredMass / STATE.prep.loadedMass) * 100;
+      if (Math.abs(val - expected) <= 1.2) {
+        STATE.prep.verifiedPct = true;
+        addAudit(`Verified Preparative TLC % Recovery: ${val.toFixed(1)}% (Expected ${expected.toFixed(1)}%).`);
+        showToast(`Preparative TLC recovery verified (${expected.toFixed(1)}%)!`, 'ok');
+      } else {
+        penalize(4, 0, `Recovery mismatch. Compute (${STATE.prep.recoveredMass.toFixed(4)} / ${STATE.prep.loadedMass.toFixed(4)}) × 100.`);
+      }
+      saveLocalState();
+      updateAllUI();
+    }
+
+    function verifyGhsMatrix() {
+      if (STATE.locked) return;
+      let correct = 0;
+      for (const item of GHS_ITEMS) {
+        const h = document.getElementById(`ghs-h-${item.id}`)?.value || '';
+        const w = document.getElementById(`ghs-w-${item.id}`)?.value || '';
+        STATE.ghs.answers[item.id] = { h, w };
+        if (h === item.hazard && w === item.waste) correct++;
+      }
+      STATE.ghs.score = correct;
+      if (correct === GHS_ITEMS.length) {
+        STATE.ghs.verified = true;
+        addAudit('GHS / MSDS Hazard & DENR Waste Matrix verified (6/6).');
+        showToast('All 6 GHS / MSDS & DENR waste classifications verified!', 'ok');
+      } else {
+        penalize(3, 2, `GHS Matrix: ${correct}/6 fully matched. Check DCM (Carcinogen / Halogenated) and HCl/NaOH (Corrosive).`);
+      }
+      saveLocalState();
+      updateAllUI();
+    }
+
+    // =========================================================================
+    // SCORING, CHECKSUM & FIREBASE CLOUD SYNC
+    // =========================================================================
+
+    function computeMetrics() {
+      const extRatio = STATE.ext.step / 14;
+      const samplesVerified = Object.values(STATE.ext.samples).filter((s) => s.verifiedPct).length / 4;
+      const tlcDone = Object.values(STATE.tlc.ratios).filter((r) => r.logged).length / 3;
+      const prepDone = (STATE.prep.step / 6) * 0.7 + (STATE.prep.verifiedPct ? 0.3 : 0);
+      const ghsDone = STATE.ghs.score / GHS_ITEMS.length;
+      const pqs = [STATE.report.pq1, STATE.report.pq2, STATE.report.pq3, STATE.report.pq4]
+        .filter((t) => (t || '').trim().length >= 25).length / 4;
+
+      const progressPercent = Math.round(
+        (extRatio * 30 + samplesVerified * 15 + tlcDone * 20 + prepDone * 15 + ghsDone * 10 + pqs * 10)
+      );
+      const dataPostLabScore = Math.round(
+        (samplesVerified * 30 + tlcDone * 25 + (STATE.prep.verifiedPct ? 15 : 0) + ghsDone * 15 + pqs * 15)
+      );
+      const overallScore = Math.round(
+        STATE.procScore * 0.4 + STATE.safeScore * 0.2 + dataPostLabScore * 0.4
+      );
+      return { progressPercent, dataPostLabScore, overallScore };
+    }
+
+    function generateChecksum() {
+      const base = `${STATE.datasetCode}|${STATE.report.name}|${STATE.procScore}|${STATE.safeScore}|${STATE.ext.step}|${STATE.prep.step}`;
+      let h1 = 0x811c9dc5;
+      let h2 = 0x9e3779b1;
+      for (let i = 0; i < base.length; i++) {
+        h1 ^= base.charCodeAt(i);
+        h1 = Math.imul(h1, 16777619) >>> 0;
+        h2 ^= base.charCodeAt(i) + i;
+        h2 = Math.imul(h2, 2246822519) >>> 0;
+      }
+      const a = h1.toString(36).toUpperCase().replace(/[^A-Z0-9]/g, 'X').padStart(4, '0').slice(0, 4);
+      const b = h2.toString(36).toUpperCase().replace(/[^A-Z0-9]/g, 'Y').padStart(4, '0').slice(0, 4);
+      return `CHK-${a}-${b}`;
+    }
+
+    async function syncProgressToCloud(lockSubmission = false) {
+      saveLocalState();
+      if (!window.NULabSync) {
+        showToast('Cloud sync module is still loading. Try again in a moment.', 'warn');
+        return;
+      }
+      const { progressPercent, overallScore } = computeMetrics();
+      const checksum = lockSubmission ? (STATE.checksum || generateChecksum()) : STATE.checksum;
+
+      const payload = {
+        attemptId: STATE.datasetCode,
+        experimentId: 'exp1_separation_tlc',
+        experimentTitle: 'Experiment 1: Basic Separation & Isolation Techniques',
+        mode: STATE.mode,
+        status: lockSubmission ? 'locked' : progressPercent >= 100 ? 'completed' : 'in_progress',
+        datasetCode: STATE.datasetCode,
+        checksum,
+        progressPercent,
+        proceduralScore: STATE.procScore,
+        safetyScore: STATE.safeScore,
+        overallScore,
+        elapsedSeconds: STATE.elapsedSeconds,
+        sectionSummary: {
+          activeTab: STATE.activeTab,
+          extractionSteps: STATE.ext.step,
+          tlcRatiosLogged: Object.values(STATE.tlc.ratios).filter((r) => r.logged).length,
+          prepSteps: STATE.prep.step,
+          ghsScore: STATE.ghs.score,
+        },
+      };
+
+      try {
+        const res = await window.NULabSync.saveLabProgress(payload);
+        const banner = document.getElementById('rep-cloud-banner');
+        if (res.ok) {
+          if (lockSubmission) {
+            STATE.locked = true;
+            STATE.checksum = checksum;
+            addAudit(`GRADED REPORT LOCKED & SYNCED TO FIREBASE (${checksum}) — Overall: ${overallScore}%.`);
+            saveLocalState();
+            updateAllUI();
+          }
+          showToast(res.message || 'Saved to Firebase account!', 'ok');
+          if (banner) {
+            banner.textContent = `● ${res.message} (Dataset: ${STATE.datasetCode}${checksum ? ` · Checksum: ${checksum}` : ''})`;
+            banner.classList.remove('hidden');
+          }
+        } else {
+          showToast(res.message || 'Could not sync to account.', 'warn');
+          if (banner) {
+            banner.textContent = `▲ ${res.message}`;
+            banner.classList.remove('hidden');
+          }
+        }
+      } catch (err) {
+        showToast('Cloud save failed — your local draft is safely stored in this browser.', 'err');
+        console.error(err);
+      }
+    }
+
+    async function lockAndSubmitGraded() {
+      if (STATE.locked) {
+        showToast('This report is already locked.', 'info');
+        return;
+      }
+      if (!STATE.report.name.trim()) {
+        showToast('Enter your Student Name before locking and submitting the report.', 'warn');
+        return;
+      }
+      STATE.checksum = generateChecksum();
+      STATE.locked = true;
+      addAudit(`Report locked locally with checksum ${STATE.checksum}.`);
+      saveLocalState();
+      updateAllUI();
+      await syncProgressToCloud(true);
+    }
+
+    // =========================================================================
+    // UI RENDERERS
+    // =========================================================================
+
+    function renderExtractionUI() {
+      const s = STATE.ext;
+      const hoodStatus = document.getElementById('hud-hood-status');
+      const hoodBtn = document.getElementById('btn-hood-toggle');
+      const hoodBar = document.getElementById('svg-hood-bar');
+      const hoodLabel = document.getElementById('svg-hood-label');
+      const hoodAir = document.getElementById('svg-hood-airflow');
+
+      if (STATE.hoodOn) {
+        hoodStatus.className = 'status-nominal';
+        hoodStatus.textContent = '● Fume Hood: ON';
+        hoodBtn.textContent = 'Fume Hood: ON (Nominal)';
+        hoodBar.setAttribute('fill', '#DCFCE7');
+        hoodBar.setAttribute('stroke', '#10B981');
+        hoodLabel.setAttribute('fill', '#065F46');
+        hoodLabel.textContent = '● FUME HOOD EXHAUST: ON — Safe for DCM, HCl & Aniline vapors';
+        hoodAir.setAttribute('opacity', '1');
+      } else {
+        hoodStatus.className = 'status-caution';
+        hoodStatus.textContent = '▲ Fume Hood: OFF';
+        hoodBtn.textContent = 'Toggle Fume Hood (OFF)';
+        hoodBar.setAttribute('fill', '#FEF3C7');
+        hoodBar.setAttribute('stroke', '#F59E0B');
+        hoodLabel.setAttribute('fill', '#92400E');
+        hoodLabel.textContent = '▲ FUME HOOD EXHAUST: OFF — Toggle ON before handling DCM or HCl';
+        hoodAir.setAttribute('opacity', '0');
+      }
+
+      document.getElementById('hud-funnel-stage').textContent = `Step ${Math.min(14, s.step + 1)}/14`;
+      document.getElementById('ext-step-counter').textContent = `${s.step} / 14`;
+
+      // Funnel liquid rendering
+      document.getElementById('svg-org-layer').setAttribute('fill-opacity', s.hasOrg ? '0.78' : '0');
+      document.getElementById('svg-aq-layer').setAttribute('fill-opacity', s.hasAq ? '0.78' : '0');
+      document.getElementById('svg-meniscus').setAttribute('opacity', s.hasOrg && s.hasAq ? '1' : '0');
+      document.getElementById('svg-layer-callouts').setAttribute('opacity', s.hasOrg && s.hasAq ? '1' : '0');
+      document.getElementById('svg-co2-bubbles').setAttribute('opacity', s.co2Pending ? '1' : '0');
+      document.getElementById('svg-shake-layer').setAttribute('fill-opacity', s.shaken && !s.vented ? '0.42' : '0');
+      document.getElementById('svg-receiver-liq').setAttribute('fill-opacity', s.step >= 4 ? '0.75' : '0');
+
+      const funnelDesc =
+        s.hasOrg && s.hasAq
+          ? `2 Phases: Lower DCM + Upper ${s.aqLabel || 'Aqueous'}`
+          : s.hasOrg
+            ? 'Lower DCM Organic Phase'
+            : s.hasAq
+              ? `Aqueous Phase (${s.aqLabel || 'Active'})`
+              : 'Empty / Ready';
+      document.getElementById('ext-current-contents').textContent = `Funnel: ${funnelDesc}`;
+
+      // Isolated sample cards inside SVG
+      for (const code of ['A', 'B', 'C', 'D']) {
+        const samp = s.samples[code];
+        const card = document.getElementById(`card-sample-${code}`);
+        const txt = document.getElementById(`svg-status-${code}`);
+        if (samp.verifiedPct) {
+          card.setAttribute('fill', '#ECFDF5');
+          card.setAttribute('stroke', '#10B981');
+          txt.setAttribute('fill', '#065F46');
+          txt.textContent = `● Verified (${samp.userPct}%)`;
+        } else if (samp.isolated) {
+          card.setAttribute('fill', '#F0FDFA');
+          card.setAttribute('stroke', '#0D9488');
+          txt.setAttribute('fill', '#0F766E');
+          txt.textContent = samp.weighed ? `Weighed: ${samp.rec.toFixed(4)} g` : 'Isolated — Weigh now';
+        } else {
+          card.setAttribute('fill', '#F8FAFC');
+          card.setAttribute('stroke', '#CBD5E1');
+          txt.setAttribute('fill', '#64748B');
+          txt.textContent = 'Pending isolation';
+        }
+      }
+
+      // Guided Hint & Spotlights
+      document.querySelectorAll('.reagent-btn').forEach((b) => b.classList.remove('spotlight'));
+      const guidedBox = document.getElementById('ext-guided-box');
+      if (STATE.mode === 'graded') {
+        guidedBox.className = 'callout callout-amber';
+        guidedBox.innerHTML = '<strong>Graded Assessment Active:</strong> Guided hints and button spotlights are disabled. Follow standard acid–base partitioning principles.';
+      } else if (s.step >= 14) {
+        guidedBox.className = 'callout callout-teal';
+        guidedBox.innerHTML = '<strong>All 14 Extraction Steps Complete!</strong> Weigh Samples A–D on the analytical balance and verify each % recovery before proceeding to Section II.';
+      } else {
+        const cur = EXTRACTION_STEPS[s.step];
+        guidedBox.className = 'callout callout-teal';
+        guidedBox.innerHTML = `<strong>Guided Step ${cur.id}:</strong> ${cur.hint}`;
+        if (cur.spotlight) document.getElementById(cur.spotlight)?.classList.add('spotlight');
+      }
+
+      // Render 14-Step Protocol List
+      const list = document.getElementById('ext-step-list');
+      list.innerHTML = EXTRACTION_STEPS.map((st, idx) => {
+        const cls = idx < s.step ? 'done' : idx === s.step ? 'active' : '';
+        const mark = idx < s.step ? '✓' : String(st.id).padStart(2, '0');
+        return `<li class="step-item ${cls}"><span class="step-num">${mark}</span><span>${st.title}</span></li>`;
+      }).join('');
+
+      // Render Analytical Balance Table
+      const tbody = document.getElementById('ext-balance-tbody');
+      tbody.innerHTML = ['A', 'B', 'C', 'D'].map((code) => {
+        const samp = s.samples[code];
+        const statusHtml = samp.verifiedPct
+          ? '<span class="status-nominal">● Verified</span>'
+          : samp.weighed
+            ? '<span class="status-caution">▲ Compute %</span>'
+            : samp.isolated
+              ? '<span style="color:#0F766E;font-weight:700;">Ready to weigh</span>'
+              : '<span style="color:#94A3B8;">Not isolated</span>';
+        return `
+          <tr>
+            <td><strong>Sample ${code}</strong> · ${samp.name}</td>
+            <td class="mono">${samp.start.toFixed(4)} g</td>
+            <td>
+              <button type="button" onclick="weighSample('${code}')" class="btn btn-outline" style="min-height:30px;padding:4px 9px;font-size:11.5px;" ${!samp.isolated ? 'disabled' : ''}>
+                ${samp.weighed ? `${samp.rec.toFixed(4)} g` : 'Weigh'}
+              </button>
+            </td>
+            <td>
+              <div style="display:flex;gap:4px;align-items:center;">
+                <input id="rec-pct-${code}" type="number" step="0.1" value="${samp.userPct}" placeholder="%" class="lab-input mono" style="width:76px;padding:4px 7px;" ${!samp.weighed || samp.verifiedPct ? 'disabled' : ''} />
+                <button type="button" onclick="verifySampleRecovery('${code}')" class="btn btn-primary" style="min-height:30px;padding:4px 9px;font-size:11.5px;" ${!samp.weighed || samp.verifiedPct ? 'disabled' : ''}>Check</button>
+              </div>
+            </td>
+            <td>${statusHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderTlcVisuals() {
+      const ratio = STATE.tlc.activeRatio;
+      const r = STATE.tlc.ratios[ratio];
+      const truth = TLC_RF_TRUE[ratio];
+      const lamp = STATE.tlc.lamp;
+
+      ['5:95', '10:90', '15:85'].forEach((k) => {
+        document.getElementById(`solv-btn-${k.replace(':', '-')}`)?.classList.toggle('active', k === ratio);
+      });
+      ['visual', 'iodine', 'uv254', 'uv365'].forEach((k) => {
+        document.getElementById(`lamp-${k}`)?.classList.toggle('active', k === lamp);
+      });
+
+      document.getElementById('tlc-chamber-ratio').textContent = `${ratio} DCM : Pet. Ether`;
+      document.getElementById('tlc-active-ratio-title').textContent = `${ratio} DCM : Pet. Ether`;
+      document.getElementById('tlc-front-readout').textContent = `Front: ${r.frontMm.toFixed(1)} mm`;
+      document.getElementById('hud-tlc-front-mm').textContent = `${r.frontMm.toFixed(1)} mm`;
+
+      // Lamp Mode Styling
+      const bg = document.getElementById('tlc-bg');
+      const plate = document.getElementById('tlc-plate-rect');
+      const banner = document.getElementById('tlc-lamp-banner');
+      const spotX = document.getElementById('spot-xantho');
+      const spotL = document.getElementById('spot-lycopene');
+      const spotC = document.getElementById('spot-carotene');
+
+      if (lamp === 'uv254') {
+        bg.setAttribute('fill', '#090D16');
+        plate.setAttribute('fill', '#4ADE80');
+        banner.setAttribute('fill', '#86EFAC');
+        banner.textContent = 'UV 254 nm CABINET · FLUORESCENCE QUENCHING (DARK SPOTS ON F254)';
+        spotX.setAttribute('fill', '#14532D');
+        spotL.setAttribute('fill', '#052E16');
+        spotC.setAttribute('fill', '#14532D');
+      } else if (lamp === 'uv365') {
+        bg.setAttribute('fill', '#090D16');
+        plate.setAttribute('fill', '#1E1B4B');
+        banner.setAttribute('fill', '#C4B5FD');
+        banner.textContent = 'UV 365 nm CABINET · LONG-WAVE PIGMENT FLUORESCENCE';
+        spotX.setAttribute('fill', '#FEF08A');
+        spotL.setAttribute('fill', '#FB7185');
+        spotC.setAttribute('fill', '#FDBA74');
+      } else if (lamp === 'iodine') {
+        bg.setAttribute('fill', '#FEFCE8');
+        plate.setAttribute('fill', '#FEF9C3');
+        banner.setAttribute('fill', '#854D0E');
+        banner.textContent = 'I₂ VAPOR CHAMBER · BROWN STAINING OF UNSATURATED POLYENES';
+        spotX.setAttribute('fill', '#A16207');
+        spotL.setAttribute('fill', '#78350F');
+        spotC.setAttribute('fill', '#92400E');
+      } else {
+        bg.setAttribute('fill', '#F1F5F9');
+        plate.setAttribute('fill', '#FFFFFF');
+        banner.setAttribute('fill', '#334155');
+        banner.textContent = 'DAYLIGHT INSPECTION · HOVER PLATE TO MEASURE WITH CALIPER (mm)';
+        spotX.setAttribute('fill', '#FACC15');
+        spotL.setAttribute('fill', '#DC2626');
+        spotC.setAttribute('fill', '#F97316');
+      }
+
+      // Origin & Spot Positions (Origin at y = 340, 4 px per mm)
+      document.getElementById('tlc-origin-line').setAttribute('opacity', r.origin ? '1' : '0.25');
+      document.getElementById('tlc-origin-spot').setAttribute('opacity', r.spotted ? (r.frontMm > 6 ? '0.22' : '1') : '0');
+
+      const frontPx = r.frontMm * 4;
+      const frontY = 340 - frontPx;
+      document.getElementById('tlc-wet-rect').setAttribute('y', String(frontY));
+      document.getElementById('tlc-wet-rect').setAttribute('height', String(frontPx));
+      document.getElementById('tlc-front-line').setAttribute('y1', String(frontY));
+      document.getElementById('tlc-front-line').setAttribute('y2', String(frontY));
+      document.getElementById('tlc-front-line').setAttribute('opacity', r.frontMm > 0 ? '1' : '0');
+      document.getElementById('tlc-front-tag').setAttribute('y', String(frontY + 3));
+      document.getElementById('tlc-front-tag').setAttribute('opacity', r.frontMm > 0 ? '1' : '0');
+      document.getElementById('tlc-front-tag').textContent = `Front (${r.frontMm.toFixed(1)} mm)`;
+
+      // Mini chamber front
+      const miniH = Math.min(182, r.frontMm * 2.55);
+      document.getElementById('tlc-mini-front').setAttribute('y', String(268 - miniH));
+      document.getElementById('tlc-mini-front').setAttribute('height', String(miniH));
+
+      const showBands = r.spotted && r.frontMm > 4;
+      const yX = 340 - truth.xantho * frontPx;
+      const yL = 340 - truth.lycopene * frontPx;
+      const yC = 340 - truth.carotene * frontPx;
+
+      spotX.setAttribute('cy', String(yX));
+      spotL.setAttribute('cy', String(yL));
+      spotC.setAttribute('cy', String(yC));
+      spotX.setAttribute('opacity', showBands ? '0.92' : '0');
+      spotL.setAttribute('opacity', showBands ? '0.95' : '0');
+      spotC.setAttribute('opacity', showBands ? '0.95' : '0');
+
+      const showLbl = r.developed && STATE.mode === 'guided';
+      document.getElementById('lbl-xantho').setAttribute('y', String(yX + 4));
+      document.getElementById('lbl-lycopene').setAttribute('y', String(yL + 4));
+      document.getElementById('lbl-carotene').setAttribute('y', String(yC + 4));
+      document.getElementById('lbl-xantho').setAttribute('opacity', showLbl ? '1' : '0');
+      document.getElementById('lbl-lycopene').setAttribute('opacity', showLbl ? '1' : '0');
+      document.getElementById('lbl-carotene').setAttribute('opacity', showLbl ? '1' : '0');
+
+      const doneCount = Object.values(STATE.tlc.ratios).filter((x) => x.logged).length;
+      document.getElementById('tlc-ratios-done').textContent = `${doneCount} / 3`;
+
+      const tbody = document.getElementById('tlc-summary-tbody');
+      tbody.innerHTML = ['5:95', '10:90', '15:85'].map((k) => {
+        const row = STATE.tlc.ratios[k];
+        return `
+          <tr>
+            <td class="mono"><strong>${k}</strong></td>
+            <td class="mono">${row.uCar || '—'}</td>
+            <td class="mono">${row.uLyc || '—'}</td>
+            <td class="mono">${row.uXan || '—'}</td>
+            <td>${row.logged ? '<span class="status-nominal">● Logged</span>' : '<span style="color:#64748B;">Pending</span>'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderPrepAndGhsUI() {
+      const p = STATE.prep;
+      document.getElementById('prep-stage-label').textContent = `${p.step} / 6`;
+      document.getElementById('prep-loaded-mass').textContent = `${p.loadedMass.toFixed(4)} g`;
+      document.getElementById('prep-recovered-mass').textContent = p.step >= 6 ? `${p.recoveredMass.toFixed(4)} g` : 'Pending elution';
+      const optSel = document.getElementById('prep-optimal-select');
+      if (optSel && p.optimalChoice) optSel.value = p.optimalChoice;
+      const pctIn = document.getElementById('prep-recovery-input');
+      if (pctIn && p.userPct && !pctIn.value) pctIn.value = p.userPct;
+
+      document.getElementById('prep-origin-band').setAttribute('opacity', p.step >= 1 ? (p.step >= 2 ? '0.2' : '0.92') : '0');
+      document.getElementById('prep-band-xantho').setAttribute('opacity', p.step >= 2 ? '0.9' : '0');
+      document.getElementById('prep-band-carotene').setAttribute('opacity', p.step >= 2 ? '0.92' : '0');
+      document.getElementById('prep-band-lycopene').setAttribute('opacity', p.step >= 2 && p.step < 4 ? '0.95' : '0');
+      document.getElementById('prep-uv-outline').setAttribute('opacity', p.step >= 3 && p.step < 4 ? '1' : '0');
+      document.getElementById('prep-scraped-gap').setAttribute('opacity', p.step >= 4 ? '1' : '0');
+
+      const stepNotes = [
+        'Step 1: Confirm optimal 10:90 ratio and streak extract',
+        'Step 2: Develop preparative plate in 10:90 DCM : Pet. Ether',
+        'Step 3: Inspect under UV 254 nm and outline Lycopene band',
+        'Step 4: Scrape marked silica band cleanly with spatula',
+        'Step 5: Elute with DCM/Acetone, filter silica, evaporate in Fume Hood',
+        'Step 6: Weigh dried Lycopene fraction on analytical balance',
+        'All 6 Prep TLC steps complete — verify % recovery above!',
+      ];
+      document.getElementById('prep-step-desc').textContent = stepNotes[p.step] || stepNotes[6];
+      document.getElementById('prep-plate-status').textContent = stepNotes[p.step] || stepNotes[6];
+
+      for (let i = 1; i <= 6; i++) {
+        const b = document.getElementById(`btn-prep-${i}`);
+        if (b) b.disabled = STATE.locked || i !== p.step + 1;
+      }
+
+      // GHS Table
+      document.getElementById('ghs-score-label').textContent = `${STATE.ghs.score} / ${GHS_ITEMS.length}`;
+      const ghsTbody = document.getElementById('ghs-tbody');
+      if (ghsTbody.children.length === 0) {
+        ghsTbody.innerHTML = GHS_ITEMS.map((item) => {
+          const saved = STATE.ghs.answers[item.id] || { h: '', w: '' };
+          return `
+            <tr>
+              <td><strong>${item.name}</strong></td>
+              <td>
+                <select id="ghs-h-${item.id}" class="lab-select">
+                  ${HAZARD_OPTIONS.map(([val, lbl]) => `<option value="${val}" ${saved.h === val ? 'selected' : ''}>${lbl}</option>`).join('')}
+                </select>
+              </td>
+              <td>
+                <select id="ghs-w-${item.id}" class="lab-select">
+                  ${WASTE_OPTIONS.map(([val, lbl]) => `<option value="${val}" ${saved.w === val ? 'selected' : ''}>${lbl}</option>`).join('')}
+                </select>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderReportUI() {
+      const { dataPostLabScore, overallScore } = computeMetrics();
+      document.getElementById('rep-kpi-proc').textContent = `${STATE.procScore}%`;
+      document.getElementById('rep-kpi-safe').textContent = `${STATE.safeScore}%`;
+      document.getElementById('rep-kpi-data').textContent = `${dataPostLabScore}%`;
+      document.getElementById('rep-kpi-overall').textContent = `${overallScore}%`;
+      document.getElementById('rep-checksum').textContent = STATE.checksum || 'PENDING LOCK';
+
+      const lockBtn = document.getElementById('btn-lock-submit');
+      if (lockBtn) {
+        lockBtn.disabled = STATE.locked;
+        lockBtn.textContent = STATE.locked ? `Locked (${STATE.checksum})` : 'Lock & Submit Graded Report';
+      }
+
+      document.getElementById('rep-ext-tbody').innerHTML = ['A', 'B', 'C', 'D'].map((code) => {
+        const s = STATE.ext.samples[code];
+        return `
+          <tr>
+            <td><strong>Sample ${code}</strong></td>
+            <td>${s.name} · <span style="color:#64748B;">${s.cls}</span></td>
+            <td class="mono" style="font-size:11.5px;">${s.reagent}</td>
+            <td class="mono">${s.start.toFixed(4)}</td>
+            <td class="mono">${s.weighed ? s.rec.toFixed(4) : '—'}</td>
+            <td class="mono">${s.verifiedPct ? `${s.userPct}%` : '—'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('rep-tlc-tbody').innerHTML = ['5:95', '10:90', '15:85'].map((k) => {
+        const r = STATE.tlc.ratios[k];
+        return `
+          <tr>
+            <td class="mono"><strong>${k}</strong></td>
+            <td class="mono">${r.developed ? `${r.frontMm.toFixed(1)} mm` : '—'}</td>
+            <td class="mono">${r.uCar || '—'}</td>
+            <td class="mono">${r.uLyc || '—'}</td>
+            <td class="mono">${r.uXan || '—'}</td>
+            <td>${r.logged ? '<span class="status-nominal">● Verified</span>' : 'Pending'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('rep-prep-summary').textContent =
+        `Preparative TLC (${STATE.prep.optimalChoice || '10:90'}): Loaded ${STATE.prep.loadedMass.toFixed(4)} g · Recovered ${STATE.prep.step >= 6 ? STATE.prep.recoveredMass.toFixed(4) + ' g' : 'Pending'} · Recovery: ${STATE.prep.verifiedPct ? STATE.prep.userPct + '%' : 'Pending'} · GHS Matrix: ${STATE.ghs.score}/6`;
+
+      document.getElementById('rep-audit-log').innerHTML = STATE.audit.map((l) => `<div>${l}</div>`).join('');
+    }
+
+    function hydrateReportInputs() {
+      const map = [
+        ['rep-name', STATE.report.name],
+        ['rep-student-number', STATE.report.studentNumber],
+        ['rep-section', STATE.report.section],
+        ['pq-1', STATE.report.pq1],
+        ['pq-2', STATE.report.pq2],
+        ['pq-3', STATE.report.pq3],
+        ['pq-4', STATE.report.pq4],
+      ];
+      map.forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val || '';
+      });
+    }
+
+    function updateAllUI() {
+      const { progressPercent } = computeMetrics();
+      document.getElementById('hud-dataset').textContent = STATE.datasetCode;
+      document.getElementById('hud-proc').textContent = `${STATE.procScore}%`;
+      document.getElementById('hud-safe').textContent = `${STATE.safeScore}%`;
+      document.getElementById('global-progress-fill').style.width = `${progressPercent}%`;
+      document.getElementById('hud-locked-badge').classList.toggle('hidden', !STATE.locked);
+
+      const isGraded = STATE.mode === 'graded';
+      document.getElementById('btn-mode-guided').className = `mode-btn ${!isGraded ? 'active-guided' : ''}`;
+      document.getElementById('btn-mode-graded').className = `mode-btn ${isGraded ? 'active-graded' : ''}`;
+      document.getElementById('hud-mode-label').textContent = isGraded ? 'Graded Assessment' : 'Guided Pre-Lab';
+      document.getElementById('hud-timer-wrap').classList.toggle('hidden', !isGraded);
+
+      const tlcLogged = Object.values(STATE.tlc.ratios).filter((r) => r.logged).length;
+      const sec3Done = (STATE.prep.verifiedPct ? 1 : 0) + (STATE.ghs.verified ? 1 : 0);
+
+      document.getElementById('tab-badge-1').textContent = `${STATE.ext.step}/14`;
+      document.getElementById('tab-badge-2').textContent = `${tlcLogged}/3`;
+      document.getElementById('tab-badge-3').textContent = `${sec3Done}/2`;
+      document.getElementById('tab-badge-4').textContent = `${progressPercent}%`;
+
+      document.getElementById('tab-lock-2').classList.toggle('hidden', isSectionUnlocked(2));
+      document.getElementById('tab-lock-3').classList.toggle('hidden', isSectionUnlocked(3));
+      document.getElementById('tab-lock-4').classList.toggle('hidden', isSectionUnlocked(4));
+
+      renderExtractionUI();
+      renderTlcVisuals();
+      renderPrepAndGhsUI();
+      renderReportUI();
+    }
+
+    function initTlcRulerAndCaliper() {
+      const ticks = document.getElementById('tlc-ruler-ticks');
+      let html = '';
+      for (let mm = 0; mm <= 70; mm += 10) {
+        const y = 340 - mm * 4;
+        html += `<line x1="46" y1="${y}" x2="55" y2="${y}" stroke="#64748B" stroke-width="1.2"/>`;
+        html += `<text x="41" y="${y + 3}" text-anchor="end">${mm}</text>`;
+      }
+      ticks.innerHTML = html;
+
+      const svg = document.getElementById('tlc-svg');
+      svg.addEventListener('pointermove', (ev) => {
+        const pt = svg.createSVGPoint();
+        pt.x = ev.clientX;
+        pt.y = ev.clientY;
+        const ctm = svg.getScreenCTM();
+        if (!ctm) return;
+        const local = pt.matrixTransform(ctm.inverse());
+        // Plate area transform is translate(310, 28); plate rect is x=[55..235], y=[60..340]
+        const px = local.x - 310;
+        const py = local.y - 28;
+        if (px >= 50 && px <= 240 && py >= 56 && py <= 344) {
+          const clampedY = Math.max(60, Math.min(340, py));
+          const distMm = Number(((340 - clampedY) / 4).toFixed(1));
+          const r = STATE.tlc.ratios[STATE.tlc.activeRatio];
+          const rf = r.frontMm > 0 ? Math.min(1, distMm / r.frontMm) : 0;
+
+          document.getElementById('tlc-caliper-line').setAttribute('y1', String(clampedY));
+          document.getElementById('tlc-caliper-line').setAttribute('y2', String(clampedY));
+          document.getElementById('tlc-caliper-line').setAttribute('opacity', '1');
+          document.getElementById('tlc-caliper-bg').setAttribute('y', String(clampedY - 12));
+          document.getElementById('tlc-caliper-bg').setAttribute('opacity', '0.94');
+          document.getElementById('tlc-caliper-text').setAttribute('y', String(clampedY + 4));
+          document.getElementById('tlc-caliper-text').setAttribute('opacity', '1');
+          document.getElementById('tlc-caliper-text').textContent = `${distMm.toFixed(1)} mm · Rf ${rf.toFixed(2)}`;
+
+          document.getElementById('hud-tlc-cursor-mm').textContent = `${distMm.toFixed(1)} mm`;
+          document.getElementById('hud-tlc-live-rf').textContent = rf.toFixed(2);
+        }
+      });
+    }
+
+    function startAttemptTimer() {
+      if (attemptTimerInterval) clearInterval(attemptTimerInterval);
+      attemptTimerInterval = setInterval(() => {
+        if (STATE.mode === 'graded' && !STATE.locked) {
+          STATE.elapsedSeconds += 1;
+          const m = String(Math.floor(STATE.elapsedSeconds / 60)).padStart(2, '0');
+          const s = String(STATE.elapsedSeconds % 60).padStart(2, '0');
+          const el = document.getElementById('hud-timer');
+          if (el) el.textContent = `${m}:${s}`;
+        }
+      }, 1000);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadLocalState();
+      initTlcRulerAndCaliper();
+      hydrateReportInputs();
+      updateAllUI();
+      switchTab(STATE.activeTab || 1);
+      startAttemptTimer();
+
+      // Wire Firebase auth & automatic admin usage log entry when signed in
+      const bindSync = () => {
+        if (!window.NULabSync) return;
+        window.NULabSync.onAuthReady(({ user, profile }) => {
+          if (profile) {
+            if (!STATE.report.name.trim()) STATE.report.name = profile.fullName;
+            if (!STATE.report.studentNumber.trim()) STATE.report.studentNumber = profile.studentNumber;
+            if (!STATE.report.section.trim()) STATE.report.section = profile.courseSection;
+            hydrateReportInputs();
+          }
+          if (user && user.emailVerified && !openedEventLogged) {
+            openedEventLogged = true;
+            const { progressPercent, overallScore } = computeMetrics();
+            void window.NULabSync.logSimulatorEvent({
+              experimentId: 'exp1_separation_tlc',
+              experimentTitle: 'Experiment 1: Basic Separation & Isolation Techniques',
+              eventType: 'opened',
+              mode: STATE.mode,
+              datasetCode: STATE.datasetCode,
+              progressPercent,
+              overallScore,
+            }).catch(() => {});
+          }
+        });
+      };
+      if (window.NULabSync) bindSync();
+      else window.addEventListener('load', bindSync);
+    });
+  </script>
+  <script type="module" src="/account-client.js"></script>
+</body>
+</html>

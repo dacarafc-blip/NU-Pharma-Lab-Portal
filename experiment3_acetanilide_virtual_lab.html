@@ -690,6 +690,7 @@
           <button type="button" onclick="openModal('modal-mechanism')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-teal-200">🧬 Mechanism</button>
           <button type="button" onclick="toggleManualDrawer()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">📋 Outcomes &amp; Materials ▾</button>
           <button id="btn-audio-toggle" type="button" onclick="toggleAudio()" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200" title="Toggle Sound Cues">🔊</button>
+          <button id="btn-exp3-cloud-save" type="button" onclick="syncExp3ToCloud(false)" class="px-2.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 border border-teal-500/50 text-xs font-semibold text-white" title="Sync current lab progress and scores to your NU Firebase account">☁️ Save to Account</button>
           <a id="lab-account-badge" href="index.html#create-account" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-400/40 text-xs font-semibold text-amber-200" style="text-decoration:none;">👤 Create Account</a>
         </div>
       </div>
@@ -1745,6 +1746,7 @@
           <button id="btn-stoich-tutor" type="button" onclick="toggleStoichTutor()" class="btn btn-soft-teal">🧮 Formula Tutor</button>
           <button id="btn-sync-bench" type="button" onclick="autoFillReportFromBench()" class="btn btn-outline">⇄ Sync Bench Data</button>
           <button id="btn-finalize-graded" type="button" onclick="openFinalizeGradedModal()" class="btn btn-amber hidden">🔒 Finalize &amp; Lock Graded Report</button>
+          <button id="btn-exp3-report-save" type="button" onclick="syncExp3ToCloud(false)" class="btn btn-soft-teal">☁️ Save to Account</button>
           <button type="button" onclick="downloadSubmissionJSON()" class="btn btn-outline">⬇ Export .JSON</button>
           <button type="button" onclick="downloadSubmissionCSV()" class="btn btn-outline">⬇ Export .CSV</button>
           <button type="button" onclick="window.print()" class="btn btn-secondary">🖨 Print / Save PDF</button>
@@ -4646,6 +4648,7 @@
       playSound('chime');
       showToast('<strong>Graded Report Finalized &amp; Locked!</strong> Export your .JSON, .CSV, or PDF receipt below.', 'ok');
       saveSessionToStorage();
+      void syncExp3ToCloud(true);
     }
 
     function renderGradedReceipt() {
@@ -5289,7 +5292,101 @@
         else if (ev.key === 's' || ev.key === 'S') recordMpStart();
         else if (ev.key === 'c' || ev.key === 'C') recordMpEnd();
       });
+
+      initExp3FirebaseSync();
     });
+
+    function computeExp3Metrics() {
+      const w = STATE.ws1;
+      const ws1Count = [w.anilineWeighed, w.water1Added && w.anhydrideDrops === 20, w.stirComplete, w.recrystallized, w.chilledIce, w.filtered, w.productWeighed].filter(Boolean).length;
+      const ws2Count = [STATE.ws2.t1Done, STATE.ws2.t2Done, STATE.ws2.t3Done, STATE.ws2.t4Step === 3].filter(Boolean).length;
+      const mpDone = STATE.ws3.loggedStart !== null && STATE.ws3.loggedEnd !== null;
+      const repFields = ['rep-name', 'calc-theo', 'calc-actual', 'calc-yield', 'post-q1', 'post-q2'].filter(id => (document.getElementById(id)?.value || '').trim().length > 0).length;
+      const progressPercent = Math.round(((ws1Count / 7) * 45 + (ws2Count / 4) * 25 + (mpDone ? 15 : 0) + (repFields / 6) * 15));
+      const proceduralScore = Math.max(0, Math.min(100, Math.round(STATE.scores?.procedural ?? 100)));
+      const safetyScore = Math.max(0, Math.min(100, Math.round(STATE.scores?.safety ?? 100)));
+      const overallScore = Math.round(proceduralScore * 0.6 + safetyScore * 0.2 + progressPercent * 0.2);
+      return { ws1Count, ws2Count, mpDone, repFields, progressPercent, proceduralScore, safetyScore, overallScore };
+    }
+
+    async function syncExp3ToCloud(lockAttempt) {
+      if (!window.NULabSync) {
+        showToast('Account sync module is still loading. Please wait a moment and try again.', 'warn');
+        return;
+      }
+      const m = computeExp3Metrics();
+      const datasetCode = (STATE.session && STATE.session.id) ? STATE.session.id : 'ACET-2026-0000';
+      const checksum = computeChecksum();
+      const status = (lockAttempt || STATE.gradedFinalized)
+        ? 'locked'
+        : (m.progressPercent >= 95 ? 'completed' : 'in_progress');
+      const btn = document.getElementById('btn-exp3-cloud-save');
+      if (btn) { btn.disabled = true; btn.textContent = '☁️ Saving...'; }
+      try {
+        const res = await window.NULabSync.saveLabProgress({
+          attemptId: datasetCode,
+          experimentId: 'exp3_acetanilide',
+          experimentTitle: 'Experiment 3: Synthesis, Recrystallization & Characterization of Acetanilide',
+          mode: STATE.mode === 'graded' ? 'graded' : 'guided',
+          status,
+          datasetCode,
+          checksum,
+          progressPercent: m.progressPercent,
+          proceduralScore: m.proceduralScore,
+          safetyScore: m.safetyScore,
+          overallScore: m.overallScore,
+          elapsedSeconds: Math.round(STATE.gradedElapsedSec || 0),
+          sectionSummary: {
+            ws1Steps: `${m.ws1Count}/7`,
+            ws2Tests: `${m.ws2Count}/4`,
+            meltingPointLogged: m.mpDone,
+            reportFields: `${m.repFields}/6`,
+            gradedFinalized: Boolean(STATE.gradedFinalized)
+          }
+        });
+        if (res.ok) {
+          showToast(res.message || 'Lab progress synced to your NU Firebase account.', 'ok');
+        } else {
+          showToast(res.message || 'Sign in on the NU Lab Portal to sync progress to your account.', 'warn');
+        }
+      } catch (err) {
+        console.error('Exp 3 cloud sync error:', err);
+        showToast('Could not sync to Firebase right now. Local progress remains saved.', 'warn');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '☁️ Save to Account'; }
+      }
+    }
+
+    let exp3OpenLogged = false;
+    function initExp3FirebaseSync() {
+      const attach = () => {
+        if (!window.NULabSync) return false;
+        window.NULabSync.onAuthReady(({ user }) => {
+          if (user && !exp3OpenLogged) {
+            exp3OpenLogged = true;
+            const m = computeExp3Metrics();
+            const datasetCode = (STATE.session && STATE.session.id) ? STATE.session.id : 'ACET-2026-0000';
+            void window.NULabSync.logSimulatorEvent({
+              experimentId: 'exp3_acetanilide',
+              experimentTitle: 'Experiment 3: Synthesis, Recrystallization & Characterization of Acetanilide',
+              eventType: 'opened',
+              mode: STATE.mode === 'graded' ? 'graded' : 'guided',
+              datasetCode,
+              progressPercent: m.progressPercent,
+              overallScore: m.overallScore
+            }).catch(() => {});
+          }
+        });
+        return true;
+      };
+      if (!attach()) {
+        let tries = 0;
+        const timer = setInterval(() => {
+          tries += 1;
+          if (attach() || tries > 30) clearInterval(timer);
+        }, 200);
+      }
+    }
   </script>
   <script type="module" src="/account-client.js"></script>
 </body>
