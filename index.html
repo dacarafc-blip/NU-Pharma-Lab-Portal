@@ -452,6 +452,224 @@
       padding: 1.25rem 0;
       font-size: 12px;
     }
+
+    /* Account & Auth UI */
+    .auth-nav-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .account-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 5px 12px 5px 6px;
+      border-radius: 12px;
+      background: rgba(15, 118, 110, 0.28);
+      border: 1px solid rgba(94, 234, 212, 0.45);
+      color: #F8FAFC;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .account-chip:hover {
+      background: rgba(15, 118, 110, 0.48);
+      border-color: rgba(250, 204, 21, 0.65);
+    }
+    .account-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #FACC15 0%, #EAB308 100%);
+      color: #0F172A;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .account-chip-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.2;
+      max-width: 160px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .account-chip-meta {
+      font-size: 10.5px;
+      color: #99F6E4;
+      line-height: 1.2;
+      max-width: 160px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .acct-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+      background: #F1F5F9;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+    }
+    .acct-tab {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .acct-tab.active {
+      background: #FFFFFF;
+      color: #1E3A8A;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+    .btn-google {
+      width: 100%;
+      background: #FFFFFF;
+      color: #0F172A;
+      border: 1.5px solid #CBD5E1;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .btn-google:hover:not(:disabled) {
+      background: #F8FAFC;
+      border-color: #1E3A8A;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.12);
+    }
+    .btn-google:disabled,
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .acct-feedback {
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 0.85rem;
+      line-height: 1.45;
+    }
+    .acct-feedback-error {
+      background: #FEF2F2;
+      color: #991B1B;
+      border: 1px solid #FECACA;
+    }
+    .acct-feedback-success {
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+    }
+    .acct-feedback-info {
+      background: #EFF6FF;
+      color: #1E40AF;
+      border: 1px solid #BFDBFE;
+    }
+    .acct-verified-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: #F0FDFA;
+      border: 1px solid #99F6E4;
+      border-radius: 12px;
+      padding: 0.7rem 0.85rem;
+      margin-bottom: 1rem;
+      font-size: 12px;
+      color: #115E59;
+    }
+    .acct-status-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 9999px;
+    }
+    .acct-status-active {
+      background: #DCFCE7;
+      color: #166534;
+    }
+    .acct-status-setup {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+    .acct-form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.8rem;
+    }
+    @media (min-width: 600px) {
+      .acct-form-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.8rem;
+      }
+    }
+    .acct-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .acct-field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1E293B;
+    }
+    .acct-field input,
+    .acct-field select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      font-size: 13px;
+      color: #0F172A;
+      background: #FFFFFF;
+      font-family: inherit;
+    }
+    .acct-field input:focus,
+    .acct-field select:focus {
+      outline: none;
+      border-color: #0F766E;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+    .acct-help {
+      font-size: 11px;
+      color: #64748B;
+    }
+    .btn-danger-outline {
+      background: #FFFFFF;
+      color: #B91C1C;
+      border-color: #FCA5A5;
+    }
+    .btn-danger-outline:hover {
+      background: #FEF2F2;
+      border-color: #EF4444;
+    }
+    .btn-danger-solid {
+      background: #DC2626;
+      color: #FFFFFF;
+    }
+    .btn-danger-solid:hover {
+      background: #B91C1C;
+    }
   </style>
 </head>
 <body>
@@ -483,8 +701,20 @@
         <div class="nav-actions">
           <span class="nav-pill">🇵🇭 CHED BS Pharmacy Curriculum</span>
           <button type="button" onclick="openModal('modal-sds')" class="btn btn-dark-ghost">☣️ Lab Safety &amp; PDEA Guide</button>
-          <a href="experiment1_separation_isolation_lab.html" class="btn btn-dark-ghost">🧪 Exp. 1: Separation</a>
-          <a href="experiment3_acetanilide_virtual_lab.html" class="btn btn-nu-gold">⚗️ Exp. 3: Acetanilide</a>
+          <a href="experiment3_acetanilide_virtual_lab.html" class="btn btn-dark-ghost">⚗️ Exp. 3: Acetanilide</a>
+          <div id="nav-auth-guest" class="auth-nav-group">
+            <button id="btn-open-sign-in" type="button" class="btn btn-dark-ghost">Sign In</button>
+            <button id="btn-open-create-account" type="button" class="btn btn-nu-gold">👤 Create Account</button>
+          </div>
+          <div id="nav-auth-user" class="auth-nav-group hidden">
+            <button id="btn-open-my-account" type="button" class="account-chip" title="Manage your NU Pharmacy Lab Account">
+              <span id="nav-user-initials" class="account-avatar">NU</span>
+              <span>
+                <span id="nav-user-name" class="account-chip-name" style="display:block;">Student Account</span>
+                <span id="nav-user-meta" class="account-chip-meta" style="display:block;">Manage profile</span>
+              </span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -496,11 +726,12 @@
       <div class="hero-grid">
         <div>
           <div class="hero-badge">Education That Works • Interactive Wet-Lab Simulation Suite</div>
-          <h2>Master Organic Synthesis, Functional Group Analysis &amp; Drug Characterization</h2>
+          <h2>A Master Guide in Organic Synthesis, Functional Group Analysis, and Drug Characterization</h2>
           <p>Designed specifically for <strong>BS Pharmacy students at National University</strong>. Practice pre-lab techniques with guided stoichiometry tutors and curved-arrow mechanisms before taking timed, tamper-evident <strong>Graded Assessments</strong> aligned with USP/Philippine Pharmacopeial standards.</p>
           <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
             <a href="experiment1_separation_isolation_lab.html" class="btn btn-nu-gold">🧪 Launch Exp. 1: Separation &amp; TLC</a>
             <a href="experiment3_acetanilide_virtual_lab.html" class="btn btn-teal">⚗️ Launch Exp. 3: Acetanilide Synthesis</a>
+            <button id="btn-hero-create-account" type="button" class="btn btn-dark-ghost">👤 Create Student Account</button>
             <button type="button" onclick="openModal('modal-curriculum')" class="btn btn-dark-ghost">📚 View Course Mapping &amp; Grading Rubric</button>
           </div>
         </div>
@@ -814,6 +1045,125 @@
     </div>
   </div>
 
+  <!-- CREATE ACCOUNT / SIGN IN / PROFILE MODAL -->
+  <div id="modal-account" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="acct-modal-title">
+    <div class="modal-card" style="max-width:34rem;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.75rem;border-bottom:1px solid #E2E8F0;padding-bottom:0.75rem;">
+        <div>
+          <span style="font-size:11px;font-weight:800;color:#0F766E;text-transform:uppercase;letter-spacing:0.04em;">NU Department of Pharmacy</span>
+          <h3 id="acct-modal-title" style="margin:2px 0 0;font-size:1.1rem;font-weight:800;color:#0F172A;">Create a Virtual Lab Account</h3>
+          <p id="acct-modal-subtitle" style="margin:4px 0 0;font-size:12.5px;color:#475569;">Step 1 of 2: Verify with Google, then save your NU student number and section.</p>
+        </div>
+        <button id="btn-close-account-modal" type="button" class="btn btn-outline">✕ Close</button>
+      </div>
+
+      <div style="padding-top:0.95rem;">
+        <div id="acct-feedback" class="acct-feedback hidden" role="alert"></div>
+
+        <!-- STEP 1: GOOGLE AUTHENTICATION -->
+        <div id="acct-step-auth">
+          <div class="acct-tabs" role="tablist" aria-label="Account Mode">
+            <button id="acct-tab-signup" type="button" class="acct-tab active">Create Account</button>
+            <button id="acct-tab-signin" type="button" class="acct-tab">Sign In</button>
+          </div>
+
+          <p id="acct-google-lead" style="margin:0 0 1rem;font-size:13px;color:#334155;line-height:1.55;">
+            Use your Google account (or NU Google Workspace email) to create your student profile. Your name and section will automatically populate digital lab reports.
+          </p>
+
+          <button id="btn-acct-google" type="button" class="btn-google">
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+            <span data-google-label>Continue with Google to Create Account</span>
+          </button>
+
+          <div style="margin-top:0.95rem;padding:0.75rem;border-radius:10px;background:#F8FAFC;border:1px solid #E2E8F0;font-size:11.5px;color:#475569;line-height:1.5;">
+            <strong>Privacy &amp; Security:</strong> Your student profile is protected by owner-only access controls so only your verified account can read or update your records.
+          </div>
+        </div>
+
+        <!-- STEP 2: ACCOUNT REGISTRATION / PROFILE MANAGEMENT -->
+        <div id="acct-step-profile" class="hidden">
+          <div class="acct-verified-box">
+            <div>
+              <div style="font-weight:800;color:#0F766E;">✓ Verified Google Email</div>
+              <div id="acct-verified-email" class="mono" style="font-size:12px;color:#0F172A;margin-top:2px;"></div>
+            </div>
+            <span id="acct-profile-status-badge" class="acct-status-badge acct-status-setup">Step 2 of 2 • Complete Account Setup</span>
+          </div>
+
+          <form id="acct-profile-form" class="acct-form-grid" novalidate>
+            <div class="acct-field">
+              <label for="acct-full-name">Full Name</label>
+              <input id="acct-full-name" type="text" required minlength="2" maxlength="120" placeholder="e.g., Dela Cruz, Juan M." autocomplete="name" />
+              <span class="acct-help">Used to auto-fill your Digital Laboratory Report header.</span>
+            </div>
+
+            <div class="acct-form-grid-2">
+              <div class="acct-field">
+                <label for="acct-student-number">NU Student / ID Number</label>
+                <input id="acct-student-number" type="text" required minlength="3" maxlength="40" pattern="[a-zA-Z0-9\- ]+" placeholder="e.g., 2026-104281" />
+              </div>
+
+              <div class="acct-field">
+                <label for="acct-course-section">Course / Year / Section</label>
+                <input id="acct-course-section" type="text" required minlength="2" maxlength="60" placeholder="e.g., BSPH 2-A" />
+              </div>
+            </div>
+
+            <div class="acct-form-grid-2">
+              <div class="acct-field">
+                <label for="acct-campus">NU Campus</label>
+                <select id="acct-campus" required>
+                  <option value="NU Manila">NU Manila</option>
+                  <option value="NU Fairview">NU Fairview</option>
+                  <option value="NU Baliwag">NU Baliwag</option>
+                  <option value="NU Dasmariñas">NU Dasmariñas</option>
+                  <option value="NU Laguna">NU Laguna</option>
+                  <option value="NU Clark">NU Clark</option>
+                  <option value="NU MOA">NU MOA</option>
+                  <option value="NU Lipa">NU Lipa</option>
+                  <option value="NU Bacolod">NU Bacolod</option>
+                  <option value="NU Cebu">NU Cebu</option>
+                </select>
+              </div>
+
+              <div class="acct-field">
+                <label for="acct-program-track">Laboratory Course Track</label>
+                <select id="acct-program-track" required>
+                  <option value="Both Courses">Both Courses</option>
+                  <option value="Pharmaceutical Organic Chemistry">Pharmaceutical Organic Chemistry</option>
+                  <option value="Pharmaceutical Organic Medicinal Chemistry">Pharmaceutical Organic Medicinal Chemistry</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;padding-top:0.65rem;border-top:1px solid #E2E8F0;margin-top:0.2rem;">
+              <button id="btn-acct-signout-setup" type="button" class="btn btn-outline">Sign Out</button>
+              <button id="btn-acct-save" type="submit" class="btn btn-teal">Create Account</button>
+            </div>
+          </form>
+
+          <div id="acct-existing-actions" class="hidden" style="margin-top:0.9rem;padding-top:0.85rem;border-top:1px dashed #CBD5E1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">
+            <span style="font-size:11.5px;color:#64748B;">Account Data Controls</span>
+            <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;">
+              <button id="btn-acct-delete" type="button" class="btn btn-danger-outline" style="min-height:32px;padding:6px 11px;font-size:12px;">Delete Saved Profile</button>
+              <div id="acct-delete-confirm-row" class="hidden" style="display:flex;align-items:center;gap:0.4rem;">
+                <span style="font-size:11.5px;font-weight:700;color:#991B1B;">Delete profile?</span>
+                <button id="btn-acct-delete-cancel" type="button" class="btn btn-outline" style="min-height:30px;padding:4px 10px;font-size:11.5px;">Cancel</button>
+                <button id="btn-acct-delete-confirm" type="button" class="btn btn-danger-solid" style="min-height:30px;padding:4px 10px;font-size:11.5px;">Yes, Delete</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     let activeCourse = 'all';
 
@@ -953,5 +1303,6 @@
       openModal('modal-module');
     }
   </script>
+  <script type="module" src="/account-client.js"></script>
 </body>
 </html>
