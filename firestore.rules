@@ -13,6 +13,19 @@ service cloud.firestore {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidExperimentId(expId) {
+      return expId is string
+        && expId.size() >= 4
+        && expId.size() <= 40
+        && expId in [
+          'exp1_separation_tlc',
+          'exp3_acetanilide',
+          'exp4_aspirin',
+          'exp5_benzocaine',
+          'exp6_paracetamol'
+        ];
+    }
+
     function incoming() {
       return request.resource.data;
     }
@@ -33,13 +46,24 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    function isBootstrappedAdmin() {
+      return isSignedIn()
+        && request.auth.token.email == 'dacarafc@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
     // Bootstrapped Admin check — enforces verified email to prevent spoofing
     function isAdmin() {
       return isSignedIn()
         && (
           exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-          || (request.auth.token.email == 'dacarafc@gmail.com' && request.auth.token.email_verified == true)
+          || isBootstrappedAdmin()
         );
+    }
+
+    function isInstructor() {
+      return isVerifiedUser()
+        && exists(/databases/$(database)/documents/instructors/$(request.auth.uid));
     }
 
     function hasParentUserProfile(userId) {
@@ -152,6 +176,7 @@ service cloud.firestore {
           'overallScore',
           'elapsedSeconds',
           'sectionSummary',
+          'stateSnapshot',
           'createdAt',
           'updatedAt'
         ])
@@ -160,10 +185,7 @@ service cloud.firestore {
         && data.attemptId.size() <= 64
         && isValidId(data.userId)
         && data.userId == request.auth.uid
-        && data.experimentId is string
-        && data.experimentId.size() >= 4
-        && data.experimentId.size() <= 40
-        && data.experimentId in ['exp1_separation_tlc', 'exp3_acetanilide']
+        && isValidExperimentId(data.experimentId)
         && data.experimentTitle is string
         && data.experimentTitle.size() >= 4
         && data.experimentTitle.size() <= 140
@@ -199,6 +221,7 @@ service cloud.firestore {
         && data.elapsedSeconds <= 86400
         && data.sectionSummary is map
         && data.sectionSummary.size() <= 20
+        && (!('stateSnapshot' in data) || (data.stateSnapshot is map && data.stateSnapshot.size() <= 40))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -228,6 +251,7 @@ service cloud.firestore {
           'overallScore',
           'elapsedSeconds',
           'sectionSummary',
+          'stateSnapshot',
           'updatedAt'
         ]);
     }
@@ -247,6 +271,7 @@ service cloud.firestore {
           'overallScore',
           'elapsedSeconds',
           'sectionSummary',
+          'stateSnapshot',
           'updatedAt'
         ]);
     }
@@ -283,6 +308,9 @@ service cloud.firestore {
           'datasetCode',
           'progressPercent',
           'overallScore',
+          'checksum',
+          'elapsedSeconds',
+          'deductions',
           'createdAt'
         ])
         && isValidId(data.logId)
@@ -301,10 +329,7 @@ service cloud.firestore {
         && data.studentNumber.size() <= 40
         && data.courseSection is string
         && data.courseSection.size() <= 60
-        && data.experimentId is string
-        && data.experimentId.size() >= 4
-        && data.experimentId.size() <= 40
-        && data.experimentId in ['exp1_separation_tlc', 'exp3_acetanilide']
+        && isValidExperimentId(data.experimentId)
         && data.experimentTitle is string
         && data.experimentTitle.size() >= 4
         && data.experimentTitle.size() <= 140
@@ -325,12 +350,144 @@ service cloud.firestore {
         && data.overallScore is int
         && data.overallScore >= 0
         && data.overallScore <= 100
+        && (!('checksum' in data) || (data.checksum is string && data.checksum.size() <= 32 && data.checksum.matches('^(|CHK-[A-Z0-9]{4}-[A-Z0-9]{4})$')))
+        && (!('elapsedSeconds' in data) || (data.elapsedSeconds is int && data.elapsedSeconds >= 0 && data.elapsedSeconds <= 86400))
+        && (!('deductions' in data) || (data.deductions is list && data.deductions.size() <= 10 && (data.deductions.size() == 0 || (data.deductions[0] is string && data.deductions[0].size() <= 120))))
         && data.createdAt is timestamp;
+    }
+
+    // Validation Blueprint for InstructorRole (/instructors/{instructorId})
+    function isValidInstructorRole(data) {
+      return data.keys().hasAll([
+          'uid',
+          'email',
+          'fullName',
+          'assignedSections',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'email',
+          'fullName',
+          'assignedSections',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && data.fullName is string
+        && data.fullName.size() >= 2
+        && data.fullName.size() <= 120
+        && data.assignedSections is string
+        && data.assignedSections.size() >= 1
+        && data.assignedSections.size() <= 180
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint for LabConfig (/labConfigs/{experimentId})
+    function isValidLabConfig(data) {
+      return data.keys().hasAll([
+          'experimentId',
+          'gradedEnabled',
+          'deadlineIso',
+          'maxGradedAttempts',
+          'timeLimitMinutes',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'experimentId',
+          'gradedEnabled',
+          'deadlineIso',
+          'maxGradedAttempts',
+          'timeLimitMinutes',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && isValidExperimentId(data.experimentId)
+        && data.gradedEnabled is bool
+        && data.deadlineIso is string
+        && data.deadlineIso.size() <= 40
+        && data.maxGradedAttempts is int
+        && data.maxGradedAttempts >= 0
+        && data.maxGradedAttempts <= 20
+        && data.timeLimitMinutes is int
+        && data.timeLimitMinutes >= 0
+        && data.timeLimitMinutes <= 480
+        && data.updatedBy is string
+        && data.updatedBy.size() >= 3
+        && data.updatedBy.size() <= 254
+        && data.updatedBy == request.auth.token.email
+        && data.updatedAt is timestamp;
     }
 
     // Admin registry (read-only for admin check; non-writable by clients)
     match /admins/{adminId} {
       allow read, write: if false;
+    }
+
+    // Faculty Instructors Registry (Managed Exclusively by Admin)
+    match /instructors/{instructorId} {
+      allow get: if isSignedIn() && isValidId(instructorId) && (isOwner(instructorId) || isAdmin());
+      allow list: if isBootstrappedAdmin();
+
+      allow create: if isAdmin()
+        && isValidId(instructorId)
+        && isValidInstructorRole(incoming())
+        && incoming().uid == instructorId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && isValidId(instructorId)
+        && isValidInstructorRole(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email',
+          'fullName',
+          'assignedSections',
+          'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(instructorId);
+    }
+
+    // Experiment Deadlines, Graded Mode Toggles & Attempt Caps
+    match /labConfigs/{experimentId} {
+      allow get: if isSignedIn() && isValidExperimentId(experimentId);
+      allow list: if isSignedIn() && isValidExperimentId(resource.data.experimentId);
+
+      allow create: if isSignedIn()
+        && isVerifiedUser()
+        && (isAdmin() || isInstructor())
+        && isValidExperimentId(experimentId)
+        && isValidLabConfig(incoming())
+        && incoming().experimentId == experimentId
+        && incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn()
+        && isVerifiedUser()
+        && (isAdmin() || isInstructor())
+        && isValidExperimentId(experimentId)
+        && isValidLabConfig(incoming())
+        && incoming().experimentId == existing().experimentId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'gradedEnabled',
+          'deadlineIso',
+          'maxGradedAttempts',
+          'timeLimitMinutes',
+          'updatedBy',
+          'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidExperimentId(experimentId);
     }
 
     // Private User Account Profiles (PII Strictly Isolated to Owner or Admin)
@@ -406,10 +563,10 @@ service cloud.firestore {
       }
     }
 
-    // Admin-Only Simulator Usage Log (Append-Only by Verified Users; Readable Only by Admin)
+    // Faculty & Admin Simulator Usage Log (Append-Only by Verified Users; Readable by Admin/Instructors)
     match /simulatorLogs/{logId} {
-      allow get: if isSignedIn() && isValidId(logId) && isAdmin();
-      allow list: if isSignedIn() && request.auth.token.email == 'dacarafc@gmail.com' && request.auth.token.email_verified == true;
+      allow get: if isSignedIn() && isValidId(logId) && (isAdmin() || isInstructor());
+      allow list: if isBootstrappedAdmin() || (isVerifiedUser() && isInstructor());
 
       allow create: if isSignedIn()
         && isVerifiedUser()

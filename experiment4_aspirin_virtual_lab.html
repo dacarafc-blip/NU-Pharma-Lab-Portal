@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#1E3A8A" />
+<meta name="description" content="NU BS Pharmacy Virtual Lab — Experiment 4: Synthesis & Characterization of Acetylsalicylic Acid (Aspirin) with 1% FeCl3 Phenolic Limit Assay and Capillary Melting Point." />
+<link rel="manifest" href="/manifest.json" />
+<link rel="icon" type="image/svg+xml" href="/icon.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<title>Experiment 4 — Synthesis of Aspirin &amp; FeCl₃ Limit Test | NU BS Pharmacy Virtual Lab</title>
+<link rel="stylesheet" href="/lab-core.css" />
+<style>
+  :root {
+    --nu-blue: #1E3A8A;
+    --nu-blue-dark: #172554;
+    --nu-gold: #D97706;
+    --teal: #0F766E;
+    --teal-soft: #CCFBF1;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --ink: #0F172A;
+    --muted: #475569;
+    --border: #E2E8F0;
+    --ok: #059669;
+    --warn: #D97706;
+    --err: #DC2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .hidden { display: none !important; }
+  .topbar {
+    background: linear-gradient(135deg, #172554 0%, #1E3A8A 62%, #0F766E 100%);
+    color: #fff;
+    padding: 0.9rem 1.25rem;
+    border-bottom: 3px solid #F59E0B;
+  }
+  .topbar-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .brand-kicker {
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 800;
+    color: #FDE68A;
+  }
+  .topbar h1 { margin: 2px 0 0; font-size: 1.15rem; font-weight: 800; }
+  .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.42rem 0.8rem;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    cursor: pointer;
+  }
+  .nav-pill:hover { background: rgba(255,255,255,0.22); }
+  .nav-pill.active-mode { background: #F59E0B; color: #1E293B; border-color: #F59E0B; }
+
+  .container { max-width: 1280px; margin: 1rem auto 2.5rem; padding: 0 1rem; }
+  .hud-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0.65rem;
+    margin-bottom: 1rem;
+  }
+  .hud-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.65rem 0.85rem;
+  }
+  .hud-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 800; color: var(--muted); }
+  .hud-val { font-size: 1.05rem; font-weight: 800; color: var(--ink); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .hud-sub { font-size: 11px; color: var(--muted); }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.6rem;
+  }
+  .tab-btn {
+    padding: 0.52rem 0.95rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: var(--nu-blue); color: #fff; border-color: var(--nu-blue); }
+
+  .layout-2 { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 1rem; align-items: start; }
+  @media (max-width: 960px) { .layout-2 { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1rem;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  }
+  .panel h2 { margin: 0 0 0.25rem; font-size: 1rem; font-weight: 800; color: var(--nu-blue-dark); }
+  .panel-sub { font-size: 12.5px; color: var(--muted); margin: 0 0 0.85rem; }
+
+  .bench-stage {
+    background: linear-gradient(180deg, #F1F5F9 0%, #E2E8F0 100%);
+    border: 1px solid #CBD5E1;
+    border-radius: 14px;
+    overflow: auto;
+    padding: 0.5rem;
+  }
+  .bench-svg { width: 100%; height: auto; display: block; border-radius: 10px; }
+
+  .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem; margin-top: 0.85rem; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.55rem 0.8rem;
+    border-radius: 10px;
+    border: 1px solid #CBD5E1;
+    background: #fff;
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  }
+  .btn:hover:not(:disabled) { background: #F8FAFC; border-color: #94A3B8; }
+  .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+  .btn-primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn-primary:hover:not(:disabled) { background: #115E59; }
+  .btn-navy { background: var(--nu-blue); color: #fff; border-color: var(--nu-blue); }
+  .btn-navy:hover:not(:disabled) { background: var(--nu-blue-dark); }
+  .btn-warn { background: #FEF3C7; color: #92400E; border-color: #F59E0B; }
+  .btn-done { background: #ECFDF5; color: #065F46; border-color: #10B981; }
+
+  .step-list { display: flex; flex-direction: column; gap: 0.45rem; }
+  .step-item {
+    display: flex;
+    gap: 0.55rem;
+    align-items: flex-start;
+    padding: 0.55rem 0.65rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #F8FAFC;
+    font-size: 12px;
+  }
+  .step-item.done { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+  .step-item.current { background: #EFF6FF; border-color: #93C5FD; color: #1E3A8A; font-weight: 700; }
+  .step-num {
+    width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800; background: #E2E8F0; color: #334155;
+  }
+  .step-item.done .step-num { background: #10B981; color: #fff; }
+  .step-item.current .step-num { background: #1E3A8A; color: #fff; }
+
+  .toast {
+    margin-top: 0.75rem;
+    padding: 0.65rem 0.8rem;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #0F172A;
+  }
+  .toast.ok { background: #ECFDF5; border-color: #6EE7B7; color: #065F46; }
+  .toast.warn { background: #FEF3C7; border-color: #FCD34D; color: #92400E; }
+  .toast.err { background: #FEF2F2; border-color: #FCA5A5; color: #991B1B; }
+
+  .tube-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.75rem; }
+  .tube-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.75rem;
+    text-align: center;
+    background: #F8FAFC;
+  }
+  .tube-card h3 { margin: 0.35rem 0 0.2rem; font-size: 13px; font-weight: 800; }
+  .tube-card p { margin: 0 0 0.55rem; font-size: 11.5px; color: var(--muted); }
+  .abs-bar { height: 8px; border-radius: 999px; background: #E2E8F0; overflow: hidden; margin: 0.45rem 0; }
+  .abs-fill { height: 100%; border-radius: 999px; transition: width 0.35s; }
+
+  .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-bottom: 0.65rem; }
+  @media (max-width: 640px) { .input-row { grid-template-columns: 1fr; } }
+  .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 0.25rem; }
+  .field input, .field select {
+    width: 100%; padding: 0.5rem 0.65rem; border: 1px solid #CBD5E1; border-radius: 8px;
+    font-size: 13px; font-family: inherit;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .checksum-box {
+    background: #0F172A; color: #F8FAFC; border-radius: 12px; padding: 0.85rem 1rem;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .checksum-code { font-size: 1.05rem; font-weight: 800; color: #FDE68A; letter-spacing: 0.06em; }
+</style>
+</head>
+<body>
+<header class="topbar no-print">
+  <div class="topbar-inner">
+    <div>
+      <div class="brand-kicker">National University • BS Pharmacy • Organic &amp; Medicinal Chemistry</div>
+      <h1>Experiment 4: Synthesis of Acetylsalicylic Acid (Aspirin) &amp; 1% FeCl₃ Limit Test</h1>
+    </div>
+    <div class="top-actions">
+      <a href="index.html" class="nav-pill">← Portal</a>
+      <button id="btn-mode-guided" type="button" class="nav-pill active-mode">Guided Mode</button>
+      <button id="btn-mode-graded" type="button" class="nav-pill">Graded Mode</button>
+      <button id="btn-new-dataset" type="button" class="nav-pill">New Dataset</button>
+      <button id="btn-reset-lab" type="button" class="nav-pill">Reset Lab</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hud-strip" aria-label="Experiment Telemetry">
+    <div class="hud-card">
+      <div class="hud-label">Assigned Dataset</div>
+      <div id="hud-dataset" class="hud-val mono">ASP-101</div>
+      <div id="hud-student" class="hud-sub">Guest Session</div>
+    </div>
+    <div class="hud-card">
+      <div class="hud-label">Lab Progress</div>
+      <div id="hud-progress" class="hud-val">0%</div>
+      <div id="hud-stage" class="hud-sub">Step 1: Weigh Salicylic Acid</div>
+    </div>
+    <div class="hud-card">
+      <div class="hud-label">Procedural / Safety</div>
+      <div id="hud-scores" class="hud-val">100% / 100%</div>
+      <div id="hud-deduct-count" class="hud-sub">0 deductions</div>
+    </div>
+    <div class="hud-card">
+      <div class="hud-label">Reaction Vessel Temp</div>
+      <div id="hud-temp" class="hud-val">24.0 °C</div>
+      <div id="hud-bath" class="hud-sub">Bench Ambient</div>
+    </div>
+    <div class="hud-card">
+      <div class="hud-label">USP Purity &amp; MP</div>
+      <div id="hud-purity" class="hud-val">Pending</div>
+      <div id="hud-timer" class="hud-sub mono">00:00</div>
+    </div>
+  </section>
+
+  <nav class="tabs no-print" aria-label="Simulator Workstations">
+    <button class="tab-btn active" data-tab="bench" type="button">1. Synthesis &amp; Vacuum Filtration Bench</button>
+    <button class="tab-btn" data-tab="fecl3" type="button">2. 1% FeCl₃ Phenolic Limit Assay</button>
+    <button class="tab-btn" data-tab="mp" type="button">3. Capillary Melting Point Eyepiece</button>
+    <button class="tab-btn" data-tab="report" type="button">4. Stoichiometry, Checksum &amp; Cloud Lock</button>
+  </nav>
+
+  <!-- TAB 1: SYNTHESIS BENCH -->
+  <section id="tab-bench" class="tab-panel">
+    <div class="layout-2">
+      <div class="panel">
+        <h2>O-Acetylation Wet Bench (Salicylic Acid + Acetic Anhydride / H₃PO₄)</h2>
+        <p class="panel-sub">Execute esterification at 80 °C, quench excess acetic anhydride with chilled water, pre-wet the Büchner filter paper, and rinse with ice-cold water to maximize USP purity.</p>
+        <div class="bench-stage">
+          <svg id="exp4-bench-svg" class="bench-svg" viewBox="0 0 820 400" role="img" aria-label="Aspirin Synthesis Laboratory Bench">
+            <defs>
+              <linearGradient id="wallGrad4" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F8FAFC" />
+                <stop offset="100%" stop-color="#E2E8F0" />
+              </linearGradient>
+              <linearGradient id="glassGrad4" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.7" />
+                <stop offset="50%" stop-color="#E0F2FE" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0.6" />
+              </linearGradient>
+              <linearGradient id="waterBathGrad4" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.65" />
+                <stop offset="100%" stop-color="#0284C7" stop-opacity="0.85" />
+              </linearGradient>
+            </defs>
+
+            <!-- Backdrop & Benchtop -->
+            <rect x="0" y="0" width="820" height="310" fill="url(#wallGrad4)" />
+            <rect x="0" y="310" width="820" height="90" fill="#334155" />
+            <rect x="0" y="310" width="820" height="8" fill="#1E293B" />
+
+            <!-- Station 1: Analytical Balance (Left) -->
+            <g transform="translate(30,150)">
+              <rect x="0" y="105" width="150" height="55" rx="8" fill="#E2E8F0" stroke="#64748B" stroke-width="2" />
+              <rect x="14" y="118" width="122" height="28" rx="4" fill="#0F172A" />
+              <text id="svg-bal-readout" x="75" y="137" text-anchor="middle" fill="#34D399" font-family="monospace" font-size="14" font-weight="700">0.000 g</text>
+              <!-- Draft Shield -->
+              <rect x="12" y="15" width="126" height="90" rx="4" fill="#FFFFFF" fill-opacity="0.45" stroke="#94A3B8" stroke-width="2" />
+              <line x1="25" y1="98" x2="125" y2="98" stroke="#475569" stroke-width="4" />
+              <!-- Weighing Boat + Salicylic Acid Powder -->
+              <polygon id="svg-sa-powder" points="48,96 102,96 92,84 58,84" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" opacity="0.2" />
+              <text x="75" y="8" text-anchor="middle" fill="#1E293B" font-size="11" font-weight="700">Analytical Balance</text>
+              <text x="75" y="175" text-anchor="middle" fill="#F8FAFC" font-size="11" font-weight="700">1. Salicylic Acid</text>
+            </g>
+
+            <!-- Station 2: Reaction Flask on Water Bath / Ice Bath (Center) -->
+            <g transform="translate(265,95)">
+              <!-- Hotplate Base -->
+              <rect x="15" y="190" width="190" height="25" rx="6" fill="#475569" stroke="#1E293B" stroke-width="2" />
+              <circle id="svg-heat-led" cx="40" cy="202" r="5" fill="#64748B" />
+              <text id="svg-bath-label" x="120" y="206" text-anchor="middle" fill="#F8FAFC" font-size="10.5" font-weight="700">OFF (24 °C)</text>
+
+              <!-- Beaker Water/Ice Bath -->
+              <rect x="35" y="110" width="150" height="80" rx="6" fill="#FFFFFF" fill-opacity="0.55" stroke="#64748B" stroke-width="2" />
+              <rect id="svg-bath-fluid" x="38" y="128" width="144" height="60" rx="4" fill="url(#waterBathGrad4)" opacity="0.2" />
+              <!-- Ice Cubes (hidden until ice bath) -->
+              <g id="svg-ice-cubes" opacity="0">
+                <rect x="46" y="132" width="18" height="14" rx="3" fill="#E0F2FE" stroke="#38BDF8" />
+                <rect x="152" y="135" width="18" height="14" rx="3" fill="#E0F2FE" stroke="#38BDF8" />
+                <rect x="65" y="150" width="16" height="13" rx="3" fill="#E0F2FE" stroke="#38BDF8" />
+                <rect x="136" y="155" width="16" height="13" rx="3" fill="#E0F2FE" stroke="#38BDF8" />
+              </g>
+
+              <!-- 125 mL Erlenmeyer Flask -->
+              <path d="M95,42 L125,42 L125,75 L154,168 Q157,178 146,178 L74,178 Q63,178 66,168 L95,75 Z" fill="url(#glassGrad4)" stroke="#334155" stroke-width="2.2" />
+              <!-- Liquid inside Erlenmeyer -->
+              <path id="svg-flask-liquid" d="M79,144 L141,144 L151,170 Q152,176 144,176 L76,176 Q68,176 69,170 Z" fill="#F1F5F9" opacity="0.15" />
+              <!-- Precipitated Aspirin Crystals -->
+              <g id="svg-flask-crystals" opacity="0">
+                <polygon points="82,173 95,163 108,173" fill="#FFFFFF" stroke="#CBD5E1" />
+                <polygon points="100,173 114,160 128,173" fill="#FFFFFF" stroke="#CBD5E1" />
+                <polygon points="118,173 130,164 141,173" fill="#FFFFFF" stroke="#CBD5E1" />
+              </g>
+
+              <!-- Vapor Steam Lines -->
+              <g id="svg-steam" opacity="0" stroke="#94A3B8" stroke-width="2" fill="none" stroke-linecap="round">
+                <path d="M102,32 Q97,20 104,10" />
+                <path d="M114,34 Q120,20 113,8" />
+              </g>
+
+              <!-- PDEA Acetic Anhydride Dropper Indicator -->
+              <rect x="195" y="25" width="70" height="44" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" />
+              <text x="230" y="43" text-anchor="middle" fill="#92400E" font-size="9.5" font-weight="800">PDEA TABLE II</text>
+              <text x="230" y="57" text-anchor="middle" fill="#78350F" font-size="9.5" font-weight="700">Ac₂O + H₃PO₄</text>
+
+              <text x="110" y="24" text-anchor="middle" fill="#1E293B" font-size="11" font-weight="700">125 mL Erlenmeyer Reactor</text>
+              <text x="110" y="232" text-anchor="middle" fill="#F8FAFC" font-size="11" font-weight="700">2. Esterification &amp; Crystallization</text>
+            </g>
+
+            <!-- Station 3: Büchner Vacuum Filtration (Right) -->
+            <g transform="translate(565,105)">
+              <!-- Vacuum Hose -->
+              <path d="M134,132 C168,132 178,162 195,162" fill="none" stroke="#1E293B" stroke-width="6" stroke-linecap="round" />
+              <rect x="188" y="144" width="44" height="36" rx="6" fill="#0F172A" />
+              <text id="svg-vac-label" x="210" y="166" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-weight="800">VAC OFF</text>
+
+              <!-- Filter Flask -->
+              <path d="M78,108 L112,108 L112,126 L138,195 Q140,205 128,205 L62,205 Q50,205 52,195 L78,126 Z" fill="url(#glassGrad4)" stroke="#334155" stroke-width="2.2" />
+              <!-- Filtrate Liquid -->
+              <path id="svg-filtrate" d="M62,175 L128,175 L136,197 Q136,203 128,203 L62,203 Q54,203 54,197 Z" fill="#CBD5E1" opacity="0.1" />
+              <!-- Rubber Adapter -->
+              <rect x="76" y="102" width="38" height="10" rx="2" fill="#1E293B" />
+              <!-- Porcelain Büchner Funnel -->
+              <path d="M56,42 L134,42 L128,84 L102,102 L88,102 L62,84 Z" fill="#FFFFFF" stroke="#475569" stroke-width="2" />
+              <!-- Filter Paper Disc -->
+              <line id="svg-filter-paper" x1="62" y1="74" x2="128" y2="74" stroke="#94A3B8" stroke-width="3" stroke-dasharray="4 3" />
+              <!-- Aspirin Filter Cake -->
+              <ellipse id="svg-cake" cx="95" cy="70" rx="28" ry="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" opacity="0" />
+
+              <text x="95" y="24" text-anchor="middle" fill="#1E293B" font-size="11" font-weight="700">Büchner Vacuum Funnel</text>
+              <text x="95" y="222" text-anchor="middle" fill="#F8FAFC" font-size="11" font-weight="700">3. Isolation &amp; Cold Rinse</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="controls-grid">
+          <button id="act-weigh" type="button" class="btn btn-primary">1. Weigh Salicylic Acid</button>
+          <button id="act-ac2o" type="button" class="btn">2. Add Ac₂O + H₃PO₄</button>
+          <button id="act-heat" type="button" class="btn">3. Heat 80 °C Bath</button>
+          <button id="act-quench" type="button" class="btn">4. Quench + Ice Bath</button>
+          <button id="act-prewet" type="button" class="btn">5. Pre-Wet Filter Paper</button>
+          <button id="act-filter" type="button" class="btn">6. Vacuum Filter</button>
+          <button id="act-rinse" type="button" class="btn">7. Ice-Cold H₂O Rinse</button>
+          <button id="act-recryst" type="button" class="btn">8. Ethanol/H₂O Recryst.</button>
+        </div>
+        <div id="bench-toast" class="toast" role="status">Begin by verifying PPE in the toolbar above, then weigh your assigned salicylic acid mass.</div>
+      </div>
+
+      <aside class="panel">
+        <h2>SOP Procedural Checklist</h2>
+        <p class="panel-sub">Skipping pre-wetting, overheating above 90 °C, or rinsing with warm water incurs realistic yield and purity penalties.</p>
+        <div id="sop-list" class="step-list"></div>
+        <div style="margin-top:0.85rem;padding-top:0.75rem;border-top:1px solid var(--border);font-size:12px;color:var(--muted);">
+          <strong>Stoichiometric Reaction:</strong><br />
+          C₇H₆O₃ (138.12 g/mol) + C₄H₆O₃ (102.09 g/mol) <span class="mono">→</span> C₉H₈O₄ (180.16 g/mol) + CH₃COOH
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TAB 2: 1% FeCl3 LIMIT ASSAY -->
+  <section id="tab-fecl3" class="tab-panel hidden">
+    <div class="panel">
+      <h2>USP / Pharmacopoeial 1% FeCl₃ Phenolic Limit Test</h2>
+      <p class="panel-sub">Ferric ions (Fe³⁺) chelate free phenolic hydroxyl groups (–OH) to form a deep purple/violet coordination complex. Pure acetylsalicylic acid has its phenolic –OH masked as an acetate ester and remains pale yellow.</p>
+      <div class="tube-grid">
+        <div class="tube-card">
+          <svg viewBox="0 0 90 130" width="76" height="110" aria-label="Salicylic Acid Positive Control Tube">
+            <rect x="28" y="10" width="34" height="106" rx="17" fill="#F8FAFC" stroke="#475569" stroke-width="2.5" />
+            <rect id="tube-sa-fill" x="30" y="54" width="30" height="60" rx="15" fill="#E2E8F0" />
+            <text x="45" y="126" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">Control (+)</text>
+          </svg>
+          <h3>Tube A: Salicylic Acid</h3>
+          <p id="tube-sa-text">Positive control (free phenolic –OH). Click below to add 3 drops 1% FeCl₃.</p>
+          <div class="abs-bar"><div id="abs-sa" class="abs-fill" style="width:0%;background:#6D28D9;"></div></div>
+          <button id="btn-test-sa" type="button" class="btn btn-primary" style="width:100%;">Add 1% FeCl₃</button>
+        </div>
+
+        <div class="tube-card">
+          <svg viewBox="0 0 90 130" width="76" height="110" aria-label="Crude Aspirin Tube">
+            <rect x="28" y="10" width="34" height="106" rx="17" fill="#F8FAFC" stroke="#475569" stroke-width="2.5" />
+            <rect id="tube-crude-fill" x="30" y="54" width="30" height="60" rx="15" fill="#E2E8F0" />
+            <text x="45" y="126" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">Crude ASA</text>
+          </svg>
+          <h3>Tube B: Crude Aspirin</h3>
+          <p id="tube-crude-text">Unrecrystallized filter cake containing trace unreacted salicylic acid.</p>
+          <div class="abs-bar"><div id="abs-crude" class="abs-fill" style="width:0%;background:#A78BFA;"></div></div>
+          <button id="btn-test-crude" type="button" class="btn" style="width:100%;">Add 1% FeCl₃</button>
+        </div>
+
+        <div class="tube-card">
+          <svg viewBox="0 0 90 130" width="76" height="110" aria-label="Recrystallized Aspirin Tube">
+            <rect x="28" y="10" width="34" height="106" rx="17" fill="#F8FAFC" stroke="#475569" stroke-width="2.5" />
+            <rect id="tube-pure-fill" x="30" y="54" width="30" height="60" rx="15" fill="#E2E8F0" />
+            <text x="45" y="126" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">Purified ASA</text>
+          </svg>
+          <h3>Tube C: Recrystallized ASA</h3>
+          <p id="tube-pure-text">Complete synthesis &amp; recrystallization before assaying purified product.</p>
+          <div class="abs-bar"><div id="abs-pure" class="abs-fill" style="width:0%;background:#EAB308;"></div></div>
+          <button id="btn-test-pure" type="button" class="btn" style="width:100%;">Add 1% FeCl₃</button>
+        </div>
+
+        <div class="tube-card">
+          <svg viewBox="0 0 90 130" width="76" height="110" aria-label="USP Reference Aspirin Tube">
+            <rect x="28" y="10" width="34" height="106" rx="17" fill="#F8FAFC" stroke="#475569" stroke-width="2.5" />
+            <rect id="tube-usp-fill" x="30" y="54" width="30" height="60" rx="15" fill="#E2E8F0" />
+            <text x="45" y="126" text-anchor="middle" font-size="9" font-weight="700" fill="#334155">USP Ref (-)</text>
+          </svg>
+          <h3>Tube D: USP Reference</h3>
+          <p id="tube-usp-text">Negative control (≤ 0.1% free salicylic acid USP monograph limit).</p>
+          <div class="abs-bar"><div id="abs-usp" class="abs-fill" style="width:0%;background:#FACC15;"></div></div>
+          <button id="btn-test-usp" type="button" class="btn" style="width:100%;">Add 1% FeCl₃</button>
+        </div>
+      </div>
+      <div id="fecl3-toast" class="toast" role="status">Assay all 4 tubes to verify absence of free phenolic salicylic acid per USP Aspirin monograph.</div>
+    </div>
+  </section>
+
+  <!-- TAB 3: MELTING POINT -->
+  <section id="tab-mp" class="tab-panel hidden">
+    <div class="layout-2">
+      <div class="panel">
+        <h2>Capillary Melting Point Apparatus (Pure Aspirin: 135.0–136.0 °C)</h2>
+        <p class="panel-sub">Ramp smoothly at 1–2 °C/min near 130 °C. Excessively fast heating causes thermal lag and falsely elevated readings.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:1.25rem;align-items:center;justify-content:center;padding:1rem;background:#0F172A;border-radius:14px;color:#F8FAFC;">
+          <svg viewBox="0 0 200 200" width="190" height="190" aria-label="Melting Point Eyepiece">
+            <circle cx="100" cy="100" r="92" fill="#1E293B" stroke="#64748B" stroke-width="5" />
+            <rect x="88" y="25" width="24" height="145" rx="10" fill="#F8FAFC" fill-opacity="0.18" stroke="#94A3B8" stroke-width="2" />
+            <rect id="mp-solid-col" x="91" y="102" width="18" height="65" rx="6" fill="#FFFFFF" />
+            <rect id="mp-liquid-col" x="91" y="152" width="18" height="15" rx="6" fill="#38BDF8" opacity="0" />
+            <text id="mp-stage-lbl" x="100" y="185" text-anchor="middle" fill="#FDE68A" font-size="10" font-weight="800">SOLID CRYSTALS</text>
+          </svg>
+          <div style="min-width:220px;">
+            <div style="font-size:11px;text-transform:uppercase;color:#94A3B8;font-weight:700;">Digital Block Thermometer</div>
+            <div id="mp-readout" class="mono" style="font-size:2.1rem;font-weight:800;color:#34D399;">25.0 °C</div>
+            <div id="mp-phase" style="font-size:12.5px;color:#CBD5E1;margin-bottom:0.85rem;">Load purified Aspirin capillary first.</div>
+            <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
+              <button id="mp-fast" type="button" class="btn btn-warn">Fast Ramp (+8 °C)</button>
+              <button id="mp-slow" type="button" class="btn btn-primary">Precision Ramp (+1 °C)</button>
+              <button id="mp-record-start" type="button" class="btn">Mark Onset (T₁)</button>
+              <button id="mp-record-end" type="button" class="btn">Mark Clear (T₂)</button>
+            </div>
+          </div>
+        </div>
+        <div id="mp-toast" class="toast" role="status">Mark T₁ at first sweating/droplet and T₂ when the last crystal liquefies into a clear meniscus.</div>
+      </div>
+      <aside class="panel">
+        <h2>Recorded Melting Range</h2>
+        <p class="panel-sub">Compare your observed range against pure USP Acetylsalicylic Acid (135–136 °C; decomposes ~140 °C).</p>
+        <div class="hud-card" style="margin-bottom:0.65rem;">
+          <div class="hud-label">Observed Range (T₁ – T₂)</div>
+          <div id="mp-recorded-val" class="hud-val mono">Not Recorded</div>
+        </div>
+        <div class="hud-card">
+          <div class="hud-label">Thermal Interpretation</div>
+          <div id="mp-interp" style="font-size:12.5px;color:var(--muted);margin-top:4px;">Complete recrystallization and capillary run to assess crystal purity.</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TAB 4: STOICHIOMETRY & LOCK -->
+  <section id="tab-report" class="tab-panel hidden">
+    <div class="layout-2">
+      <div class="panel">
+        <h2>Stoichiometry, Percent Yield &amp; Graded Cloud Lock</h2>
+        <p class="panel-sub">Salicylic acid is the limiting reagent (MW 138.12 g/mol); acetic anhydride (5.0 mL, d = 1.08 g/mL) is in stoichiometric excess. Calculate your theoretical and percent yield of Aspirin (MW 180.16 g/mol).</p>
+        <div class="input-row">
+          <div class="field">
+            <label for="inp-sa-mass">Weighed Salicylic Acid (g)</label>
+            <input id="inp-sa-mass" type="text" readonly />
+          </div>
+          <div class="field">
+            <label for="inp-actual-mass">Dried Aspirin Product Mass (g)</label>
+            <input id="inp-actual-mass" type="text" readonly />
+          </div>
+        </div>
+        <div class="input-row">
+          <div class="field">
+            <label for="inp-theo-yield">Your Theoretical Yield (g)</label>
+            <input id="inp-theo-yield" type="number" step="0.01" placeholder="e.g. 2.61" />
+          </div>
+          <div class="field">
+            <label for="inp-pct-yield">Your Percent Yield (%)</label>
+            <input id="inp-pct-yield" type="number" step="0.1" placeholder="e.g. 82.4" />
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+          <button id="btn-verify-calc" type="button" class="btn btn-primary">Verify Calculations</button>
+          <button id="btn-lock-graded" type="button" class="btn btn-navy">Lock Graded Submission &amp; Sync</button>
+        </div>
+        <div id="report-toast" class="toast" role="status">Complete synthesis, FeCl₃ assay, melting point, and calculations before locking.</div>
+
+        <div class="checksum-box">
+          <div>
+            <div style="font-size:10.5px;text-transform:uppercase;color:#94A3B8;font-weight:700;">Anti-Tamper Verification Checksum</div>
+            <div id="report-checksum" class="checksum-code mono">CHK-PENDING</div>
+          </div>
+          <button id="btn-print-inline" type="button" class="btn btn-warn">Print / Save PDF</button>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h2>Lab Submission Summary</h2>
+        <div id="summary-list" style="font-size:12.5px;line-height:1.8;color:#334155;"></div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<script src="/lab-core.js" defer></script>
+<script type="module" src="/account-client.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'nu_exp4_aspirin_v1';
+  const DATASETS = [
+    { code: 'ASP-101', saMass: 2.00, baseYieldPct: 84.2, trueMp: [135.1, 136.0] },
+    { code: 'ASP-102', saMass: 2.15, baseYieldPct: 81.8, trueMp: [134.8, 135.8] },
+    { code: 'ASP-103', saMass: 1.85, baseYieldPct: 86.0, trueMp: [135.2, 136.1] },
+    { code: 'ASP-104', saMass: 2.30, baseYieldPct: 79.5, trueMp: [134.9, 135.9] },
+    { code: 'ASP-105', saMass: 1.95, baseYieldPct: 83.4, trueMp: [135.0, 136.0] }
+  ];
+
+  const STEPS = [
+    { key: 'weighed', label: 'Weigh assigned Salicylic Acid on analytical balance' },
+    { key: 'reagents', label: 'Add 5.0 mL Acetic Anhydride (PDEA) + 5 drops 85% H₃PO₄' },
+    { key: 'heated', label: 'Heat reaction flask in 80 °C water bath for 15 min' },
+    { key: 'quenched', label: 'Quench excess Ac₂O with chilled H₂O & cool in ice bath' },
+    { key: 'prewet', label: 'Seat & pre-wet Büchner filter paper under light suction' },
+    { key: 'filtered', label: 'Vacuum-filter crude Aspirin crystals cleanly' },
+    { key: 'rinsed', label: 'Rinse filter cake with ice-cold distilled water' },
+    { key: 'recryst', label: 'Recrystallize crude Aspirin from hot ethanol/water' }
+  ];
+
+  let suiteApi = null;
+  let labPolicy = null;
+
+  function makeDefaultState(dsIndex = 0) {
+    const ds = DATASETS[dsIndex % DATASETS.length];
+    return {
+      datasetIndex: dsIndex % DATASETS.length,
+      datasetCode: ds.code,
+      mode: 'guided',
+      locked: false,
+      saMass: ds.saMass,
+      steps: { weighed: false, reagents: false, heated: false, quenched: false, prewet: false, filtered: false, rinsed: false, recryst: false },
+      tempC: 24.0,
+      yieldPenaltyPct: 0,
+      purityPenalty: 0,
+      fecl3: { sa: false, crude: false, pure: false, usp: false },
+      mpTemp: 25.0,
+      mpFastUsedNearMelt: false,
+      mpStart: null,
+      mpEnd: null,
+      calcVerified: false,
+      proceduralScore: 100,
+      safetyScore: 100,
+      deductions: [],
+      elapsedSeconds: 0,
+      checksum: 'CHK-PENDING'
+    };
+  }
+
+  let state = makeDefaultState(0);
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) state = Object.assign(makeDefaultState(0), JSON.parse(saved));
+  } catch (_) {}
+
+  function saveLocal() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function addDeduction(type, pts, reason) {
+    if (type === 'safety') state.safetyScore = Math.max(0, state.safetyScore - pts);
+    else state.proceduralScore = Math.max(0, state.proceduralScore - pts);
+    const entry = `[-${pts}% ${type}] ${reason}`;
+    if (!state.deductions.includes(entry) && state.deductions.length < 10) {
+      state.deductions.push(entry);
+    }
+  }
+
+  function getTheoreticalYield() {
+    return (state.saMass / 138.12) * 180.16;
+  }
+
+  function getActualMass() {
+    if (!state.steps.filtered) return 0;
+    const ds = DATASETS[state.datasetIndex] || DATASETS[0];
+    const eff = Math.max(45, ds.baseYieldPct - state.yieldPenaltyPct - (state.steps.recryst ? 4.5 : 0));
+    return Number((getTheoreticalYield() * (eff / 100)).toFixed(3));
+  }
+
+  function computeProgress() {
+    const sDone = STEPS.filter((s) => state.steps[s.key]).length;
+    const fDone = ['sa', 'crude', 'pure', 'usp'].filter((k) => state.fecl3[k]).length;
+    const mpDone = state.mpStart !== null && state.mpEnd !== null ? 2 : 0;
+    const calcDone = state.calcVerified ? 2 : 0;
+    return Math.min(100, Math.round(((sDone + fDone * 0.5 + mpDone + calcDone) / 14) * 100));
+  }
+
+  function computeChecksum() {
+    const raw = `EXP4|${state.datasetCode}|${state.mode}|${state.proceduralScore}|${state.safetyScore}|${getActualMass()}|${state.mpStart}|${state.mpEnd}`;
+    let h = 2166136261;
+    for (let i = 0; i < raw.length; i++) {
+      h ^= raw.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    const hex = (h >>> 0).toString(16).toUpperCase().padStart(8, '0');
+    return `CHK-${hex.slice(0, 4)}-${hex.slice(4, 8)}`;
+  }
+
+  function buildCloudSnapshot() {
+    return {
+      datasetIndex: state.datasetIndex,
+      mode: state.mode,
+      weighed: state.steps.weighed,
+      reagents: state.steps.reagents,
+      heated: state.steps.heated,
+      quenched: state.steps.quenched,
+      prewet: state.steps.prewet,
+      filtered: state.steps.filtered,
+      rinsed: state.steps.rinsed,
+      recryst: state.steps.recryst,
+      fe_sa: state.fecl3.sa,
+      fe_crude: state.fecl3.crude,
+      fe_pure: state.fecl3.pure,
+      fe_usp: state.fecl3.usp,
+      mpStart: state.mpStart ?? -1,
+      mpEnd: state.mpEnd ?? -1,
+      calcVerified: state.calcVerified,
+      proceduralScore: state.proceduralScore,
+      safetyScore: state.safetyScore
+    };
+  }
+
+  function syncCloud(eventLabel) {
+    if (!window.NULabSync) return;
+    const pct = computeProgress();
+    window.NULabSync.saveLabProgress({
+      experimentId: 'exp4_aspirin',
+      experimentTitle: 'Experiment 4 — Aspirin Synthesis & FeCl₃ Limit Test',
+      mode: state.mode,
+      datasetCode: state.datasetCode,
+      progressPercent: pct,
+      proceduralScore: state.proceduralScore,
+      safetyScore: state.safetyScore,
+      yieldPercent: getActualMass() ? Number(((getActualMass() / getTheoreticalYield()) * 100).toFixed(1)) : 0,
+      locked: state.locked,
+      stateSnapshot: buildCloudSnapshot()
+    });
+    if (eventLabel) {
+      window.NULabSync.logSimulatorEvent({
+        experimentId: 'exp4_aspirin',
+        experimentTitle: 'Experiment 4 — Aspirin Synthesis & FeCl₃ Limit Test',
+        eventType: eventLabel,
+        mode: state.mode,
+        datasetCode: state.datasetCode,
+        progressPercent: pct,
+        proceduralScore: state.proceduralScore,
+        safetyScore: state.safetyScore,
+        checksum: state.checksum,
+        elapsedSeconds: state.elapsedSeconds,
+        deductions: state.deductions.slice(0, 10)
+      });
+    }
+  }
+
+  function setToast(id, msg, tone) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'toast' + (tone ? ' ' + tone : '');
+  }
+
+  function checkPpeWarning() {
+    if (suiteApi && !suiteApi.isPpeDone()) {
+      addDeduction('safety', 4, 'Initiated wet-bench reagent handling before completing PPE Gate.');
+      setToast('bench-toast', 'Safety deduction (-4%): Complete the PPE & Safety Gate before handling corrosive reagents!', 'warn');
+      if (window.NULabCore) window.NULabCore.playTone('warn');
+    }
+  }
+
+  function renderAll() {
+    const pct = computeProgress();
+    state.checksum = computeChecksum();
+
+    document.getElementById('hud-dataset').textContent = state.datasetCode;
+    document.getElementById('hud-progress').textContent = pct + '%';
+    const nextStep = STEPS.find((s) => !state.steps[s.key]);
+    document.getElementById('hud-stage').textContent = nextStep ? nextStep.label : 'Synthesis Complete — Verify Assays';
+    document.getElementById('hud-scores').textContent = `${state.proceduralScore}% / ${state.safetyScore}%`;
+    document.getElementById('hud-deduct-count').textContent = `${state.deductions.length} deduction${state.deductions.length === 1 ? '' : 's'}`;
+    document.getElementById('hud-temp').textContent = `${state.tempC.toFixed(1)} °C`;
+    document.getElementById('hud-bath').textContent = state.steps.quenched ? 'Ice-Water Bath (2 °C)' : state.steps.heated ? '80 °C Water Bath' : 'Bench Ambient';
+    document.getElementById('hud-purity').textContent = state.fecl3.pure && state.mpEnd ? 'USP Verified ✓' : (state.steps.recryst ? 'Ready for Assay' : 'Pending');
+
+    // Mode buttons
+    document.getElementById('btn-mode-guided').classList.toggle('active-mode', state.mode === 'guided');
+    document.getElementById('btn-mode-graded').classList.toggle('active-mode', state.mode === 'graded');
+
+    // SVG Apparatus state
+    document.getElementById('svg-bal-readout').textContent = state.steps.weighed ? `${state.saMass.toFixed(3)} g` : '0.000 g';
+    document.getElementById('svg-sa-powder').setAttribute('opacity', state.steps.weighed ? '1' : '0.18');
+    document.getElementById('svg-heat-led').setAttribute('fill', state.steps.heated && !state.steps.quenched ? '#EF4444' : '#64748B');
+    document.getElementById('svg-bath-label').textContent = state.steps.quenched ? 'ICE BATH (2 °C)' : state.steps.heated ? 'WATER BATH (80 °C)' : 'OFF (24 °C)';
+    document.getElementById('svg-bath-fluid').setAttribute('opacity', state.steps.heated || state.steps.quenched ? '0.85' : '0.2');
+    document.getElementById('svg-ice-cubes').setAttribute('opacity', state.steps.quenched ? '1' : '0');
+    document.getElementById('svg-steam').setAttribute('opacity', state.steps.heated && !state.steps.quenched ? '0.9' : '0');
+    document.getElementById('svg-flask-liquid').setAttribute('opacity', state.steps.reagents ? '0.88' : '0.15');
+    document.getElementById('svg-flask-liquid').setAttribute('fill', state.steps.quenched ? '#E0F2FE' : state.steps.reagents ? '#FEF9C3' : '#F1F5F9');
+    document.getElementById('svg-flask-crystals').setAttribute('opacity', state.steps.quenched && !state.steps.filtered ? '1' : '0');
+    document.getElementById('svg-filter-paper').setAttribute('stroke', state.steps.prewet ? '#0284C7' : '#94A3B8');
+    document.getElementById('svg-vac-label').textContent = state.steps.filtered ? 'VAC ON' : 'VAC OFF';
+    document.getElementById('svg-vac-label').setAttribute('fill', state.steps.filtered ? '#34D399' : '#94A3B8');
+    document.getElementById('svg-filtrate').setAttribute('opacity', state.steps.filtered ? '0.8' : '0.1');
+    document.getElementById('svg-cake').setAttribute('opacity', state.steps.filtered ? '1' : '0');
+
+    // Step buttons visual status
+    const mapBtns = [
+      ['act-weigh', 'weighed'], ['act-ac2o', 'reagents'], ['act-heat', 'heated'],
+      ['act-quench', 'quenched'], ['act-prewet', 'prewet'], ['act-filter', 'filtered'],
+      ['act-rinse', 'rinsed'], ['act-recryst', 'recryst']
+    ];
+    mapBtns.forEach(([id, k]) => {
+      const b = document.getElementById(id);
+      if (!b) return;
+      b.className = state.steps[k] ? 'btn btn-done' : 'btn';
+      b.disabled = state.locked;
+    });
+
+    // SOP Checklist
+    const firstOpen = STEPS.findIndex((s) => !state.steps[s.key]);
+    document.getElementById('sop-list').innerHTML = STEPS.map((s, i) => {
+      const cls = state.steps[s.key] ? 'step-item done' : (i === firstOpen ? 'step-item current' : 'step-item');
+      return `<div class="${cls}"><span class="step-num">${state.steps[s.key] ? '✓' : i + 1}</span><span>${s.label}</span></div>`;
+    }).join('');
+
+    // FeCl3 tubes
+    if (state.fecl3.sa) {
+      document.getElementById('tube-sa-fill').setAttribute('fill', '#5B21B6');
+      document.getElementById('abs-sa').style.width = '96%';
+      document.getElementById('tube-sa-text').textContent = 'Deep Violet Complex (Abs 0.94 — Strong Positive Free Phenol).';
+    }
+    if (state.fecl3.crude) {
+      document.getElementById('tube-crude-fill').setAttribute('fill', '#A78BFA');
+      document.getElementById('abs-crude').style.width = '38%';
+      document.getElementById('tube-crude-text').textContent = 'Light Lavender Tint (Abs 0.34 — Trace unreacted Salicylic Acid).';
+    }
+    if (state.fecl3.pure) {
+      const impure = state.purityPenalty > 0;
+      document.getElementById('tube-pure-fill').setAttribute('fill', impure ? '#C4B5FD' : '#FEF08A');
+      document.getElementById('abs-pure').style.width = impure ? '22%' : '4%';
+      document.getElementById('tube-pure-text').textContent = impure
+        ? 'Faint Violet Tint — Residual free salicylic acid detected.'
+        : 'Pale Yellow / Negative (Abs 0.03 — PASSES USP Limit Test).';
+    }
+    if (state.fecl3.usp) {
+      document.getElementById('tube-usp-fill').setAttribute('fill', '#FEF08A');
+      document.getElementById('abs-usp').style.width = '3%';
+      document.getElementById('tube-usp-text').textContent = 'Pale Yellow Reference Standard (Abs 0.02 — Free Phenol ≤ 0.1%).';
+    }
+
+    // Melting point display
+    const ds = DATASETS[state.datasetIndex] || DATASETS[0];
+    const onset = ds.trueMp[0] - (state.purityPenalty > 0 ? 2.5 : 0);
+    const clear = ds.trueMp[1] + (state.mpFastUsedNearMelt ? 2.2 : 0);
+    document.getElementById('mp-readout').textContent = `${state.mpTemp.toFixed(1)} °C`;
+    let phase = 'Solid white needle crystals.';
+    let lbl = 'SOLID CRYSTALS';
+    let solidH = 65, liqOp = 0;
+    if (state.mpTemp >= clear) {
+      phase = 'Completely liquefied into clear meniscus! Mark Clear (T₂) now.';
+      lbl = 'CLEAR LIQUID';
+      solidH = 0; liqOp = 0.95;
+    } else if (state.mpTemp >= onset) {
+      phase = 'Sweating & partial melting observed! Mark Onset (T₁) and ramp slowly.';
+      lbl = 'MELTING PHASE';
+      solidH = 34; liqOp = 0.65;
+    } else if (state.mpTemp >= onset - 4) {
+      phase = 'Approaching melting point — switch to Precision Ramp (+1 °C)!';
+      lbl = 'NEAR MELT';
+    }
+    document.getElementById('mp-phase').textContent = phase;
+    document.getElementById('mp-stage-lbl').textContent = lbl;
+    document.getElementById('mp-solid-col').setAttribute('height', String(solidH));
+    document.getElementById('mp-liquid-col').setAttribute('opacity', String(liqOp));
+    document.getElementById('mp-recorded-val').textContent =
+      state.mpStart !== null && state.mpEnd !== null
+        ? `${state.mpStart.toFixed(1)} – ${state.mpEnd.toFixed(1)} °C`
+        : state.mpStart !== null ? `${state.mpStart.toFixed(1)} °C – ...` : 'Not Recorded';
+    if (state.mpStart !== null && state.mpEnd !== null) {
+      const span = state.mpEnd - state.mpStart;
+      document.getElementById('mp-interp').textContent =
+        span <= 2.2 && state.mpStart >= 133.5
+          ? 'Sharp melting range consistent with pure USP Acetylsalicylic Acid (135–136 °C).'
+          : 'Broadened or shifted melting range indicates trace impurity or rapid thermal lag.';
+    }
+
+    // Report fields
+    document.getElementById('inp-sa-mass').value = state.steps.weighed ? `${state.saMass.toFixed(3)} g` : 'Not weighed yet';
+    document.getElementById('inp-actual-mass').value = state.steps.filtered ? `${getActualMass().toFixed(3)} g` : 'Filter product first';
+    document.getElementById('report-checksum').textContent = state.checksum;
+    document.getElementById('btn-lock-graded').disabled = state.locked || (labPolicy && labPolicy.gradedEnabled === false);
+
+    document.getElementById('summary-list').innerHTML = `
+      <div><strong>Dataset:</strong> ${state.datasetCode} (${state.saMass.toFixed(2)} g Salicylic Acid)</div>
+      <div><strong>Synthesis Status:</strong> ${STEPS.filter((s) => state.steps[s.key]).length}/${STEPS.length} steps complete</div>
+      <div><strong>FeCl₃ Limit Assay:</strong> ${['sa','crude','pure','usp'].filter((k) => state.fecl3[k]).length}/4 tubes assayed</div>
+      <div><strong>Melting Range:</strong> ${document.getElementById('mp-recorded-val').textContent}</div>
+      <div><strong>Stoichiometry Check:</strong> ${state.calcVerified ? 'Verified ✓' : 'Pending'}</div>
+      <div><strong>Status:</strong> ${state.locked ? 'LOCKED & SYNCED ✓' : 'Draft / Editable'}</div>
+    `;
+
+    saveLocal();
+  }
+
+  // Tab navigation
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+    });
+  });
+
+  // Wet Bench Handlers
+  document.getElementById('act-weigh').onclick = () => {
+    checkPpeWarning();
+    state.steps.weighed = true;
+    setToast('bench-toast', `Weighed ${state.saMass.toFixed(3)} g Salicylic Acid into dry 125 mL Erlenmeyer flask.`, 'ok');
+    if (window.NULabCore) window.NULabCore.playTone('ok');
+    renderAll(); syncCloud('step_weigh');
+  };
+  document.getElementById('act-ac2o').onclick = () => {
+    if (!state.steps.weighed) { addDeduction('procedural', 5, 'Added Ac₂O before weighing Salicylic Acid.'); setToast('bench-toast', 'Weigh Salicylic Acid first! (-5% procedural)', 'warn'); renderAll(); return; }
+    state.steps.reagents = true;
+    setToast('bench-toast', 'Added 5.0 mL Acetic Anhydride (PDEA controlled) + 5 drops 85% H₃PO₄ catalyst inside fume hood.', 'ok');
+    if (window.NULabCore) window.NULabCore.playTone('ok');
+    renderAll(); syncCloud('step_reagents');
+  };
+  document.getElementById('act-heat').onclick = () => {
+    if (!state.steps.reagents) { addDeduction('procedural', 5, 'Heated empty flask without reagents.'); setToast('bench-toast', 'Add Ac₂O + H₃PO₄ catalyst before heating! (-5%)', 'warn'); renderAll(); return; }
+    state.steps.heated = true;
+    state.tempC = 80.0;
+    setToast('bench-toast', 'Maintained 80 °C water bath for 15 minutes — O-acetylation complete without thermal decomposition.', 'ok');
+    if (window.NULabCore) window.NULabCore.playTone('ok');
+    renderAll(); syncCloud('step_heat');
+  };
+  document.getElementById('act-quench').onclick = () => {
+    if (!state.steps.heated) { addDeduction('procedural', 5, 'Quenched unheated reaction mixture.'); setToast('bench-toast', 'Complete the 80 °C heating step before quenching! (-5%)', 'warn'); renderAll(); return; }
+    state.steps.quenched = true;
+    state.tempC = 2.0;
+    setToast('bench-toast', 'Quenched excess Ac₂O dropwise with chilled H₂O and cooled in ice bath — dense white Aspirin crystals precipitated!', 'ok');
+    if (window.NULabCore) window.NULabCore.playTone('ok');
+    renderAll(); syncCloud('step_quench');
+  };
+  document.getElementById('act-prewet').onclick = () => {
+    state.steps.prewet = true;
+    setToast('bench-toast', 'Seated filter paper flush on Büchner porcelain plate and pre-wetted with ice-cold distilled water.', 'ok');
+    if (window.NULabCore) window.NULabCore.playTone('ok');
+    renderAll();
+  };
+  document.getElementById('act-filter').onclick = () => {
+    if (!state.steps.quenched) { addDeduction('procedural', 6, 'Attempted vacuum filtration before crystal precipitation.'); setToast('bench-toast', 'Quench and chill the mixture in the ice bath first! (-6%)', 'warn'); renderAll(); return; }
+    if (!state.steps.prewet) {
+      addDeduction('procedural', 6, 'Vacuum-filtered without pre-wetting Büchner filter paper (product creep loss).');
+      state.yieldPenaltyPct += 7;
+      setToast('bench-toast', 'Warning (-6%): Filter paper was not pre-wetted — crystal creep under paper reduced isolated yield!', 'warn');
+    } else {
+      setToast('bench-toast', 'Vacuum filtration complete — crisp white crude Aspirin filter cake isolated.', 'ok');
+    }
+    state.steps.filtered = true;
+    if (window.NULabCore) window.NULabCore.playTone(state.steps.prewet ? 'ok' : 'warn');
+    renderAll(); syncCloud('step_filter');
+  };
+  document.getElementById('act-rinse').onclick = () => {
+    if (!state.steps.filtered) { setToast('bench-toast', 'Vacuum-filter the crude crystals before rinsing.', 'warn'); return; }
+    state.steps.rinsed = true;
+    setToast('bench-toast', 'Rinsed cake with two 5 mL portions of ice-cold water to remove acetic acid and phosphoric acid.', 'ok');
+    if (window.NULabCore) window.NULabCore.playTone('ok');
+    renderAll();
+  };
+  document.getElementById('act-recryst').onclick = () => {
+    if (!state.steps.rinsed) { addDeduction('procedural', 4, 'Recrystallized without rinsing residual acid.'); state.purityPenalty += 1; }
+    state.steps.recryst = true;
+    setToast('bench-toast', 'Recrystallized from warm 95% ethanol + distilled water — needle-like USP-grade Aspirin dried!', 'ok');
+    if (window.NULabCore) window.NULabCore.playTone('ok');
+    renderAll(); syncCloud('step_recryst');
+  };
+
+  // FeCl3 Limit Assay Handlers
+  document.getElementById('btn-test-sa').onclick = () => { state.fecl3.sa = true; setToast('fecl3-toast', 'Tube A (Salicylic Acid): Immediate intense violet chelate confirms free phenolic –OH.', 'ok'); if (window.NULabCore) window.NULabCore.playTone('ok'); renderAll(); };
+  document.getElementById('btn-test-crude').onclick = () => {
+    if (!state.steps.filtered) { setToast('fecl3-toast', 'Isolate crude Aspirin on the synthesis bench first.', 'warn'); return; }
+    state.fecl3.crude = true; setToast('fecl3-toast', 'Tube B (Crude ASA): Light lavender hue shows trace unreacted salicylic acid before recrystallization.', 'warn'); if (window.NULabCore) window.NULabCore.playTone('click'); renderAll();
+  };
+  document.getElementById('btn-test-pure').onclick = () => {
+    if (!state.steps.recryst) { setToast('fecl3-toast', 'Recrystallize your Aspirin on the bench first.', 'warn'); return; }
+    state.fecl3.pure = true; setToast('fecl3-toast', 'Tube C (Recrystallized ASA): Pale yellow — passes USP 1% FeCl₃ free salicylic acid limit!', 'ok'); if (window.NULabCore) window.NULabCore.playTone('ok'); renderAll(); syncCloud('fecl3_verified');
+  };
+  document.getElementById('btn-test-usp').onclick = () => { state.fecl3.usp = true; setToast('fecl3-toast', 'Tube D (USP Reference): Pale yellow baseline matches recrystallized Aspirin.', 'ok'); if (window.NULabCore) window.NULabCore.playTone('ok'); renderAll(); };
+
+  // Melting Point Handlers
+  document.getElementById('mp-fast').onclick = () => {
+    if (!state.steps.recryst) { setToast('mp-toast', 'Recrystallize Aspirin first before loading the capillary.', 'warn'); return; }
+    if (state.mpTemp >= 122) {
+      state.mpFastUsedNearMelt = true;
+      addDeduction('procedural', 5, 'Used Fast Ramp near Aspirin melting point (thermal lag).');
+      setToast('mp-toast', 'Fast Ramp above 122 °C causes thermal lag (-5% procedural)! Switch to Precision Ramp.', 'warn');
+    }
+    state.mpTemp = Math.min(148, state.mpTemp + 8);
+    renderAll();
+  };
+  document.getElementById('mp-slow').onclick = () => {
+    if (!state.steps.recryst) { setToast('mp-toast', 'Recrystallize Aspirin first before loading the capillary.', 'warn'); return; }
+    state.mpTemp = Math.min(148, Number((state.mpTemp + 1.0).toFixed(1)));
+    renderAll();
+  };
+  document.getElementById('mp-record-start').onclick = () => {
+    const ds = DATASETS[state.datasetIndex] || DATASETS[0];
+    if (state.mpTemp < ds.trueMp[0] - 4) { setToast('mp-toast', 'Crystals have not begun sweating yet — keep ramping gently.', 'warn'); return; }
+    state.mpStart = state.mpTemp;
+    setToast('mp-toast', `Recorded Onset T₁ = ${state.mpStart.toFixed(1)} °C.`, 'ok');
+    if (window.NULabCore) window.NULabCore.playTone('ok');
+    renderAll();
+  };
+  document.getElementById('mp-record-end').onclick = () => {
+    if (state.mpStart === null) { setToast('mp-toast', 'Mark Onset T₁ before marking Clear T₂.', 'warn'); return; }
+    state.mpEnd = state.mpTemp;
+    setToast('mp-toast', `Recorded Clear Meniscus T₂ = ${state.mpEnd.toFixed(1)} °C.`, 'ok');
+    if (window.NULabCore) window.NULabCore.playTone('ok');
+    renderAll(); syncCloud('mp_recorded');
+  };
+
+  // Calculations & Lock
+  document.getElementById('btn-verify-calc').onclick = () => {
+    if (!state.steps.filtered) { setToast('report-toast', 'Complete vacuum filtration first to obtain product mass.', 'warn'); return; }
+    const uTheo = parseFloat(document.getElementById('inp-theo-yield').value);
+    const uPct = parseFloat(document.getElementById('inp-pct-yield').value);
+    const trueTheo = getTheoreticalYield();
+    const truePct = (getActualMass() / trueTheo) * 100;
+    if (Math.abs(uTheo - trueTheo) <= 0.08 && Math.abs(uPct - truePct) <= 1.5) {
+      state.calcVerified = true;
+      setToast('report-toast', `Verified ✓ Theoretical Yield = ${trueTheo.toFixed(2)} g, Percent Yield = ${truePct.toFixed(1)}%.`, 'ok');
+      if (window.NULabCore) window.NULabCore.playTone('ok');
+      renderAll(); syncCloud('calc_verified');
+    } else {
+      addDeduction('procedural', 3, 'Submitted inaccurate Aspirin stoichiometry / percent yield calculation.');
+      setToast('report-toast', `Check stoichiometry (-3%): (mass SA / 138.12) × 180.16 = Theoretical Yield.`, 'err');
+      if (window.NULabCore) window.NULabCore.playTone('warn');
+      renderAll();
+    }
+  };
+
+  document.getElementById('btn-lock-graded').onclick = async () => {
+    if (computeProgress() < 75) {
+      setToast('report-toast', 'Reach at least 75% completion (synthesis, FeCl₃ assay, MP, and stoichiometry) before locking.', 'warn');
+      return;
+    }
+    state.mode = 'graded';
+    state.locked = true;
+    renderAll();
+    if (window.NULabSync && window.NULabSync.lockGradedAttempt) {
+      await window.NULabSync.lockGradedAttempt({
+        experimentId: 'exp4_aspirin',
+        experimentTitle: 'Experiment 4 — Aspirin Synthesis & FeCl₃ Limit Test',
+        mode: 'graded',
+        datasetCode: state.datasetCode,
+        progressPercent: computeProgress(),
+        proceduralScore: state.proceduralScore,
+        safetyScore: state.safetyScore,
+        yieldPercent: Number(((getActualMass() / getTheoreticalYield()) * 100).toFixed(1)),
+        checksum: state.checksum,
+        elapsedSeconds: state.elapsedSeconds,
+        deductions: state.deductions.slice(0, 10),
+        stateSnapshot: buildCloudSnapshot()
+      });
+    }
+    setToast('report-toast', `Graded submission locked! Official Verification Checksum: ${state.checksum}`, 'ok');
+    if (window.NULabCore) window.NULabCore.playTone('ok');
+  };
+
+  // Header Controls
+  document.getElementById('btn-mode-guided').onclick = () => { if (!state.locked) { state.mode = 'guided'; renderAll(); } };
+  document.getElementById('btn-mode-graded').onclick = () => {
+    if (labPolicy && labPolicy.gradedEnabled === false) { setToast('bench-toast', 'Graded Mode is currently paused by your instructor.', 'warn'); return; }
+    if (!state.locked) { state.mode = 'graded'; renderAll(); }
+  };
+  document.getElementById('btn-new-dataset').onclick = () => { state = makeDefaultState(state.datasetIndex + 1); renderAll(); syncCloud('new_dataset'); };
+  document.getElementById('btn-reset-lab').onclick = () => { state = makeDefaultState(state.datasetIndex); renderAll(); };
+  document.getElementById('btn-print-inline').onclick = () => { if (suiteApi) suiteApi.printReport(); else window.print(); };
+
+  // Timer
+  setInterval(() => {
+    if (!state.locked) {
+      state.elapsedSeconds += 1;
+      const m = String(Math.floor(state.elapsedSeconds / 60)).padStart(2, '0');
+      const s = String(state.elapsedSeconds % 60).padStart(2, '0');
+      const el = document.getElementById('hud-timer');
+      if (el) el.textContent = `${m}:${s}`;
+    }
+  }, 1000);
+
+  // Mount Unified Lab Suite (#4, #5, #6, #7, #8, #10, #14, #16, #17, #18)
+  window.addEventListener('DOMContentLoaded', () => {
+    if (window.NULabCore) {
+      suiteApi = window.NULabCore.mountLabSuite({
+        experimentId: 'exp4_aspirin',
+        shortTitle: 'Experiment 4 (Aspirin)',
+        title: 'Experiment 4: Synthesis of Acetylsalicylic Acid & 1% FeCl₃ Limit Assay',
+        benchSvgSelector: '#exp4-bench-svg',
+        sdsSummary: 'Acetic Anhydride (PDEA Table II Controlled Precursor — lachrymator, corrosive, dispense inside fume hood). 85% H₃PO₄ (corrosive). Salicylic acid (eye irritant).',
+        preQuiz: [
+          { q: 'Which reagent is the limiting reactant in the standard Aspirin synthesis?', options: ['Salicylic acid', 'Acetic anhydride', 'Phosphoric acid catalyst', 'Distilled water'], answer: 0, rationale: 'Acetic anhydride is added in molar excess so salicylic acid drives stoichiometry and acts as the limiting reagent.' },
+          { q: 'What is the role of 85% H₃PO₄ in O-acetylation of salicylic acid?', options: ['Oxidizing agent', 'Acid catalyst protonating the anhydride carbonyl', 'Neutralizing base', 'Recrystallization solvent'], answer: 1, rationale: 'Protonating the carbonyl oxygen of acetic anhydride increases its electrophilicity toward nucleophilic attack by the phenolic –OH.' },
+          { q: 'A deep violet color upon adding 1% FeCl₃ to an Aspirin sample indicates:', options: ['Pure acetylsalicylic acid', 'Presence of free phenolic salicylic acid impurity', 'Presence of acetic acid', 'Excess ethanol solvent'], answer: 1, rationale: 'Fe³⁺ chelates unesterified phenolic –OH groups on salicylic acid to form a purple complex.' },
+          { q: 'Why is the Büchner filter cake rinsed with ice-cold distilled water rather than warm water?', options: ['Warm water converts Aspirin to phenol', 'Ice-cold water minimizes dissolution and hydrolysis loss of Aspirin', 'Ice-cold water dissolves Aspirin faster', 'Warm water damages porcelain funnels'], answer: 1, rationale: 'Aspirin has low solubility in cold water and undergoes slower ester hydrolysis at 0–4 °C.' }
+        ],
+        wasteItems: [
+          { id: 'ac2o_filtrate', label: 'Quenched Acetic Acid / H₃PO₄ Aqueous Filtrate', hint: 'Acidic aqueous filtrate from Büchner vacuum flask.', correctBin: 'aqueous_acid_base' },
+          { id: 'etoh_mother', label: 'Ethanol/Water Recrystallization Mother Liquor', hint: 'Flammable non-halogenated organic mother liquor.', correctBin: 'non_halogenated' },
+          { id: 'filter_paper', label: 'Used Filter Paper & Weigh Boat', hint: 'Solid laboratory waste contaminated with trace salicylates.', correctBin: 'solid_contaminated' }
+        ],
+        rubricPrompt: 'Explain how the 1% FeCl₃ test differentiates unreacted salicylic acid from purified Aspirin, and why wet or warm storage causes a vinegar odor in Aspirin tablets.',
+        rubricKeywords: [
+          { label: 'Free phenolic –OH chelation with Fe³⁺ (violet)', terms: ['phenol', 'fe3+', 'violet', 'purple', 'chelat'] },
+          { label: 'Esterification masks –OH in Aspirin', terms: ['ester', 'acetyl', 'mask', 'blocked', 'pale yellow'] },
+          { label: 'Hydrolysis of Aspirin yields acetic acid (vinegar odor)', terms: ['hydrolys', 'acetic acid', 'vinegar', 'moisture', 'water'] }
+        ],
+        phleQuestions: [
+          { q: 'Acetylsalicylic acid irreversibly inhibits COX-1 and COX-2 by acetylating which amino acid residue?', options: ['Serine-530', 'Lysine-210', 'Cysteine-114', 'Tyrosine-385'], answer: 0, rationale: 'Aspirin transfers its acetyl group to Ser-530 in the COX active site, blocking arachidonic acid access.' },
+          { q: 'Which Philippine regulatory agency controls Acetic Anhydride as a Table II precursor chemical under RA 9165?', options: ['BFAD only', 'PDEA / Dangerous Drugs Board', 'DENR-EMB', 'DOH-RITM'], answer: 1, rationale: 'Acetic anhydride is regulated as a controlled precursor by the Dangerous Drugs Board / PDEA.' },
+          { q: 'What is the pharmacopoeial USP melting point range of pure Aspirin?', options: ['88–90 °C', '113–115 °C', '135–136 °C', '169–171 °C'], answer: 2, rationale: 'Pure acetylsalicylic acid melts sharply at 135–136 °C with slight decomposition around 140 °C.' },
+          { q: 'Why is Reye syndrome a contraindication for Aspirin in children with viral infections?', options: ['Acute hepatic encephalopathy and fatty liver degeneration', 'Severe methemoglobinemia', 'Ototoxicity alone', 'Renal tubular acidosis'], answer: 0, rationale: 'Aspirin use during influenza or varicella in pediatric patients is linked to Reye syndrome.' },
+          { q: 'Which acid byproduct causes old Aspirin bottles to smell like vinegar?', options: ['Formic acid', 'Acetic acid', 'Phosphoric acid', 'Benzoic acid'], answer: 1, rationale: 'Moisture hydrolyzes acetylsalicylic acid into salicylic acid and volatile acetic acid.' }
+        ],
+        getDeductions: () => state.deductions,
+        onSafetyDeduction: (pts, reason) => { addDeduction('safety', pts, reason); renderAll(); },
+        applyCloudSnapshot: (snap) => {
+          if (typeof snap.datasetIndex === 'number') state.datasetIndex = snap.datasetIndex;
+          const ds = DATASETS[state.datasetIndex] || DATASETS[0];
+          state.datasetCode = ds.code;
+          state.saMass = ds.saMass;
+          state.mode = snap.mode === 'graded' ? 'graded' : 'guided';
+          STEPS.forEach((s) => { if (typeof snap[s.key] === 'boolean') state.steps[s.key] = snap[s.key]; });
+          state.fecl3 = { sa: !!snap.fe_sa, crude: !!snap.fe_crude, pure: !!snap.fe_pure, usp: !!snap.fe_usp };
+          state.mpStart = snap.mpStart > 0 ? snap.mpStart : null;
+          state.mpEnd = snap.mpEnd > 0 ? snap.mpEnd : null;
+          state.calcVerified = !!snap.calcVerified;
+          if (typeof snap.proceduralScore === 'number') state.proceduralScore = snap.proceduralScore;
+          if (typeof snap.safetyScore === 'number') state.safetyScore = snap.safetyScore;
+          renderAll();
+        },
+        onPolicyLoaded: (cfg) => { labPolicy = cfg; renderAll(); },
+        notify: (msg, tone) => setToast('bench-toast', msg, tone),
+        getPrintMeta: () => ({
+          datasetCode: state.datasetCode,
+          checksum: state.checksum,
+          mode: state.mode,
+          proceduralScore: state.proceduralScore,
+          safetyScore: state.safetyScore
+        })
+      });
+    }
+
+    const bindAuth = () => {
+      if (!window.NULabSync || !window.NULabSync.onAuthReady) return false;
+      window.NULabSync.onAuthReady(({ profile }) => {
+        if (profile) {
+          document.getElementById('hud-student').textContent = `${profile.fullName} · ${profile.courseSection}`;
+        }
+      });
+      return true;
+    };
+    if (!bindAuth()) setTimeout(bindAuth, 600);
+
+    renderAll();
+  });
+})();
+</script>
+</body>
+</html>

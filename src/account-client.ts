@@ -105,8 +105,38 @@ const PROGRAM_TRACKS = [
 
 type ProgramTrack = (typeof PROGRAM_TRACKS)[number];
 
-const VALID_EXPERIMENTS = ['exp1_separation_tlc', 'exp3_acetanilide'] as const;
+const VALID_EXPERIMENTS = [
+  'exp1_separation_tlc',
+  'exp3_acetanilide',
+  'exp4_aspirin',
+  'exp5_benzocaine',
+  'exp6_paracetamol',
+] as const;
 export type ExperimentId = (typeof VALID_EXPERIMENTS)[number];
+
+const EXP_PAGES: Record<ExperimentId, string> = {
+  exp1_separation_tlc: 'experiment1_separation_isolation_lab.html',
+  exp3_acetanilide: 'experiment3_acetanilide_virtual_lab.html',
+  exp4_aspirin: 'experiment4_aspirin_virtual_lab.html',
+  exp5_benzocaine: 'experiment5_benzocaine_virtual_lab.html',
+  exp6_paracetamol: 'experiment6_paracetamol_virtual_lab.html',
+};
+
+const EXP_SHORT_LABELS: Record<ExperimentId, string> = {
+  exp1_separation_tlc: 'Exp. 1: Separation & TLC',
+  exp3_acetanilide: 'Exp. 3: Acetanilide',
+  exp4_aspirin: 'Exp. 4: Aspirin & FeCl₃',
+  exp5_benzocaine: 'Exp. 5: Benzocaine',
+  exp6_paracetamol: 'Exp. 6: Paracetamol',
+};
+
+const EXP_PREFIXES: Record<ExperimentId, string> = {
+  exp1_separation_tlc: 'EXP1',
+  exp3_acetanilide: 'ACET',
+  exp4_aspirin: 'ASP4',
+  exp5_benzocaine: 'BNZ5',
+  exp6_paracetamol: 'PCM6',
+};
 
 const VALID_MODES = ['guided', 'graded'] as const;
 export type LabMode = (typeof VALID_MODES)[number];
@@ -141,6 +171,22 @@ export interface UserAccountProfile {
   programTrack: ProgramTrack;
 }
 
+export interface InstructorRoleRecord {
+  uid: string;
+  email: string;
+  fullName: string;
+  assignedSections: string;
+}
+
+export interface LabConfigRecord {
+  experimentId: ExperimentId;
+  gradedEnabled: boolean;
+  deadlineIso: string;
+  maxGradedAttempts: number;
+  timeLimitMinutes: number;
+  updatedBy: string;
+}
+
 export interface LabAttemptRecord {
   attemptId: string;
   userId: string;
@@ -156,24 +202,29 @@ export interface LabAttemptRecord {
   overallScore: number;
   elapsedSeconds: number;
   sectionSummary: Record<string, string | number | boolean>;
+  stateSnapshot?: Record<string, string | number | boolean>;
   createdAtMs: number;
   updatedAtMs: number;
 }
 
 export interface LabSyncInput {
-  attemptId: string;
+  attemptId?: string;
   experimentId: ExperimentId;
   experimentTitle: string;
   mode: LabMode;
-  status: AttemptStatus;
+  status?: AttemptStatus;
+  locked?: boolean;
   datasetCode: string;
   checksum?: string;
   progressPercent: number;
   proceduralScore: number;
   safetyScore: number;
-  overallScore: number;
-  elapsedSeconds: number;
+  overallScore?: number;
+  yieldPercent?: number;
+  elapsedSeconds?: number;
   sectionSummary?: Record<string, string | number | boolean>;
+  stateSnapshot?: Record<string, string | number | boolean>;
+  deductions?: string[];
 }
 
 export interface SimulatorLogRecord {
@@ -190,17 +241,25 @@ export interface SimulatorLogRecord {
   datasetCode: string;
   progressPercent: number;
   overallScore: number;
+  checksum: string;
+  elapsedSeconds: number;
+  deductions: string[];
   createdAtMs: number;
 }
 
 export interface SimulatorLogInput {
   experimentId: ExperimentId;
   experimentTitle: string;
-  eventType: SimulatorEventType;
+  eventType: string;
   mode: LabMode;
   datasetCode: string;
   progressPercent: number;
-  overallScore: number;
+  overallScore?: number;
+  proceduralScore?: number;
+  safetyScore?: number;
+  checksum?: string;
+  elapsedSeconds?: number;
+  deductions?: string[];
 }
 
 interface AccountFormInput {
@@ -215,12 +274,16 @@ type AuthReadyListener = (state: {
   user: User | null;
   profile: UserAccountProfile | null;
   isAdmin: boolean;
+  isInstructor: boolean;
 }) => void;
 
 let currentUser: User | null = null;
 let currentProfile: UserAccountProfile | null = null;
+let currentInstructor: InstructorRoleRecord | null = null;
 let currentAttempts: LabAttemptRecord[] = [];
 let adminLogsCache: SimulatorLogRecord[] = [];
+let instructorsCache: InstructorRoleRecord[] = [];
+let labConfigsCache: Record<string, LabConfigRecord> = {};
 let authResolved = false;
 const authReadyListeners = new Set<AuthReadyListener>();
 
@@ -239,6 +302,10 @@ function isAdminUser(user: User | null = currentUser): boolean {
       user.email.toLowerCase() === ADMIN_EMAIL &&
       user.emailVerified === true
   );
+}
+
+function isInstructorOrAdmin(): boolean {
+  return isAdminUser() || Boolean(currentUser?.emailVerified && currentInstructor);
 }
 
 function clampInt(val: unknown, min: number, max: number): number {
@@ -272,12 +339,13 @@ function sanitizeDatasetCode(raw: string, fallbackPrefix: string): string {
   return `${fallbackPrefix}-2026-${num}`;
 }
 
-function sanitizeSectionSummary(
-  raw?: Record<string, string | number | boolean>
+function sanitizeFlatMap(
+  raw: Record<string, unknown> | undefined,
+  maxKeys: number
 ): Record<string, string | number | boolean> {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
   const out: Record<string, string | number | boolean> = {};
-  const entries = Object.entries(raw).slice(0, 18);
+  const entries = Object.entries(raw).slice(0, maxKeys);
   for (const [k, v] of entries) {
     const key = String(k).trim().slice(0, 40);
     if (!key) continue;
@@ -288,9 +356,29 @@ function sanitizeSectionSummary(
   return out;
 }
 
+function sanitizeDeductions(raw?: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .slice(0, 10)
+    .map((item) => String(item ?? '').trim().slice(0, 120))
+    .filter((s) => s.length > 0);
+}
+
+function normalizeEventType(raw: string): SimulatorEventType {
+  if (raw === 'opened' || raw === 'progress_saved' || raw === 'graded_locked') {
+    return raw;
+  }
+  return 'progress_saved';
+}
+
 function tsToMs(val: unknown): number {
   if (val instanceof Timestamp) return val.toMillis();
-  if (val && typeof val === 'object' && 'toMillis' in val && typeof (val as { toMillis: () => number }).toMillis === 'function') {
+  if (
+    val &&
+    typeof val === 'object' &&
+    'toMillis' in val &&
+    typeof (val as { toMillis: () => number }).toMillis === 'function'
+  ) {
     return (val as { toMillis: () => number }).toMillis();
   }
   return Date.now();
@@ -359,13 +447,9 @@ function setBusy(busy: boolean, buttonLabel?: string): void {
   if (deleteBtn) deleteBtn.disabled = busy;
 }
 
-function validateAndSanitizeInput(input: AccountFormInput): {
-  ok: true;
-  data: Omit<UserAccountProfile, 'uid' | 'email'>;
-} | {
-  ok: false;
-  error: string;
-} {
+function validateAndSanitizeInput(input: AccountFormInput):
+  | { ok: true; data: Omit<UserAccountProfile, 'uid' | 'email'> }
+  | { ok: false; error: string } {
   const fullName = input.fullName.trim().slice(0, LIMITS.fullName.max);
   const studentNumber = input.studentNumber.trim().slice(0, LIMITS.studentNumber.max);
   const courseSection = input.courseSection.trim().slice(0, LIMITS.courseSection.max);
@@ -438,6 +522,22 @@ async function fetchUserProfile(uid: string): Promise<UserAccountProfile | null>
   }
 }
 
+async function fetchInstructorRole(uid: string): Promise<InstructorRoleRecord | null> {
+  try {
+    const snap = await getDoc(doc(db, 'instructors', uid));
+    if (!snap.exists()) return null;
+    const raw = snap.data();
+    return {
+      uid: String(raw.uid ?? uid),
+      email: String(raw.email ?? ''),
+      fullName: String(raw.fullName ?? 'Faculty Instructor'),
+      assignedSections: String(raw.assignedSections ?? 'ALL'),
+    };
+  } catch {
+    return null;
+  }
+}
+
 async function createUserProfile(
   user: User,
   data: Omit<UserAccountProfile, 'uid' | 'email'>
@@ -469,11 +569,7 @@ async function createUserProfile(
     handleFirestoreError(error, OperationType.CREATE, path);
   }
 
-  return {
-    uid: user.uid,
-    email,
-    ...data,
-  };
+  return { uid: user.uid, email, ...data };
 }
 
 async function updateUserProfile(
@@ -511,7 +607,7 @@ async function deleteUserProfile(user: User): Promise<void> {
 }
 
 // =========================================================================
-// LAB ATTEMPTS PERSISTENCE (/users/{userId}/labAttempts/{attemptId})
+// LAB ATTEMPTS & CROSS-DEVICE CLOUD RESUME (/users/{userId}/labAttempts)
 // =========================================================================
 
 export async function loadLabAttempts(): Promise<LabAttemptRecord[]> {
@@ -542,7 +638,8 @@ export async function loadLabAttempts(): Promise<LabAttemptRecord[]> {
         safetyScore: clampInt(d.safetyScore, 0, 100),
         overallScore: clampInt(d.overallScore, 0, 100),
         elapsedSeconds: clampInt(d.elapsedSeconds, 0, 86400),
-        sectionSummary: sanitizeSectionSummary(d.sectionSummary),
+        sectionSummary: sanitizeFlatMap(d.sectionSummary, 18),
+        stateSnapshot: d.stateSnapshot ? sanitizeFlatMap(d.stateSnapshot, 40) : undefined,
         createdAtMs: tsToMs(d.createdAt),
         updatedAtMs: tsToMs(d.updatedAt),
       });
@@ -555,7 +652,18 @@ export async function loadLabAttempts(): Promise<LabAttemptRecord[]> {
   }
 }
 
-export async function logSimulatorEvent(input: SimulatorLogInput): Promise<{ ok: boolean; reason?: string }> {
+export async function loadLatestSnapshot(
+  experimentId: ExperimentId
+): Promise<LabAttemptRecord | null> {
+  if (!currentUser) return null;
+  const attempts = await loadLabAttempts();
+  const match = attempts.find((a) => a.experimentId === experimentId && a.stateSnapshot);
+  return match || attempts.find((a) => a.experimentId === experimentId) || null;
+}
+
+export async function logSimulatorEvent(
+  input: SimulatorLogInput
+): Promise<{ ok: boolean; reason?: string }> {
   if (!currentUser || !currentUser.email || !currentUser.emailVerified) {
     return { ok: false, reason: 'not_signed_in' };
   }
@@ -563,20 +671,36 @@ export async function logSimulatorEvent(input: SimulatorLogInput): Promise<{ ok:
     ? input.experimentId
     : 'exp1_separation_tlc';
   const mode: LabMode = VALID_MODES.includes(input.mode) ? input.mode : 'guided';
-  const eventType: SimulatorEventType = VALID_LOG_EVENTS.includes(input.eventType)
-    ? input.eventType
-    : 'opened';
+  const eventType: SimulatorEventType = normalizeEventType(input.eventType);
+  const prefix = EXP_PREFIXES[experimentId] || 'LAB';
 
   const logId = sanitizeId(
-    `LOG-${experimentId === 'exp1_separation_tlc' ? 'E1' : 'E3'}-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+    `LOG-${prefix}-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
     'LOG'
   );
   const path = `simulatorLogs/${logId}`;
 
-  const rawName = (currentProfile?.fullName || currentUser.displayName || currentUser.email.split('@')[0] || 'Student')
+  const rawName = (
+    currentProfile?.fullName ||
+    currentUser.displayName ||
+    currentUser.email.split('@')[0] ||
+    'Student'
+  )
     .trim()
     .slice(0, 120);
   const studentName = rawName.length >= 2 ? rawName : 'NU Student';
+
+  const computedOverall =
+    typeof input.overallScore === 'number'
+      ? input.overallScore
+      : Math.round(
+          ((typeof input.proceduralScore === 'number' ? input.proceduralScore : 100) +
+            (typeof input.safetyScore === 'number' ? input.safetyScore : 100)) /
+            2
+        );
+
+  const rawChecksum = String(input.checksum || '').trim().toUpperCase();
+  const validChecksum = LIMITS.checksum.pattern.test(rawChecksum) ? rawChecksum : '';
 
   const payload = {
     logId,
@@ -589,9 +713,12 @@ export async function logSimulatorEvent(input: SimulatorLogInput): Promise<{ ok:
     experimentTitle: String(input.experimentTitle || 'Virtual Lab Experiment').trim().slice(0, 140),
     eventType,
     mode,
-    datasetCode: sanitizeDatasetCode(input.datasetCode, experimentId === 'exp1_separation_tlc' ? 'EXP1' : 'ACET'),
+    datasetCode: sanitizeDatasetCode(input.datasetCode, prefix),
     progressPercent: clampInt(input.progressPercent, 0, 100),
-    overallScore: clampInt(input.overallScore, 0, 100),
+    overallScore: clampInt(computedOverall, 0, 100),
+    checksum: validChecksum,
+    elapsedSeconds: clampInt(input.elapsedSeconds ?? 0, 0, 86400),
+    deductions: sanitizeDeductions(input.deductions),
     createdAt: serverTimestamp(),
   };
 
@@ -631,13 +758,17 @@ export async function saveLabProgress(
   const experimentId: ExperimentId = VALID_EXPERIMENTS.includes(input.experimentId)
     ? input.experimentId
     : 'exp1_separation_tlc';
+  const prefix = EXP_PREFIXES[experimentId] || 'LAB';
   const mode: LabMode = VALID_MODES.includes(input.mode) ? input.mode : 'guided';
-  const status: AttemptStatus = VALID_STATUSES.includes(input.status) ? input.status : 'in_progress';
-  const attemptId = sanitizeId(input.attemptId, experimentId === 'exp1_separation_tlc' ? 'EXP1' : 'ACET');
-  const datasetCode = sanitizeDatasetCode(
-    input.datasetCode,
-    experimentId === 'exp1_separation_tlc' ? 'EXP1' : 'ACET'
-  );
+  const status: AttemptStatus = input.locked
+    ? 'locked'
+    : VALID_STATUSES.includes(input.status as AttemptStatus)
+      ? (input.status as AttemptStatus)
+      : input.progressPercent >= 100
+        ? 'completed'
+        : 'in_progress';
+  const datasetCode = sanitizeDatasetCode(input.datasetCode, prefix);
+  const attemptId = sanitizeId(input.attemptId || `${prefix}-${datasetCode}`, prefix);
   const checksum = String(input.checksum || '').trim().toUpperCase();
 
   if (status === 'locked' && !LIMITS.lockedChecksum.test(checksum)) {
@@ -653,9 +784,19 @@ export async function saveLabProgress(
   const progressPercent = clampInt(input.progressPercent, 0, 100);
   const proceduralScore = clampInt(input.proceduralScore, 0, 100);
   const safetyScore = clampInt(input.safetyScore, 0, 100);
-  const overallScore = clampInt(input.overallScore, 0, 100);
-  const elapsedSeconds = clampInt(input.elapsedSeconds, 0, 86400);
-  const sectionSummary = sanitizeSectionSummary(input.sectionSummary);
+  const overallScore = clampInt(
+    typeof input.overallScore === 'number'
+      ? input.overallScore
+      : Math.round((proceduralScore + safetyScore) / 2),
+    0,
+    100
+  );
+  const elapsedSeconds = clampInt(input.elapsedSeconds ?? 0, 0, 86400);
+  const sectionSummary = sanitizeFlatMap(
+    input.sectionSummary || (typeof input.yieldPercent === 'number' ? { yieldPercent: input.yieldPercent } : {}),
+    18
+  );
+  const stateSnapshot = sanitizeFlatMap(input.stateSnapshot, 40);
 
   const attemptRef = doc(db, 'users', currentUser.uid, 'labAttempts', attemptId);
   const path = `users/${currentUser.uid}/labAttempts/${attemptId}`;
@@ -687,6 +828,7 @@ export async function saveLabProgress(
         overallScore,
         elapsedSeconds,
         sectionSummary,
+        stateSnapshot,
         updatedAt: serverTimestamp(),
       });
     } catch (error) {
@@ -709,6 +851,7 @@ export async function saveLabProgress(
         overallScore,
         elapsedSeconds,
         sectionSummary,
+        stateSnapshot,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -717,7 +860,7 @@ export async function saveLabProgress(
     }
   }
 
-  // Record append-only usage entry for the admin simulator log
+  // Record append-only usage entry for faculty & admin console
   try {
     await logSimulatorEvent({
       experimentId,
@@ -727,6 +870,9 @@ export async function saveLabProgress(
       datasetCode,
       progressPercent,
       overallScore,
+      checksum: validChecksum,
+      elapsedSeconds,
+      deductions: input.deductions,
     });
   } catch (logErr) {
     console.warn('Simulator usage log write skipped:', logErr);
@@ -743,16 +889,143 @@ export async function saveLabProgress(
 }
 
 // =========================================================================
-// ADMIN-ONLY SIMULATOR USAGE LOGS (/simulatorLogs)
+// LAB CONFIG POLICIES (/labConfigs/{experimentId}) (#14)
+// =========================================================================
+
+export async function getLabConfig(experimentId: ExperimentId): Promise<LabConfigRecord | null> {
+  if (!currentUser || !VALID_EXPERIMENTS.includes(experimentId)) return null;
+  try {
+    const snap = await getDoc(doc(db, 'labConfigs', experimentId));
+    if (!snap.exists()) return null;
+    const d = snap.data();
+    const rec: LabConfigRecord = {
+      experimentId,
+      gradedEnabled: d.gradedEnabled !== false,
+      deadlineIso: String(d.deadlineIso ?? ''),
+      maxGradedAttempts: clampInt(d.maxGradedAttempts ?? 0, 0, 20),
+      timeLimitMinutes: clampInt(d.timeLimitMinutes ?? 0, 0, 480),
+      updatedBy: String(d.updatedBy ?? ''),
+    };
+    labConfigsCache[experimentId] = rec;
+    return rec;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveLabConfig(
+  experimentId: ExperimentId,
+  cfg: Omit<LabConfigRecord, 'experimentId' | 'updatedBy'>
+): Promise<{ ok: boolean; error?: string }> {
+  if (!isInstructorOrAdmin() || !currentUser?.email) {
+    return { ok: false, error: 'Instructor or Admin authorization required.' };
+  }
+  const path = `labConfigs/${experimentId}`;
+  const payload = {
+    experimentId,
+    gradedEnabled: Boolean(cfg.gradedEnabled),
+    deadlineIso: String(cfg.deadlineIso || '').trim().slice(0, 40),
+    maxGradedAttempts: clampInt(cfg.maxGradedAttempts, 0, 20),
+    timeLimitMinutes: clampInt(cfg.timeLimitMinutes, 0, 480),
+    updatedBy: currentUser.email.trim().slice(0, 254),
+    updatedAt: serverTimestamp(),
+  };
+  try {
+    await setDoc(doc(db, 'labConfigs', experimentId), payload);
+    labConfigsCache[experimentId] = {
+      experimentId,
+      gradedEnabled: payload.gradedEnabled,
+      deadlineIso: payload.deadlineIso,
+      maxGradedAttempts: payload.maxGradedAttempts,
+      timeLimitMinutes: payload.timeLimitMinutes,
+      updatedBy: payload.updatedBy,
+    };
+    return { ok: true };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+// =========================================================================
+// MULTI-INSTRUCTOR MANAGEMENT (/instructors/{uid}) (#13)
+// =========================================================================
+
+export async function listInstructors(): Promise<InstructorRoleRecord[]> {
+  if (!isAdminUser()) return [];
+  const path = 'instructors';
+  try {
+    const snap = await getDocs(collection(db, 'instructors'));
+    const out: InstructorRoleRecord[] = [];
+    snap.forEach((docSnap) => {
+      const d = docSnap.data();
+      out.push({
+        uid: String(d.uid ?? docSnap.id),
+        email: String(d.email ?? ''),
+        fullName: String(d.fullName ?? 'Instructor'),
+        assignedSections: String(d.assignedSections ?? 'ALL'),
+      });
+    });
+    instructorsCache = out;
+    return out;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function addInstructor(
+  uid: string,
+  email: string,
+  fullName: string,
+  assignedSections: string
+): Promise<{ ok: boolean; error?: string }> {
+  if (!isAdminUser()) return { ok: false, error: 'Admin access required.' };
+  const cleanUid = uid.trim();
+  const cleanEmail = email.trim().slice(0, 254);
+  const cleanName = fullName.trim().slice(0, 120);
+  const cleanSec = (assignedSections.trim() || 'ALL').slice(0, 180);
+  if (!LIMITS.uid.pattern.test(cleanUid) || cleanUid.length > 128) {
+    return { ok: false, error: 'Invalid Firebase Auth UID format.' };
+  }
+  if (cleanEmail.length < 3 || cleanName.length < 2) {
+    return { ok: false, error: 'Enter a valid faculty name and email address.' };
+  }
+  const path = `instructors/${cleanUid}`;
+  try {
+    await setDoc(doc(db, 'instructors', cleanUid), {
+      uid: cleanUid,
+      email: cleanEmail,
+      fullName: cleanName,
+      assignedSections: cleanSec,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return { ok: true };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function removeInstructor(uid: string): Promise<void> {
+  if (!isAdminUser()) return;
+  const path = `instructors/${uid}`;
+  try {
+    await deleteDoc(doc(db, 'instructors', uid));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+// =========================================================================
+// FACULTY & ADMIN CONSOLE: LOGS, CHECKSUM LOOKUP, ANALYTICS & CANVAS CSV
 // =========================================================================
 
 export async function loadAdminSimulatorLogs(): Promise<SimulatorLogRecord[]> {
-  if (!isAdminUser()) return [];
+  if (!isInstructorOrAdmin()) return [];
   const path = 'simulatorLogs';
   try {
-    const q = query(collection(db, 'simulatorLogs'), orderBy('createdAt', 'desc'), limit(200));
+    const q = query(collection(db, 'simulatorLogs'), orderBy('createdAt', 'desc'), limit(300));
     const snap = await getDocs(q);
-    const rows: SimulatorLogRecord[] = [];
+    let rows: SimulatorLogRecord[] = [];
     snap.forEach((docSnap) => {
       const d = docSnap.data();
       rows.push({
@@ -771,13 +1044,67 @@ export async function loadAdminSimulatorLogs(): Promise<SimulatorLogRecord[]> {
         datasetCode: String(d.datasetCode ?? ''),
         progressPercent: clampInt(d.progressPercent, 0, 100),
         overallScore: clampInt(d.overallScore, 0, 100),
+        checksum: String(d.checksum ?? ''),
+        elapsedSeconds: clampInt(d.elapsedSeconds ?? 0, 0, 86400),
+        deductions: sanitizeDeductions(d.deductions),
         createdAtMs: tsToMs(d.createdAt),
       });
     });
+
+    // If non-admin instructor has restricted assigned sections, scope view to those sections
+    if (!isAdminUser() && currentInstructor && currentInstructor.assignedSections.toUpperCase() !== 'ALL') {
+      const allowed = currentInstructor.assignedSections
+        .split(',')
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean);
+      if (allowed.length > 0) {
+        rows = rows.filter((r) => allowed.some((sec) => r.courseSection.toLowerCase().includes(sec)));
+      }
+    }
+
     adminLogsCache = rows;
     return rows;
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function verifyChecksum(rawCode: string): Promise<SimulatorLogRecord | null> {
+  if (!isInstructorOrAdmin()) return null;
+  const code = rawCode.trim().toUpperCase();
+  if (!LIMITS.lockedChecksum.test(code)) return null;
+
+  const localHit = adminLogsCache.find((r) => r.checksum.toUpperCase() === code);
+  if (localHit) return localHit;
+
+  try {
+    const q = query(collection(db, 'simulatorLogs'), where('checksum', '==', code), limit(5));
+    const snap = await getDocs(q);
+    if (snap.empty) return null;
+    const d = snap.docs[0].data();
+    return {
+      logId: String(d.logId ?? snap.docs[0].id),
+      userId: String(d.userId ?? ''),
+      userEmail: String(d.userEmail ?? ''),
+      studentName: String(d.studentName ?? 'Student'),
+      studentNumber: String(d.studentNumber ?? ''),
+      courseSection: String(d.courseSection ?? ''),
+      experimentId: (VALID_EXPERIMENTS.includes(d.experimentId)
+        ? d.experimentId
+        : 'exp1_separation_tlc') as ExperimentId,
+      experimentTitle: String(d.experimentTitle ?? 'Virtual Lab'),
+      eventType: (VALID_LOG_EVENTS.includes(d.eventType) ? d.eventType : 'graded_locked') as SimulatorEventType,
+      mode: (VALID_MODES.includes(d.mode) ? d.mode : 'graded') as LabMode,
+      datasetCode: String(d.datasetCode ?? ''),
+      progressPercent: clampInt(d.progressPercent, 0, 100),
+      overallScore: clampInt(d.overallScore, 0, 100),
+      checksum: String(d.checksum ?? code),
+      elapsedSeconds: clampInt(d.elapsedSeconds ?? 0, 0, 86400),
+      deductions: sanitizeDeductions(d.deductions),
+      createdAtMs: tsToMs(d.createdAt),
+    };
+  } catch {
+    return null;
   }
 }
 
@@ -801,12 +1128,25 @@ function renderAdminLogsTable(): void {
   const searchQ = (byId<HTMLInputElement>('admin-logs-search')?.value || '').trim().toLowerCase();
   const expFilter = byId<HTMLSelectElement>('admin-logs-exp-filter')?.value || 'all';
   const eventFilter = byId<HTMLSelectElement>('admin-logs-event-filter')?.value || 'all';
+  const secFilter = byId<HTMLSelectElement>('admin-logs-section-filter')?.value || 'all';
+
+  // Populate dynamic section filter options
+  const secSel = byId<HTMLSelectElement>('admin-logs-section-filter');
+  if (secSel) {
+    const sections = Array.from(new Set(adminLogsCache.map((r) => r.courseSection).filter(Boolean))).sort();
+    const prev = secSel.value || 'all';
+    secSel.innerHTML =
+      `<option value="all">All Sections</option>` +
+      sections.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+    secSel.value = sections.includes(prev) ? prev : 'all';
+  }
 
   const filtered = adminLogsCache.filter((row) => {
     if (expFilter !== 'all' && row.experimentId !== expFilter) return false;
     if (eventFilter !== 'all' && row.eventType !== eventFilter) return false;
+    if (secFilter !== 'all' && row.courseSection !== secFilter) return false;
     if (searchQ) {
-      const hay = `${row.studentName} ${row.userEmail} ${row.studentNumber} ${row.courseSection} ${row.datasetCode} ${row.experimentTitle}`.toLowerCase();
+      const hay = `${row.studentName} ${row.userEmail} ${row.studentNumber} ${row.courseSection} ${row.datasetCode} ${row.checksum} ${row.experimentTitle}`.toLowerCase();
       if (!hay.includes(searchQ)) return false;
     }
     return true;
@@ -847,8 +1187,8 @@ function renderAdminLogsTable(): void {
         </td>
         <td class="mono" style="font-size:11.5px;color:#334155;">${escapeHtml(r.userEmail)}</td>
         <td>
-          <div style="font-weight:600;color:#0F172A;font-size:12px;">${r.experimentId === 'exp1_separation_tlc' ? 'Exp. 1: Separation & TLC' : 'Exp. 3: Acetanilide'}</div>
-          <div class="mono" style="font-size:11px;color:#64748B;">${escapeHtml(r.datasetCode)}</div>
+          <div style="font-weight:600;color:#0F172A;font-size:12px;">${escapeHtml(EXP_SHORT_LABELS[r.experimentId] || r.experimentId)}</div>
+          <div class="mono" style="font-size:11px;color:#64748B;">${escapeHtml(r.datasetCode)}${r.checksum ? ` · ${escapeHtml(r.checksum)}` : ''}</div>
         </td>
         <td style="font-size:12px;color:#334155;">
           <strong>${escapeHtml(eventLabel(r.eventType))}</strong>
@@ -863,8 +1203,181 @@ function renderAdminLogsTable(): void {
     .join('');
 }
 
+function renderCohortAnalytics(): void {
+  const box = byId('admin-analytics-container');
+  if (!box) return;
+
+  if (adminLogsCache.length === 0) {
+    box.innerHTML = `<p style="font-size:12.5px;color:#64748B;">No simulator telemetry recorded yet. Student sessions will populate cohort metrics and common-mistake heatmaps automatically.</p>`;
+    return;
+  }
+
+  // Per-Experiment Averages
+  const expCards = VALID_EXPERIMENTS.map((expId) => {
+    const rows = adminLogsCache.filter((r) => r.experimentId === expId);
+    const locked = rows.filter((r) => r.eventType === 'graded_locked');
+    const avgScore = rows.length
+      ? Math.round(rows.reduce((acc, r) => acc + r.overallScore, 0) / rows.length)
+      : 0;
+    const avgProg = rows.length
+      ? Math.round(rows.reduce((acc, r) => acc + r.progressPercent, 0) / rows.length)
+      : 0;
+    return `
+      <div style="border:1px solid #E2E8F0;border-radius:10px;padding:0.65rem 0.75rem;background:#F8FAFC;">
+        <div style="font-size:11px;font-weight:800;color:#1E3A8A;">${escapeHtml(EXP_SHORT_LABELS[expId])}</div>
+        <div style="font-size:1.15rem;font-weight:800;color:#0F172A;margin-top:3px;">${rows.length ? `${avgScore}% avg` : 'No data'}</div>
+        <div style="font-size:11px;color:#64748B;">${rows.length} logs · ${locked.length} locked · ${avgProg}% progress</div>
+      </div>
+    `;
+  }).join('');
+
+  // Common-Mistake Deduction Heatmap
+  const mistakeCounts = new Map<string, number>();
+  for (const r of adminLogsCache) {
+    for (const d of r.deductions) {
+      mistakeCounts.set(d, (mistakeCounts.get(d) || 0) + 1);
+    }
+  }
+  const ranked = Array.from(mistakeCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8);
+  const maxCount = ranked.length ? ranked[0][1] : 1;
+
+  const heatmapHtml =
+    ranked.length === 0
+      ? `<div style="padding:0.7rem;border-radius:8px;background:#ECFDF5;color:#065F46;font-size:12px;font-weight:700;">Zero technique or safety deductions logged across cohort!</div>`
+      : ranked
+          .map(([label, cnt]) => {
+            const pct = Math.max(8, Math.round((cnt / maxCount) * 100));
+            return `
+              <div style="margin-bottom:0.55rem;">
+                <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:#0F172A;margin-bottom:2px;">
+                  <span>${escapeHtml(label)}</span>
+                  <span class="mono" style="color:#B91C1C;">${cnt}×</span>
+                </div>
+                <div style="height:8px;border-radius:999px;background:#FEE2E2;overflow:hidden;">
+                  <div style="width:${pct}%;height:100%;background:#DC2626;border-radius:999px;"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+  box.innerHTML = `
+    <div style="font-size:12px;font-weight:800;color:#0F172A;margin-bottom:0.5rem;">Cohort Performance by Experiment</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.55rem;margin-bottom:1rem;">${expCards}</div>
+    <div style="font-size:12px;font-weight:800;color:#0F172A;margin-bottom:0.5rem;">Top Procedural &amp; Safety Deduction Heatmap</div>
+    <div>${heatmapHtml}</div>
+  `;
+}
+
+function renderPolicyAndInstructorsUI(): void {
+  const cfgList = byId('admin-policy-list');
+  if (cfgList) {
+    cfgList.innerHTML = VALID_EXPERIMENTS.map((expId) => {
+      const c = labConfigsCache[expId] || {
+        experimentId: expId,
+        gradedEnabled: true,
+        deadlineIso: '',
+        maxGradedAttempts: 2,
+        timeLimitMinutes: 90,
+        updatedBy: '',
+      };
+      const localDt = c.deadlineIso ? c.deadlineIso.slice(0, 16) : '';
+      return `
+        <div style="border:1px solid #E2E8F0;border-radius:10px;padding:0.7rem;margin-bottom:0.6rem;background:#F8FAFC;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.45rem;">
+            <strong style="font-size:12.5px;color:#0F172A;">${escapeHtml(EXP_SHORT_LABELS[expId])}</strong>
+            <label style="font-size:11.5px;font-weight:700;color:#334155;display:inline-flex;align-items:center;gap:5px;">
+              <input type="checkbox" id="cfg-graded-${expId}" ${c.gradedEnabled ? 'checked' : ''} /> Graded Mode Enabled
+            </label>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0.5rem;align-items:end;">
+            <div>
+              <label style="display:block;font-size:10.5px;font-weight:700;color:#64748B;">Deadline (ISO / Local)</label>
+              <input type="datetime-local" id="cfg-dl-${expId}" value="${escapeHtml(localDt)}" style="width:100%;padding:5px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;" />
+            </div>
+            <div>
+              <label style="display:block;font-size:10.5px;font-weight:700;color:#64748B;">Max Graded Attempts</label>
+              <input type="number" min="0" max="20" id="cfg-max-${expId}" value="${c.maxGradedAttempts}" style="width:100%;padding:5px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;" />
+            </div>
+            <button type="button" data-save-cfg="${expId}" class="btn btn-primary" style="min-height:32px;font-size:11.5px;">Save Policy</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    cfgList.querySelectorAll<HTMLButtonElement>('[data-save-cfg]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const expId = btn.dataset.saveCfg as ExperimentId;
+        const gradedEnabled = Boolean(byId<HTMLInputElement>(`cfg-graded-${expId}`)?.checked);
+        const deadlineIso = byId<HTMLInputElement>(`cfg-dl-${expId}`)?.value || '';
+        const maxGradedAttempts = Number(byId<HTMLInputElement>(`cfg-max-${expId}`)?.value || 0);
+        btn.textContent = 'Saving...';
+        try {
+          await saveLabConfig(expId, {
+            gradedEnabled,
+            deadlineIso,
+            maxGradedAttempts,
+            timeLimitMinutes: 90,
+          });
+          btn.textContent = 'Saved ✓';
+          setTimeout(() => { btn.textContent = 'Save Policy'; }, 1500);
+        } catch (err) {
+          console.error(err);
+          btn.textContent = 'Error';
+        }
+      });
+    });
+  }
+
+  const instWrap = byId('admin-instructors-section');
+  const instList = byId('admin-instructors-list');
+  if (instWrap) instWrap.classList.toggle('hidden', !isAdminUser());
+  if (instList && isAdminUser()) {
+    if (instructorsCache.length === 0) {
+      instList.innerHTML = `<div style="font-size:12px;color:#64748B;">No additional faculty instructors assigned yet. Add a colleague's Firebase Auth UID below.</div>`;
+    } else {
+      instList.innerHTML = instructorsCache
+        .map(
+          (ins) => `
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;padding:0.5rem 0.65rem;border:1px solid #E2E8F0;border-radius:8px;margin-bottom:0.4rem;background:#fff;">
+            <div>
+              <strong style="font-size:12px;color:#0F172A;">${escapeHtml(ins.fullName)}</strong>
+              <span class="mono" style="font-size:11px;color:#64748B;"> (${escapeHtml(ins.email)}) · Sections: ${escapeHtml(ins.assignedSections)}</span>
+            </div>
+            <button type="button" data-del-inst="${escapeHtml(ins.uid)}" class="btn btn-outline" style="min-height:28px;padding:2px 8px;font-size:11px;color:#B91C1C;border-color:#FECACA;">Remove</button>
+          </div>
+        `
+        )
+        .join('');
+      instList.querySelectorAll<HTMLButtonElement>('[data-del-inst]').forEach((b) => {
+        b.addEventListener('click', async () => {
+          const uid = b.dataset.delInst || '';
+          if (!uid) return;
+          await removeInstructor(uid);
+          await listInstructors();
+          renderPolicyAndInstructorsUI();
+        });
+      });
+    }
+  }
+}
+
+function downloadCsvFile(filename: string, csvContent: string): void {
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 function exportAdminLogsCsv(): void {
-  if (!isAdminUser() || adminLogsCache.length === 0) return;
+  if (!isInstructorOrAdmin() || adminLogsCache.length === 0) return;
   const headers = [
     'Timestamp',
     'Student Name',
@@ -876,8 +1389,10 @@ function exportAdminLogsCsv(): void {
     'Event Type',
     'Mode',
     'Dataset Code',
+    'Checksum',
     'Progress %',
     'Overall Score %',
+    'Deductions',
   ];
   const csvEscape = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lines = [
@@ -894,41 +1409,136 @@ function exportAdminLogsCsv(): void {
         r.eventType,
         r.mode,
         r.datasetCode,
+        r.checksum,
         r.progressPercent,
         r.overallScore,
+        r.deductions.join(' | '),
       ]
         .map(csvEscape)
         .join(',')
     ),
   ];
-  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `nu-pharmacy-simulator-usage-log-${new Date().toISOString().slice(0, 10)}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  downloadCsvFile(
+    `nu-pharmacy-simulator-usage-log-${new Date().toISOString().slice(0, 10)}.csv`,
+    lines.join('\n')
+  );
+}
+
+// Canvas LMS Ready Gradebook CSV grouped by Course Section (#11)
+function exportCanvasGradebookCsv(): void {
+  if (!isInstructorOrAdmin() || adminLogsCache.length === 0) return;
+  const secFilter = byId<HTMLSelectElement>('admin-logs-section-filter')?.value || 'all';
+  const rows =
+    secFilter === 'all'
+      ? adminLogsCache
+      : adminLogsCache.filter((r) => r.courseSection === secFilter);
+
+  const byStudent = new Map<
+    string,
+    {
+      name: string;
+      studentNumber: string;
+      email: string;
+      section: string;
+      scores: Partial<Record<ExperimentId, number>>;
+    }
+  >();
+
+  for (const r of rows) {
+    const key = r.userId || r.userEmail;
+    if (!byStudent.has(key)) {
+      byStudent.set(key, {
+        name: r.studentName,
+        studentNumber: r.studentNumber,
+        email: r.userEmail,
+        section: r.courseSection || 'Unassigned',
+        scores: {},
+      });
+    }
+    const stu = byStudent.get(key)!;
+    const prev = stu.scores[r.experimentId];
+    if (prev === undefined || r.eventType === 'graded_locked' || r.overallScore > prev) {
+      stu.scores[r.experimentId] = r.overallScore;
+    }
+  }
+
+  const sortedStudents = Array.from(byStudent.values()).sort((a, b) =>
+    `${a.section} ${a.name}`.localeCompare(`${b.section} ${b.name}`)
+  );
+
+  const headers = [
+    'Student',
+    'ID',
+    'SIS User ID',
+    'SIS Login ID',
+    'Section',
+    'Exp 1: Separation & TLC (100)',
+    'Exp 3: Acetanilide (100)',
+    'Exp 4: Aspirin & FeCl3 (100)',
+    'Exp 5: Benzocaine (100)',
+    'Exp 6: Paracetamol (100)',
+  ];
+  const csvEscape = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = [
+    headers.map(csvEscape).join(','),
+    ...sortedStudents.map((s) =>
+      [
+        s.name,
+        s.studentNumber,
+        s.studentNumber,
+        s.email,
+        s.section,
+        s.scores.exp1_separation_tlc ?? '',
+        s.scores.exp3_acetanilide ?? '',
+        s.scores.exp4_aspirin ?? '',
+        s.scores.exp5_benzocaine ?? '',
+        s.scores.exp6_paracetamol ?? '',
+      ]
+        .map(csvEscape)
+        .join(',')
+    ),
+  ];
+
+  downloadCsvFile(
+    `nu-pharmacy-canvas-gradebook-${secFilter === 'all' ? 'all-sections' : secFilter.replace(/\s+/g, '-')}-${new Date().toISOString().slice(0, 10)}.csv`,
+    lines.join('\n')
+  );
+}
+
+function switchAdminTab(tabName: string): void {
+  document.querySelectorAll<HTMLButtonElement>('[data-admin-tab]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.adminTab === tabName);
+  });
+  ['logs', 'analytics', 'checksum', 'policies'].forEach((t) => {
+    byId(`admin-panel-${t}`)?.classList.toggle('hidden', t !== tabName);
+  });
+  if (tabName === 'analytics') renderCohortAnalytics();
+  if (tabName === 'policies') renderPolicyAndInstructorsUI();
 }
 
 async function openAdminLogsModal(): Promise<void> {
-  if (!isAdminUser()) return;
+  if (!isInstructorOrAdmin()) return;
   const modal = byId('modal-admin-logs');
   const statusEl = byId('admin-logs-status');
   if (!modal) return;
   modal.classList.remove('hidden');
   if (statusEl) {
-    statusEl.textContent = 'Loading simulator usage logs...';
+    statusEl.textContent = 'Loading faculty telemetry, configs & analytics...';
     statusEl.classList.remove('hidden');
   }
   try {
     await loadAdminSimulatorLogs();
+    await Promise.all(VALID_EXPERIMENTS.map((id) => getLabConfig(id)));
+    if (isAdminUser()) {
+      await listInstructors();
+    }
     if (statusEl) statusEl.classList.add('hidden');
     renderAdminLogsTable();
+    renderCohortAnalytics();
+    renderPolicyAndInstructorsUI();
   } catch (err) {
     if (statusEl) {
-      statusEl.textContent = 'Could not load simulator usage logs. Please check your connection and try again.';
+      statusEl.textContent = 'Could not load faculty console data. Please check your connection.';
       statusEl.classList.remove('hidden');
     }
     console.error(err);
@@ -940,11 +1550,6 @@ async function openAdminLogsModal(): Promise<void> {
 // =========================================================================
 
 function renderPortalLabProgress(): void {
-  const expPages: Record<ExperimentId, string> = {
-    exp1_separation_tlc: 'experiment1_separation_isolation_lab.html',
-    exp3_acetanilide: 'experiment3_acetanilide_virtual_lab.html',
-  };
-
   for (const expId of VALID_EXPERIMENTS) {
     const slot = byId(`card-progress-${expId}`);
     if (!slot) continue;
@@ -977,7 +1582,6 @@ function renderPortalLabProgress(): void {
     slot.innerHTML = `<span style="color:#0F766E;font-weight:700;">● ${escapeHtml(parts.join(' · '))}</span>`;
   }
 
-  // Render Account Modal "My Lab Attempts" table
   const section = byId('acct-lab-attempts-section');
   const listEl = byId('acct-lab-attempts-list');
   if (!section || !listEl) return;
@@ -989,14 +1593,14 @@ function renderPortalLabProgress(): void {
 
   section.classList.remove('hidden');
   if (currentAttempts.length === 0) {
-    listEl.innerHTML = `<p style="margin:0;font-size:12px;color:#64748B;">No saved lab sessions yet. Launch Experiment 1 or Experiment 3 and click "Save to Account" or lock a Graded Assessment to see your history here.</p>`;
+    listEl.innerHTML = `<p style="margin:0;font-size:12px;color:#64748B;">No saved lab sessions yet. Launch any live experiment (Exp 1, 3, 4, 5, or 6) to sync your progress and graded checksums here.</p>`;
     return;
   }
 
   listEl.innerHTML = currentAttempts
-    .slice(0, 8)
+    .slice(0, 10)
     .map((a) => {
-      const href = expPages[a.experimentId] || 'experiment1_separation_isolation_lab.html';
+      const href = EXP_PAGES[a.experimentId] || 'experiment1_separation_isolation_lab.html';
       const statusText =
         a.status === 'locked'
           ? `Locked · ${a.checksum}`
@@ -1112,9 +1716,9 @@ function renderAccountUI(): void {
   const stepAuth = byId('acct-step-auth');
   const stepProfile = byId('acct-step-profile');
 
-  // Admin Usage Log button strictly hidden unless verified admin is signed in
   if (adminBtn) {
-    adminBtn.classList.toggle('hidden', !isAdminUser());
+    adminBtn.classList.toggle('hidden', !isInstructorOrAdmin());
+    adminBtn.textContent = isAdminUser() ? 'Faculty & Admin Console' : 'Instructor Console';
   }
 
   if (currentUser) {
@@ -1226,6 +1830,7 @@ async function handleGoogleAuth(): Promise<void> {
     const credential = await signInWithPopup(auth, provider);
     currentUser = credential.user;
 
+    currentInstructor = await fetchInstructorRole(credential.user.uid);
     const existing = await fetchUserProfile(credential.user.uid);
     currentProfile = existing;
     if (existing) {
@@ -1323,8 +1928,10 @@ async function handleSignOut(): Promise<void> {
     await signOut(auth);
     currentUser = null;
     currentProfile = null;
+    currentInstructor = null;
     currentAttempts = [];
     adminLogsCache = [];
+    instructorsCache = [];
     pendingDeleteConfirm = false;
     updateDeleteConfirmUI();
     byId('modal-admin-logs')?.classList.add('hidden');
@@ -1361,6 +1968,7 @@ function notifyAuthListeners(): void {
     user: currentUser,
     profile: currentProfile,
     isAdmin: isAdminUser(),
+    isInstructor: Boolean(currentInstructor),
   };
   authReadyListeners.forEach((cb) => {
     try {
@@ -1390,12 +1998,73 @@ function wireEventListeners(): void {
   byId('btn-export-admin-logs')?.addEventListener('click', () => {
     exportAdminLogsCsv();
   });
+  byId('btn-export-canvas-csv')?.addEventListener('click', () => {
+    exportCanvasGradebookCsv();
+  });
   byId('admin-logs-search')?.addEventListener('input', renderAdminLogsTable);
   byId('admin-logs-exp-filter')?.addEventListener('change', renderAdminLogsTable);
   byId('admin-logs-event-filter')?.addEventListener('change', renderAdminLogsTable);
+  byId('admin-logs-section-filter')?.addEventListener('change', renderAdminLogsTable);
   byId('modal-admin-logs')?.addEventListener('click', (ev) => {
     if (ev.target === ev.currentTarget) {
       byId('modal-admin-logs')?.classList.add('hidden');
+    }
+  });
+
+  // Faculty Console 4-Tab switching
+  document.querySelectorAll<HTMLButtonElement>('[data-admin-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      switchAdminTab(btn.dataset.adminTab || 'logs');
+    });
+  });
+
+  // Server-Verifiable Checksum Lookup (#9)
+  byId('btn-verify-checksum')?.addEventListener('click', async () => {
+    const input = byId<HTMLInputElement>('admin-checksum-input');
+    const out = byId('admin-checksum-result');
+    if (!input || !out) return;
+    const code = input.value.trim().toUpperCase();
+    if (!LIMITS.lockedChecksum.test(code)) {
+      out.innerHTML = `<div style="padding:0.7rem;border-radius:10px;background:#FEF3C7;color:#92400E;font-size:12.5px;font-weight:700;">Enter a valid checksum in the format CHK-XXXX-XXXX.</div>`;
+      return;
+    }
+    out.innerHTML = `<div style="font-size:12px;color:#475569;">Verifying against Firestore audit records...</div>`;
+    const match = await verifyChecksum(code);
+    if (!match) {
+      out.innerHTML = `<div style="padding:0.75rem;border-radius:10px;background:#FEF2F2;border:1px solid #FCA5A5;color:#991B1B;font-size:12.5px;font-weight:700;">✖ UNVERIFIED — No locked Firestore submission matches ${escapeHtml(code)}.</div>`;
+      return;
+    }
+    out.innerHTML = `
+      <div style="padding:0.85rem;border-radius:12px;background:#ECFDF5;border:1px solid #6EE7B7;color:#065F46;font-size:12.5px;line-height:1.65;">
+        <div style="font-weight:800;font-size:13px;margin-bottom:4px;">✓ AUTHENTIC FIRESTORE RECORD VERIFIED (${escapeHtml(match.checksum)})</div>
+        <div><strong>Student:</strong> ${escapeHtml(match.studentName)} (${escapeHtml(match.studentNumber || 'No ID')} · ${escapeHtml(match.courseSection || 'No Section')})</div>
+        <div><strong>Experiment:</strong> ${escapeHtml(match.experimentTitle)} · Dataset <span class="mono">${escapeHtml(match.datasetCode)}</span></div>
+        <div><strong>Score &amp; Mode:</strong> ${match.overallScore}% (${match.mode.toUpperCase()}) · Progress ${match.progressPercent}% · Logged ${escapeHtml(formatDateTime(match.createdAtMs))}</div>
+      </div>
+    `;
+  });
+
+  // Add Instructor form (#13)
+  byId<HTMLFormElement>('admin-add-instructor-form')?.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const uid = byId<HTMLInputElement>('inst-uid')?.value || '';
+    const email = byId<HTMLInputElement>('inst-email')?.value || '';
+    const fullName = byId<HTMLInputElement>('inst-name')?.value || '';
+    const assignedSections = byId<HTMLInputElement>('inst-sections')?.value || 'ALL';
+    const fb = byId('inst-feedback');
+    try {
+      const res = await addInstructor(uid, email, fullName, assignedSections);
+      if (!res.ok) {
+        if (fb) fb.textContent = res.error || 'Could not add instructor.';
+        return;
+      }
+      if (fb) fb.textContent = 'Instructor added ✓';
+      await listInstructors();
+      renderPolicyAndInstructorsUI();
+      (ev.target as HTMLFormElement).reset();
+    } catch (err) {
+      console.error(err);
+      if (fb) fb.textContent = 'Error saving instructor record.';
     }
   });
 
@@ -1452,25 +2121,38 @@ function wireEventListeners(): void {
   }
 }
 
-// Expose unified sync bridge on window for Experiment 1 & Experiment 3 simulators
+// Expose unified sync bridge on window for all 5 simulators + lab-core.js
 const NULabSync = {
   getCurrentUser: () => currentUser,
   getCurrentProfile: () => currentProfile,
   isAdmin: () => isAdminUser(),
+  isInstructorOrAdmin: () => isInstructorOrAdmin(),
   onAuthReady: (cb: AuthReadyListener) => {
     authReadyListeners.add(cb);
     if (authResolved) {
-      cb({ user: currentUser, profile: currentProfile, isAdmin: isAdminUser() });
+      cb({
+        user: currentUser,
+        profile: currentProfile,
+        isAdmin: isAdminUser(),
+        isInstructor: Boolean(currentInstructor),
+      });
     }
     return () => authReadyListeners.delete(cb);
   },
   saveLabProgress,
   lockGradedAttempt: (input: Omit<LabSyncInput, 'status'>) =>
-    saveLabProgress({ ...input, status: 'locked' }),
+    saveLabProgress({ ...input, status: 'locked', locked: true }),
   loadLabAttempts,
+  loadLatestSnapshot,
   logSimulatorEvent,
   loadAdminSimulatorLogs,
   deleteAdminLogEntry,
+  verifyChecksum,
+  getLabConfig,
+  saveLabConfig,
+  listInstructors,
+  addInstructor,
+  removeInstructor,
 };
 
 declare global {
@@ -1489,8 +2171,10 @@ function init(): void {
     currentUser = user;
     if (!user) {
       currentProfile = null;
+      currentInstructor = null;
       currentAttempts = [];
       adminLogsCache = [];
+      instructorsCache = [];
       authResolved = true;
       renderAccountUI();
       notifyAuthListeners();
@@ -1498,6 +2182,7 @@ function init(): void {
     }
 
     try {
+      currentInstructor = await fetchInstructorRole(user.uid);
       currentProfile = await fetchUserProfile(user.uid);
       if (currentProfile) {
         currentAttempts = await loadLabAttempts();

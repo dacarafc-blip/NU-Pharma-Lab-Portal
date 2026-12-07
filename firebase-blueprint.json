@@ -80,7 +80,7 @@
     },
     "LabAttempt": {
       "title": "LabAttempt",
-      "description": "Student virtual laboratory attempt storing progress checkpoints, rubric scores, checksum, and immutable locked graded state.",
+      "description": "Student virtual laboratory attempt storing progress checkpoints, rubric scores, checksum, cross-device state snapshot, and immutable locked graded state.",
       "type": "object",
       "properties": {
         "attemptId": {
@@ -102,7 +102,10 @@
           "description": "Normalized experiment identifier.",
           "enum": [
             "exp1_separation_tlc",
-            "exp3_acetanilide"
+            "exp3_acetanilide",
+            "exp4_aspirin",
+            "exp5_benzocaine",
+            "exp6_paracetamol"
           ],
           "minLength": 4,
           "maxLength": 40
@@ -170,7 +173,11 @@
         },
         "sectionSummary": {
           "type": "object",
-          "description": "Compact native map of structured section summary values."
+          "description": "Compact native map of structured section summary values (<= 20 keys)."
+        },
+        "stateSnapshot": {
+          "type": "object",
+          "description": "Compact flat native map of primitive lab state values (<= 40 keys) for cross-device resume."
         },
         "createdAt": {
           "type": "string",
@@ -204,7 +211,7 @@
     },
     "SimulatorLog": {
       "title": "SimulatorLog",
-      "description": "Append-only simulator usage audit entry readable exclusively by the administrator.",
+      "description": "Append-only simulator usage & verification audit entry readable by admin and assigned faculty instructors.",
       "type": "object",
       "properties": {
         "logId": {
@@ -251,7 +258,10 @@
           "description": "Normalized simulator experiment ID.",
           "enum": [
             "exp1_separation_tlc",
-            "exp3_acetanilide"
+            "exp3_acetanilide",
+            "exp4_aspirin",
+            "exp5_benzocaine",
+            "exp6_paracetamol"
           ],
           "minLength": 4,
           "maxLength": 40
@@ -298,6 +308,25 @@
           "type": "integer",
           "description": "Overall rubric score at the time of the event (0 to 100)."
         },
+        "checksum": {
+          "type": "string",
+          "description": "Optional tamper-evident checksum for server-verifiable lookup.",
+          "minLength": 0,
+          "maxLength": 32,
+          "pattern": "^(|CHK-[A-Z0-9]{4}-[A-Z0-9]{4})$"
+        },
+        "elapsedSeconds": {
+          "type": "integer",
+          "description": "Elapsed simulator session duration in seconds (0 to 86400)."
+        },
+        "deductions": {
+          "type": "array",
+          "description": "Bounded list (<= 10 items) of procedural/safety deduction tags for cohort mistake analytics.",
+          "items": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
@@ -320,6 +349,103 @@
         "overallScore",
         "createdAt"
       ]
+    },
+    "InstructorRole": {
+      "title": "InstructorRole",
+      "description": "Admin-managed faculty instructor role record enabling multi-instructor access and section filtering.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "assignedSections": {
+          "type": "string",
+          "description": "Comma-separated course sections managed by this instructor (or ALL).",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "fullName",
+        "assignedSections",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LabConfig": {
+      "title": "LabConfig",
+      "description": "Instructor-configured experiment deadline, graded mode toggle, and attempt cap policy.",
+      "type": "object",
+      "properties": {
+        "experimentId": {
+          "type": "string",
+          "enum": [
+            "exp1_separation_tlc",
+            "exp3_acetanilide",
+            "exp4_aspirin",
+            "exp5_benzocaine",
+            "exp6_paracetamol"
+          ],
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "gradedEnabled": {
+          "type": "boolean"
+        },
+        "deadlineIso": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "maxGradedAttempts": {
+          "type": "integer"
+        },
+        "timeLimitMinutes": {
+          "type": "integer"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "experimentId",
+        "gradedEnabled",
+        "deadlineIso",
+        "maxGradedAttempts",
+        "timeLimitMinutes",
+        "updatedBy",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -333,13 +459,25 @@
       "schema": {
         "$ref": "#/entities/LabAttempt"
       },
-      "description": "Owner-scoped virtual laboratory progress checkpoints and immutable locked graded attempts."
+      "description": "Owner-scoped virtual laboratory progress checkpoints, cross-device snapshots, and immutable locked graded attempts."
     },
     "/simulatorLogs/{logId}": {
       "schema": {
         "$ref": "#/entities/SimulatorLog"
       },
-      "description": "Append-only simulator usage log written by verified users and readable exclusively by the administrator."
+      "description": "Append-only simulator usage, checksum verification, and mistake analytics log readable by admin and assigned instructors."
+    },
+    "/instructors/{instructorId}": {
+      "schema": {
+        "$ref": "#/entities/InstructorRole"
+      },
+      "description": "Admin-managed faculty instructor roster granting read access to cohort analytics and lab config management."
+    },
+    "/labConfigs/{experimentId}": {
+      "schema": {
+        "$ref": "#/entities/LabConfig"
+      },
+      "description": "Instructor-managed experiment deadlines, attempt caps, and graded mode switches."
     }
   }
 }

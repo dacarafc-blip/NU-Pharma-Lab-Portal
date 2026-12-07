@@ -17,10 +17,12 @@ const BLOCKED_FILES = new Set([
   '/firebase-applet-config.json',
   '/firebase-blueprint.json',
   '/firestore.rules',
+  '/DRAFT_firestore.rules',
   '/firestore.rules.test.ts',
   '/security_spec.md',
   '/eslint.config.mjs',
   '/tsconfig.json',
+  '/bun.lock',
 ]);
 
 app.use((req, res, next) => {

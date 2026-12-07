@@ -18,7 +18,13 @@ const VALID_TRACKS = new Set([
   'Both Courses',
 ]);
 
-const VALID_EXPERIMENTS = new Set(['exp1_separation_tlc', 'exp3_acetanilide']);
+const VALID_EXPERIMENTS = new Set([
+  'exp1_separation_tlc',
+  'exp3_acetanilide',
+  'exp4_aspirin',
+  'exp5_benzocaine',
+  'exp6_paracetamol',
+]);
 const VALID_MODES = new Set(['guided', 'graded']);
 const VALID_STATUSES = new Set(['in_progress', 'completed', 'locked']);
 
@@ -52,6 +58,7 @@ const ATTEMPT_KEYS = [
   'createdAt',
   'updatedAt',
 ];
+const ATTEMPT_OPTIONAL_KEYS = [...ATTEMPT_KEYS, 'stateSnapshot'];
 
 const SERVER_TIME = 'SERVER_TIME_TOKEN';
 
@@ -109,7 +116,7 @@ function isValidLabAttempt(data: Record<string, unknown>, auth: MockAuth): boole
   const keys = Object.keys(data);
   if (
     !ATTEMPT_KEYS.every((k) => keys.includes(k)) ||
-    !keys.every((k) => ATTEMPT_KEYS.includes(k))
+    !keys.every((k) => ATTEMPT_OPTIONAL_KEYS.includes(k))
   ) {
     return false;
   }

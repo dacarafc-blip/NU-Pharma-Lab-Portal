@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1E3A8A" />
+  <meta name="description" content="National University BS Pharmacy Virtual Chemistry Laboratory Portal — Interactive offline-capable wet-lab simulators for Organic and Medicinal Chemistry." />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <title>NU BS Pharmacy Virtual Laboratory — Pharmaceutical Organic &amp; Medicinal Chemistry</title>
+  <link rel="stylesheet" href="/lab-core.css" />
   <style>
     * { box-sizing: border-box; }
     :root {
@@ -797,8 +803,8 @@
         <div class="nav-actions">
           <span class="nav-pill">🇵🇭 CHED BS Pharmacy Curriculum</span>
           <button type="button" onclick="openModal('modal-sds')" class="btn btn-dark-ghost">☣️ Lab Safety &amp; PDEA Guide</button>
-          <a href="experiment3_acetanilide_virtual_lab.html" class="btn btn-dark-ghost">⚗️ Exp. 3: Acetanilide</a>
-          <button id="btn-open-admin-logs" type="button" class="btn btn-dark-ghost hidden" style="border-color:rgba(250,204,21,0.55);color:#FEF08A;">📊 Admin Usage Log</button>
+          <button type="button" data-pwa-install-btn class="btn btn-teal hidden">📲 Install Offline App</button>
+          <button id="btn-open-admin-logs" type="button" class="btn btn-dark-ghost hidden" style="border-color:rgba(250,204,21,0.55);color:#FEF08A;">📊 Faculty &amp; Admin Console</button>
           <div id="nav-auth-guest" class="auth-nav-group">
             <button id="btn-open-sign-in" type="button" class="btn btn-dark-ghost">Sign In</button>
             <button id="btn-open-create-account" type="button" class="btn btn-nu-gold">👤 Create Account</button>
@@ -824,31 +830,32 @@
         <div>
           <div class="hero-badge">Education That Works • Interactive Wet-Lab Simulation Suite</div>
           <h2>A Master Guide in Organic Synthesis, Functional Group Analysis, and Drug Characterization</h2>
-          <p>Designed specifically for <strong>BS Pharmacy students at National University</strong>. Practice pre-lab techniques with guided stoichiometry tutors and curved-arrow mechanisms before taking timed, tamper-evident <strong>Graded Assessments</strong> aligned with USP/Philippine Pharmacopeial standards.</p>
+          <p>Designed specifically for <strong>BS Pharmacy students at National University</strong>. Practice pre-lab techniques with guided stoichiometry tutors, PPE &amp; DENR waste gates, and PhLE board practice before taking tamper-evident <strong>Graded Assessments</strong> aligned with USP/Philippine Pharmacopeial standards.</p>
           <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
-            <a href="experiment1_separation_isolation_lab.html" class="btn btn-nu-gold">🧪 Launch Exp. 1: Separation &amp; TLC</a>
-            <a href="experiment3_acetanilide_virtual_lab.html" class="btn btn-teal">⚗️ Launch Exp. 3: Acetanilide Synthesis</a>
+            <a href="experiment1_separation_isolation_lab.html" class="btn btn-nu-gold">🧪 Exp. 1: Separation &amp; TLC</a>
+            <a href="experiment3_acetanilide_virtual_lab.html" class="btn btn-teal">⚗️ Exp. 3: Acetanilide</a>
+            <a href="experiment4_aspirin_virtual_lab.html" class="btn btn-dark-ghost">💊 Exp. 4: Aspirin</a>
             <button id="btn-hero-create-account" type="button" class="btn btn-dark-ghost">👤 Create Student Account</button>
-            <button type="button" onclick="openModal('modal-curriculum')" class="btn btn-dark-ghost">📚 View Course Mapping &amp; Grading Rubric</button>
+            <button type="button" onclick="openModal('modal-curriculum')" class="btn btn-dark-ghost">📚 Course Mapping &amp; Rubric</button>
           </div>
         </div>
 
         <div class="hero-stats">
           <div class="stat-tile">
-            <div class="stat-num">2 Courses</div>
-            <div class="stat-lbl">Pharm. Organic Chem &amp; Medicinal Chem</div>
+            <div class="stat-num">5 Live Labs</div>
+            <div class="stat-lbl">Exp 1, 3, 4, 5 &amp; 6 Interactive Benches</div>
           </div>
           <div class="stat-tile">
-            <div class="stat-num">8 Modules</div>
-            <div class="stat-lbl">Semi-Microscale Wet-Lab Experiments</div>
+            <div class="stat-num">PhLE Ready</div>
+            <div class="stat-lbl">PPE Gates, DENR Waste &amp; Board Practice</div>
           </div>
           <div class="stat-tile">
-            <div class="stat-num">Dual Mode</div>
-            <div class="stat-lbl">Guided Pre-Lab + Graded Assessment</div>
+            <div class="stat-num">Cloud Sync</div>
+            <div class="stat-lbl">Cross-Device Resume &amp; Checksum Audit</div>
           </div>
           <div class="stat-tile">
-            <div class="stat-num">100% Offline</div>
-            <div class="stat-lbl">Works on NU Campus Wi-Fi &amp; Mobile Data</div>
+            <div class="stat-num">Offline PWA</div>
+            <div class="stat-lbl">Installable App for Campus &amp; Mobile</div>
           </div>
         </div>
       </div>
@@ -922,63 +929,69 @@
         </div>
       </article>
 
-      <!-- MODULE 2: ASPIRIN (ACETYLSALICYLIC ACID) -->
-      <article class="exp-card" data-course="medchem" data-status="blueprint" data-keywords="aspirin acetylsalicylic acid salicylic esterification analgesic nsaid ferric chloride">
+      <!-- LIVE SIMULATOR 3: ASPIRIN (ACETYLSALICYLIC ACID) -->
+      <article class="exp-card featured" data-course="medchem" data-status="live" data-keywords="aspirin acetylsalicylic acid salicylic esterification analgesic nsaid ferric chloride">
         <div>
           <div class="tag-row">
             <span class="course-pill pill-med">Pharm. Organic Medicinal Chem • Exp. 4</span>
-            <span class="status-blueprint">Pre-Lab Ready • Sim Next</span>
+            <span class="status-live">● Live Interactive Lab</span>
           </div>
           <h4 class="exp-title">Experiment 4: Synthesis &amp; Purity Assay of Acetylsalicylic Acid (Aspirin)</h4>
-          <p class="exp-desc">O-acetylation of salicylic acid with acetic anhydride using phosphoric acid catalyst. Evaluate residual free phenolic –OH impurity using 1% FeCl₃ colorimetric comparison and USP melting point limits.</p>
+          <p class="exp-desc">O-acetylation of salicylic acid with acetic anhydride using 85% H₃PO₄ catalyst. Evaluate residual free phenolic –OH impurity using 1% FeCl₃ colorimetric comparison and capillary melting point (135–136 °C).</p>
           <div class="meta-strip">
-            <span class="meta-chip">💊 NSAID Prodrugs</span>
-            <span class="meta-chip">🧪 FeCl₃ Limit Test</span>
-            <span class="meta-chip">📐 Esterification</span>
+            <span class="meta-chip">💊 O-Acetylation Bench</span>
+            <span class="meta-chip">🧪 1% FeCl₃ Limit Assay</span>
+            <span class="meta-chip">🌡️ Capillary MP</span>
           </div>
+          <div id="card-progress-exp4_aspirin" class="card-progress-line hidden"></div>
         </div>
         <div class="card-footer">
-          <button type="button" onclick="openModulePreview('exp4')" class="btn btn-navy" style="flex:1;">📋 Open Pre-Lab Module</button>
+          <a href="experiment4_aspirin_virtual_lab.html" class="btn btn-teal" style="flex:1;">💊 Launch Full Simulator</a>
+          <button type="button" onclick="openModulePreview('exp4')" class="btn btn-outline">Pre-Lab Sheet</button>
         </div>
       </article>
 
-      <!-- MODULE 3: BENZOCAINE (ETHYL P-AMINOBENZOATE) -->
-      <article class="exp-card" data-course="medchem" data-status="blueprint" data-keywords="benzocaine paba fischer esterification local anesthetic ethanol sulfuric acid">
+      <!-- LIVE SIMULATOR 4: BENZOCAINE (ETHYL P-AMINOBENZOATE) -->
+      <article class="exp-card featured" data-course="medchem" data-status="live" data-keywords="benzocaine paba fischer esterification local anesthetic ethanol sulfuric acid reflux condenser">
         <div>
           <div class="tag-row">
             <span class="course-pill pill-med">Pharm. Organic Medicinal Chem • Exp. 5</span>
-            <span class="status-blueprint">Pre-Lab Ready • Sim Next</span>
+            <span class="status-live">● Live Interactive Lab</span>
           </div>
           <h4 class="exp-title">Experiment 5: Fischer Esterification of Benzocaine (Local Anesthetic)</h4>
-          <p class="exp-desc">Reflux <em>p</em>-aminobenzoic acid (PABA) with absolute ethanol in the presence of H₂SO₄, neutralize with Na₂CO₃, isolate crystalline benzocaine, and examine SAR of ester-type local anesthetics.</p>
+          <p class="exp-desc">Reflux <em>p</em>-aminobenzoic acid (PABA) with absolute ethanol and conc. H₂SO₄ using a Liebig condenser, neutralize with 10% Na₂CO₃ to pH 8.5, isolate benzocaine (88–90 °C), and explore ester vs. amide local anesthetic SAR.</p>
           <div class="meta-strip">
-            <span class="meta-chip">💉 Local Anesthetics</span>
-            <span class="meta-chip">🔥 Reflux &amp; Neutralization</span>
-            <span class="meta-chip">🧬 PABA Antagonism</span>
+            <span class="meta-chip">🔥 Liebig Reflux Condenser</span>
+            <span class="meta-chip">🧪 pH 8.5 Neutralization</span>
+            <span class="meta-chip">🧬 PABA–Sulfonamide SAR</span>
           </div>
+          <div id="card-progress-exp5_benzocaine" class="card-progress-line hidden"></div>
         </div>
         <div class="card-footer">
-          <button type="button" onclick="openModulePreview('exp5')" class="btn btn-navy" style="flex:1;">📋 Open Pre-Lab Module</button>
+          <a href="experiment5_benzocaine_virtual_lab.html" class="btn btn-teal" style="flex:1;">🔥 Launch Full Simulator</a>
+          <button type="button" onclick="openModulePreview('exp5')" class="btn btn-outline">Pre-Lab Sheet</button>
         </div>
       </article>
 
-      <!-- MODULE 4: PARACETAMOL (ACETAMINOPHEN) -->
-      <article class="exp-card" data-course="medchem" data-status="blueprint" data-keywords="paracetamol acetaminophen p-aminophenol selective n-acetylation hepatotoxicity napqi">
+      <!-- LIVE SIMULATOR 5: PARACETAMOL (ACETAMINOPHEN) -->
+      <article class="exp-card featured" data-course="medchem" data-status="live" data-keywords="paracetamol acetaminophen p-aminophenol selective n-acetylation hepatotoxicity napqi norit">
         <div>
           <div class="tag-row">
             <span class="course-pill pill-med">Pharm. Organic Medicinal Chem • Exp. 6</span>
-            <span class="status-blueprint">Pre-Lab Ready • Sim Next</span>
+            <span class="status-live">● Live Interactive Lab</span>
           </div>
           <h4 class="exp-title">Experiment 6: Chemoselective N-Acetylation of <em>p</em>-Aminophenol to Paracetamol</h4>
-          <p class="exp-desc">Demonstrate chemoselectivity of an aromatic amine (–NH₂) over a phenolic hydroxyl (–OH) in aqueous medium, contrasting acetaminophen's safety profile against acetanilide and phenacetin.</p>
+          <p class="exp-desc">Perform chemoselective N-acetylation over phenolic O-acetylation, decolorize oxidized impurities with Norit activated charcoal &amp; hot gravity filtration, and explore CYP2E1 NAPQI hepatotoxicity &amp; N-Acetylcysteine rescue.</p>
           <div class="meta-strip">
-            <span class="meta-chip">🩺 Analgesic SAR</span>
-            <span class="meta-chip">⚗️ Chemoselectivity</span>
-            <span class="meta-chip">🧫 Biotransformation</span>
+            <span class="meta-chip">⚗️ Chemoselective N-Acylation</span>
+            <span class="meta-chip">🖤 Norit Hot Filtration</span>
+            <span class="meta-chip">🧫 NAPQI &amp; NAC Explorer</span>
           </div>
+          <div id="card-progress-exp6_paracetamol" class="card-progress-line hidden"></div>
         </div>
         <div class="card-footer">
-          <button type="button" onclick="openModulePreview('exp6')" class="btn btn-navy" style="flex:1;">📋 Open Pre-Lab Module</button>
+          <a href="experiment6_paracetamol_virtual_lab.html" class="btn btn-teal" style="flex:1;">🩺 Launch Full Simulator</a>
+          <button type="button" onclick="openModulePreview('exp6')" class="btn btn-outline">Pre-Lab Sheet</button>
         </div>
       </article>
 
@@ -1271,68 +1284,121 @@
     </div>
   </div>
 
-  <!-- ADMIN-ONLY SIMULATOR USAGE LOG MODAL -->
+  <!-- FACULTY & ADMIN CONSOLE MODAL (4 TABS: LOGS + CANVAS CSV, ANALYTICS, CHECKSUM, POLICIES/INSTRUCTORS) -->
   <div id="modal-admin-logs" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admin-logs-title">
     <div class="modal-card admin-modal-card">
       <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:0.75rem;border-bottom:1px solid #E2E8F0;padding-bottom:0.75rem;">
         <div>
-          <span style="font-size:11px;font-weight:800;color:#B45309;text-transform:uppercase;letter-spacing:0.05em;">Administrator Console • Restricted Access</span>
-          <h3 id="admin-logs-title" style="margin:2px 0 0;font-size:1.15rem;font-weight:800;color:#0F172A;">Simulator Usage Log</h3>
-          <p style="margin:4px 0 0;font-size:12.5px;color:#475569;">Verified student launches, cloud-saved sessions, and locked graded assessments across interactive simulators.</p>
+          <span style="font-size:11px;font-weight:800;color:#B45309;text-transform:uppercase;letter-spacing:0.05em;">NU Pharmacy Faculty &amp; Administrator Console</span>
+          <h3 id="admin-logs-title" style="margin:2px 0 0;font-size:1.15rem;font-weight:800;color:#0F172A;">Gradebook, Analytics, Checksum Verification &amp; Lab Policies</h3>
+          <p style="margin:4px 0 0;font-size:12.5px;color:#475569;">Manage student submissions across all 5 live simulators, export Canvas-ready gradebooks, verify checksums, and assign deadlines.</p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;">
           <button id="btn-refresh-admin-logs" type="button" class="btn btn-outline">↻ Refresh</button>
-          <button id="btn-export-admin-logs" type="button" class="btn btn-teal">⬇ Export CSV</button>
+          <button id="btn-export-canvas-csv" type="button" class="btn btn-navy">🎓 Canvas Gradebook CSV</button>
+          <button id="btn-export-admin-logs" type="button" class="btn btn-teal">⬇ Raw Log CSV</button>
           <button id="btn-close-admin-logs" type="button" class="btn btn-outline">✕ Close</button>
         </div>
       </div>
 
-      <div class="admin-kpi-strip">
-        <div class="admin-kpi-box">
-          <div class="admin-kpi-label">Logged Events</div>
-          <div id="admin-logs-count" class="admin-kpi-value">0</div>
-        </div>
-        <div class="admin-kpi-box">
-          <div class="admin-kpi-label">Unique Users</div>
-          <div id="admin-logs-unique" class="admin-kpi-value">0</div>
-        </div>
-        <div class="admin-kpi-box">
-          <div class="admin-kpi-label">Graded Submissions Locked</div>
-          <div id="admin-logs-locked" class="admin-kpi-value">0</div>
-        </div>
-      </div>
-
-      <div class="admin-filter-row">
-        <input id="admin-logs-search" type="search" placeholder="Search by student name, NU ID, email, section, or dataset..." />
-        <select id="admin-logs-exp-filter" aria-label="Filter by experiment">
-          <option value="all">All Simulators</option>
-          <option value="exp1_separation_tlc">Exp. 1: Separation &amp; TLC</option>
-          <option value="exp3_acetanilide">Exp. 3: Acetanilide</option>
-        </select>
-        <select id="admin-logs-event-filter" aria-label="Filter by event type">
-          <option value="all">All Activity Types</option>
-          <option value="opened">Opened Lab</option>
-          <option value="progress_saved">Progress Saved</option>
-          <option value="graded_locked">Graded Locked</option>
-        </select>
+      <div class="course-tabs" style="margin:0.85rem 0 0.75rem;">
+        <button type="button" class="course-tab active" data-admin-tab="logs">1. Activity Log &amp; Gradebook</button>
+        <button type="button" class="course-tab" data-admin-tab="analytics">2. Cohort &amp; Mistake Heatmap</button>
+        <button type="button" class="course-tab" data-admin-tab="checksum">3. Checksum Verification</button>
+        <button type="button" class="course-tab" data-admin-tab="policies">4. Deadlines &amp; Instructors</button>
       </div>
 
       <div id="admin-logs-status" class="acct-feedback acct-feedback-info hidden"></div>
 
-      <div class="admin-table-wrap">
-        <table class="admin-table">
-          <thead>
-            <tr>
-              <th>Date &amp; Time</th>
-              <th>Student &amp; Section</th>
-              <th>Email</th>
-              <th>Simulator &amp; Dataset</th>
-              <th>Event &amp; Mode</th>
-              <th style="text-align:right;">Progress &amp; Score</th>
-            </tr>
-          </thead>
-          <tbody id="admin-logs-tbody"></tbody>
-        </table>
+      <!-- TAB 1: LOGS & CANVAS GRADEBOOK -->
+      <div id="admin-panel-logs">
+        <div class="admin-kpi-strip">
+          <div class="admin-kpi-box">
+            <div class="admin-kpi-label">Logged Events</div>
+            <div id="admin-logs-count" class="admin-kpi-value">0</div>
+          </div>
+          <div class="admin-kpi-box">
+            <div class="admin-kpi-label">Unique Students</div>
+            <div id="admin-logs-unique" class="admin-kpi-value">0</div>
+          </div>
+          <div class="admin-kpi-box">
+            <div class="admin-kpi-label">Graded Submissions Locked</div>
+            <div id="admin-logs-locked" class="admin-kpi-value">0</div>
+          </div>
+        </div>
+
+        <div class="admin-filter-row">
+          <input id="admin-logs-search" type="search" placeholder="Search by student name, NU ID, email, section, dataset, or CHK checksum..." />
+          <select id="admin-logs-section-filter" aria-label="Filter by course section">
+            <option value="all">All Sections</option>
+          </select>
+          <select id="admin-logs-exp-filter" aria-label="Filter by experiment">
+            <option value="all">All 5 Simulators</option>
+            <option value="exp1_separation_tlc">Exp. 1: Separation &amp; TLC</option>
+            <option value="exp3_acetanilide">Exp. 3: Acetanilide</option>
+            <option value="exp4_aspirin">Exp. 4: Aspirin &amp; FeCl₃</option>
+            <option value="exp5_benzocaine">Exp. 5: Benzocaine</option>
+            <option value="exp6_paracetamol">Exp. 6: Paracetamol</option>
+          </select>
+          <select id="admin-logs-event-filter" aria-label="Filter by event type">
+            <option value="all">All Activity Types</option>
+            <option value="opened">Opened Lab</option>
+            <option value="progress_saved">Progress Saved</option>
+            <option value="graded_locked">Graded Locked</option>
+          </select>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Date &amp; Time</th>
+                <th>Student &amp; Section</th>
+                <th>Email</th>
+                <th>Simulator &amp; Dataset</th>
+                <th>Event &amp; Mode</th>
+                <th style="text-align:right;">Progress &amp; Score</th>
+              </tr>
+            </thead>
+            <tbody id="admin-logs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2: COHORT ANALYTICS & COMMON-MISTAKE HEATMAP -->
+      <div id="admin-panel-analytics" class="hidden">
+        <div id="admin-analytics-container"></div>
+      </div>
+
+      <!-- TAB 3: SERVER-VERIFIABLE CHECKSUM LOOKUP -->
+      <div id="admin-panel-checksum" class="hidden">
+        <p style="margin:0 0 0.65rem;font-size:12.5px;color:#334155;">Paste a student's submitted verification checksum (e.g., <span class="mono">CHK-A1B2-C3D4</span>) to verify authenticity directly against Firestore's append-only audit log.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.85rem;">
+          <input id="admin-checksum-input" type="text" class="search-input mono" style="flex:1;text-transform:uppercase;" placeholder="CHK-XXXX-XXXX" />
+          <button id="btn-verify-checksum" type="button" class="btn btn-navy">Verify Checksum</button>
+        </div>
+        <div id="admin-checksum-result"></div>
+      </div>
+
+      <!-- TAB 4: LAB DEADLINES, ATTEMPT CAPS & MULTI-INSTRUCTOR MANAGEMENT -->
+      <div id="admin-panel-policies" class="hidden">
+        <div style="margin-bottom:1.1rem;">
+          <h4 style="margin:0 0 0.45rem;font-size:13px;font-weight:800;color:#0F172A;">Experiment Deadlines, Graded Mode Switches &amp; Attempt Caps</h4>
+          <div id="admin-policy-list"></div>
+        </div>
+        <div id="admin-instructors-section" style="border-top:1px solid #E2E8F0;padding-top:0.85rem;">
+          <h4 style="margin:0 0 0.4rem;font-size:13px;font-weight:800;color:#0F172A;">Multi-Instructor Faculty Roster (Admin Only)</h4>
+          <p style="margin:0 0 0.6rem;font-size:12px;color:#475569;">Assign co-instructors by Firebase Auth UID and restrict their view to specific sections (or <span class="mono">ALL</span>).</p>
+          <div id="admin-instructors-list" style="margin-bottom:0.75rem;"></div>
+          <form id="admin-add-instructor-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0.5rem;align-items:end;">
+            <div class="acct-field"><label for="inst-uid">Firebase Auth UID</label><input id="inst-uid" type="text" required placeholder="e.g. uid_faculty1" /></div>
+            <div class="acct-field"><label for="inst-name">Faculty Name</label><input id="inst-name" type="text" required placeholder="Prof. Reyes" /></div>
+            <div class="acct-field"><label for="inst-email">NU Email</label><input id="inst-email" type="email" required placeholder="faculty@national-u.edu.ph" /></div>
+            <div class="acct-field"><label for="inst-sections">Sections (or ALL)</label><input id="inst-sections" type="text" value="ALL" placeholder="BSPH 2-A, BSPH 2-B" /></div>
+            <button type="submit" class="btn btn-teal">Add Instructor</button>
+          </form>
+          <div id="inst-feedback" style="margin-top:0.4rem;font-size:12px;font-weight:700;color:#0F766E;"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -1366,28 +1432,31 @@
         liveHref: 'experiment3_acetanilide_virtual_lab.html'
       },
       exp4: {
-        kicker: 'Pharmaceutical Organic Medicinal Chemistry • Experiment 4',
+        kicker: 'Pharmaceutical Organic Medicinal Chemistry • Experiment 4 (LIVE)',
         title: 'Synthesis & Purity Assay of Acetylsalicylic Acid (Aspirin)',
         html: `
           <p><strong>Pre-Lab Overview:</strong> Salicylic acid undergoes acid-catalyzed O-acetylation with acetic anhydride to form acetylsalicylic acid (MW = 180.16 g/mol, Lit. MP = 135–136 °C).</p>
           <p><strong>Pharmaceutical Quality Control Focus:</strong> Unreacted salicylic acid retains a free phenolic –OH group that produces a violet complex with 1% FeCl₃, allowing students to assess purity before and after recrystallization.</p>
-        `
+        `,
+        liveHref: 'experiment4_aspirin_virtual_lab.html'
       },
       exp5: {
-        kicker: 'Pharmaceutical Organic Medicinal Chemistry • Experiment 5',
+        kicker: 'Pharmaceutical Organic Medicinal Chemistry • Experiment 5 (LIVE)',
         title: 'Fischer Esterification of Benzocaine (Ethyl p-Aminobenzoate)',
         html: `
           <p><strong>Pre-Lab Overview:</strong> Acid-catalyzed esterification of <em>p</em>-aminobenzoic acid (PABA) with ethanol yields benzocaine (Lit. MP = 88–90 °C), a topical ester local anesthetic that blocks voltage-gated Na⁺ channels.</p>
           <p><strong>Pharmaceutical Relevance:</strong> Explains why ester local anesthetics undergo plasma esterase hydrolysis to PABA (antagonizing sulfonamide antibacterials) and carry higher hypersensitivity potential than amide anesthetics like lidocaine.</p>
-        `
+        `,
+        liveHref: 'experiment5_benzocaine_virtual_lab.html'
       },
       exp6: {
-        kicker: 'Pharmaceutical Organic Medicinal Chemistry • Experiment 6',
+        kicker: 'Pharmaceutical Organic Medicinal Chemistry • Experiment 6 (LIVE)',
         title: 'Chemoselective N-Acetylation of p-Aminophenol to Paracetamol',
         html: `
           <p><strong>Pre-Lab Overview:</strong> Because the –NH₂ nitrogen of <em>p</em>-aminophenol is significantly more nucleophilic than the phenolic –OH oxygen in water, stoichiometric acetic anhydride selectively yields paracetamol (acetaminophen, Lit. MP = 169–171 °C).</p>
           <p><strong>Medicinal Chemistry Link:</strong> Connects directly to Experiment 3—paracetamol is the active hepatic <em>para</em>-hydroxylated metabolite of acetanilide without aniline-induced methemoglobinemia.</p>
-        `
+        `,
+        liveHref: 'experiment6_paracetamol_virtual_lab.html'
       },
       exp1: {
         kicker: 'Pharmaceutical Organic Chemistry • Experiment 1',
@@ -1476,6 +1545,7 @@
       openModal('modal-module');
     }
   </script>
+  <script src="/lab-core.js" defer></script>
   <script type="module" src="/account-client.js"></script>
 </body>
 </html>

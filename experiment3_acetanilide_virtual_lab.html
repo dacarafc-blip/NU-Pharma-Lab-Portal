@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1E3A8A" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <title>Experiment 3: Acetanilide Synthesis Virtual Lab — Department of Pharmacy</title>
+  <link rel="stylesheet" href="/lab-core.css" />
   <style>
     * { box-sizing: border-box; }
     body {
@@ -624,6 +629,35 @@
       stroke-dasharray: 8 4;
       animation: arrowDashFlow 0.9s linear infinite;
     }
+    .min-h-screen { min-height: 100vh; }
+    .bg-emerald-700 { background-color: #047857; }
+    .bg-teal-100 { background-color: #CCFBF1; }
+    .bg-teal-700 { background-color: #0F766E; }
+    .hover\:bg-teal-600:hover { background-color: #0D9488; }
+    .bg-black\/25 { background-color: rgba(0, 0, 0, 0.25); }
+    .bg-amber-950\/80 { background-color: rgba(69, 26, 3, 0.8); }
+    .border-teal-500\/50 { border-color: rgba(20, 184, 166, 0.5); }
+    .border-amber-400\/40 { border-color: rgba(251, 191, 36, 0.4); }
+    .text-amber-200 { color: #FDE68A; }
+    .text-amber-700 { color: #B45309; }
+    .text-rose-900 { color: #881337; }
+    .text-emerald-900 { color: #064E3B; }
+    .text-sky-300 { color: #7DD3FC; }
+    .p-3\.5 { padding: 0.875rem; }
+    .mb-2\.5 { margin-bottom: 0.625rem; }
+    .gap-1 { gap: 0.25rem; }
+    .gap-3\.5 { gap: 0.875rem; }
+    .items-stretch { align-items: stretch; }
+    .w-8 { width: 2rem; }
+    .h-8 { height: 2rem; }
+    .text-\[11\.5px\] { font-size: 11.5px; }
+    .font-normal { font-weight: 400; }
+    .duration-150 { transition-duration: 150ms; }
+    .duration-300 { transition-duration: 300ms; }
+    @media (min-width: 640px) {
+      .sm\:gap-2 { gap: 0.5rem; }
+      .sm\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    }
     @media print {
       body { background: #FFFFFF !important; }
       .no-print { display: none !important; }
@@ -838,9 +872,17 @@
               <!-- BENCHTOP STATIONS -->
               <!-- Station 1: Analytical Balance -->
               <g id="station-balance" class="svg-station" onclick="if (!isClickSuppressed()) handleStationClick('balance')">
-                <title>Analytical Balance (±0.0001 g) — Drag Test Tube or Filter Paper here</title>
+                <title>Analytical Balance (±0.0001 g) — Close draft shield doors to stabilize the 4th decimal</title>
                 <rect x="36" y="256" width="182" height="84" rx="10" fill="#E2E8F0" stroke="#64748B" stroke-width="1.8"/>
                 <rect x="44" y="176" width="166" height="80" rx="6" fill="#FFFFFF" fill-opacity="0.55" stroke="#94A3B8" stroke-width="1.4"/>
+                <!-- Sliding Draft-Shield Doors -->
+                <rect id="svg-bal-door-l" x="45" y="177" width="82" height="78" rx="3" fill="#BAE6FD" fill-opacity="0.22" stroke="#0284C7" stroke-width="1" pointer-events="none"/>
+                <rect id="svg-bal-door-r" x="127" y="177" width="82" height="78" rx="3" fill="#BAE6FD" fill-opacity="0.22" stroke="#0284C7" stroke-width="1" pointer-events="none"/>
+                <g id="svg-bal-shield-tag" onclick="event.stopPropagation(); toggleWs1DraftShield()" style="cursor: pointer;">
+                  <title>Click to open or close Balance Draft-Shield Doors</title>
+                  <rect id="svg-bal-shield-bg" x="148" y="179" width="58" height="15" rx="4" fill="#0F766E"/>
+                  <text id="svg-bal-shield-txt" x="177" y="189.5" text-anchor="middle" font-size="8" font-weight="800" fill="#FFFFFF">SHIELD: ON</text>
+                </g>
                 <rect x="86" y="246" width="82" height="6" rx="3" fill="#475569"/>
                 <rect x="121" y="252" width="12" height="6" fill="#64748B"/>
                 <rect x="52" y="272" width="108" height="32" rx="5" fill="#0F172A"/>
@@ -923,11 +965,25 @@
                 <text x="693" y="382" text-anchor="middle" font-size="9.5" fill="#93C5FD">0–4 °C</text>
               </g>
 
-              <!-- Station 6: Gravity Funnel & Erlenmeyer Flask -->
+              <!-- Station 6: Büchner / Gravity Funnel & Vacuum Filter Flask -->
               <g id="station-funnel" class="svg-station" onclick="if (!isClickSuppressed()) handleFunnelStationClick()">
-                <title>Gravity Funnel &amp; Erlenmeyer Flask — Place weighed filter paper here, then pour crystals</title>
+                <title>Vacuum / Gravity Funnel &amp; Filter Flask — Seat &amp; pre-wet filter paper, then pour crystals</title>
+                <!-- Vacuum side-arm & hose -->
+                <path d="M830,282 L846,282 Q858,282 858,298 L858,314" fill="none" stroke="#475569" stroke-width="3.2" stroke-linecap="round"/>
+                <g id="svg-vacuum-badge" onclick="event.stopPropagation(); toggleVacuumAspirator()" style="cursor: pointer;">
+                  <title>Click to toggle Vacuum Aspirator ON/OFF</title>
+                  <rect id="svg-vacuum-bg" x="838" y="260" width="38" height="16" rx="4" fill="#475569"/>
+                  <text id="svg-vacuum-text" x="857" y="271" text-anchor="middle" font-size="7.5" font-weight="800" fill="#E2E8F0">VAC OFF</text>
+                </g>
                 <path d="M812,268 L830,268 L848,334 A4,4 0 0,1 844,338 L798,338 A4,4 0 0,1 794,334 Z" fill="#FFFFFF" fill-opacity="0.8" stroke="#475569" stroke-width="1.6"/>
                 <path id="svg-flask-filtrate" d="M802,318 L840,318 L846,336 L796,336 Z" fill="#BAE6FD" opacity="0"/>
+                <!-- Bypassed crystal specks if paper not pre-wetted -->
+                <g id="svg-filtrate-bypass" opacity="0" pointer-events="none">
+                  <circle cx="808" cy="331" r="1.9" fill="#FFFFFF" stroke="#94A3B8" stroke-width="0.5"/>
+                  <circle cx="819" cy="333" r="2.1" fill="#FFFFFF" stroke="#94A3B8" stroke-width="0.5"/>
+                  <circle cx="829" cy="330" r="1.8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="0.5"/>
+                  <circle cx="836" cy="334" r="1.6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="0.5"/>
+                </g>
                 <polygon points="794,218 848,218 825,256 825,286 817,286 817,256" fill="#F8FAFC" fill-opacity="0.9" stroke="#334155" stroke-width="1.5"/>
                 <polygon id="svg-funnel-paper" points="798,220 844,220 821,253" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.2" opacity="0"/>
                 <path id="svg-funnel-crystals" d="M807,234 Q821,227 835,234 L821,251 Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1" opacity="0"/>
@@ -966,6 +1022,15 @@
                 <rect x="-15" y="-3" width="30" height="4" rx="2" fill="#CBD5E1" stroke="#475569" stroke-width="1.1"/>
                 <path id="svg-tube-liquid" d="M-11.5,86 L-11.5,86 A11.5,11.5 0 0,0 11.5,86 L11.5,86 Z" fill="#D97706" opacity="0"/>
                 <ellipse id="svg-tube-meniscus" cx="0" cy="86" rx="11" ry="2.2" fill="#FFFFFF" opacity="0"/>
+                <!-- Porous Boiling Chip -->
+                <polygon id="svg-boiling-chip" points="-3,92 1,90 4,94 -1,96" fill="#334155" stroke="#0F172A" stroke-width="0.7" opacity="0"/>
+                <!-- Superheating Bumping Eruption FX -->
+                <g id="svg-bump-fx" opacity="0" pointer-events="none">
+                  <circle cx="-7" cy="-10" r="3.4" fill="#E0F2FE" stroke="#0284C7" stroke-width="0.9"/>
+                  <circle cx="6" cy="-16" r="2.8" fill="#BAE6FD" stroke="#0284C7" stroke-width="0.8"/>
+                  <circle cx="0" cy="-24" r="2.3" fill="#FFFFFF" stroke="#38BDF8" stroke-width="0.8"/>
+                  <path d="M-8,4 Q0,-12 8,4" fill="none" stroke="#EF4444" stroke-width="1.8" stroke-linecap="round"/>
+                </g>
                 <g id="svg-tube-crystals" opacity="0">
                   <circle cx="-5" cy="88" r="2.6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="0.6"/>
                   <circle cx="4" cy="89" r="2.8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="0.6"/>
@@ -1089,6 +1154,7 @@
             <strong>💡 Chemistry Rationale:</strong> Taring the empty tube first eliminates systematic positive error so you weigh only pure aniline (<span class="mono">C₆H₅NH₂</span>), the limiting reagent in your stoichiometric calculation.
           </div>
           <div class="mt-2 flex flex-wrap gap-1.5">
+            <button id="btn-ws1-shield" type="button" onclick="toggleWs1DraftShield()" class="btn btn-soft-teal">🚪 Shield: Closed</button>
             <button type="button" onclick="tareBalance()" class="btn btn-outline">⚖️ Tare Balance</button>
             <button type="button" onclick="dispenseAnilineDrop(1)" class="btn btn-amber">+1 Drop Aniline</button>
             <button type="button" onclick="dispenseAnilineDrop(10 - STATE.ws1.anilineDrops)" class="btn btn-primary">Dispense 10 Drops</button>
@@ -1138,13 +1204,14 @@
             <span class="text-xs font-bold text-slate-900">Step 4: In-Situ Recrystallization (Hot Water Bath)</span>
             <span id="step-status-4" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">Pending</span>
           </div>
-          <p class="text-xs text-slate-600 mt-1">Measure a second <strong>5.0 mL distilled water</strong> in the cylinder, pour into the tube, drag tube to the <strong>Hot Water Bath</strong>, turn the <strong>Stove ON</strong>, and heat until dissolved.</p>
+          <p class="text-xs text-slate-600 mt-1">Measure <strong>5.0 mL distilled water</strong>, pour into tube, drop a <strong>Boiling Chip</strong> to prevent bumping, drag to <strong>Hot Water Bath</strong>, turn <strong>Stove ON</strong>, and heat.</p>
           <div id="rationale-step-4" class="rationale-callout hidden">
-            <strong>💡 Chemistry Rationale:</strong> Acetanilide exhibits a steep solubility curve—dissolving readily near <span class="mono">90–100 °C</span> (<span class="mono">~5.5 g/100 mL</span>) to release trapped acetic acid and unreacted aniline into the mother liquor.
+            <strong>💡 Chemistry Rationale:</strong> Acetanilide exhibits a steep solubility curve near <span class="mono">90–100 °C</span> (<span class="mono">~5.5 g/100 mL</span>). Adding a porous boiling chip provides vapor nucleation sites to prevent violent superheating ("bumping").
           </div>
           <div class="mt-2 flex flex-wrap gap-1.5">
             <button type="button" onclick="measureWaterInCylinder()" class="btn btn-outline">1. Measure 5.0 mL H₂O</button>
             <button type="button" onclick="pourCylinderIntoTube()" class="btn btn-outline">2. Pour into Tube</button>
+            <button id="btn-add-chip" type="button" onclick="addBoilingChip()" class="btn btn-outline">🪨 Add Boiling Chip</button>
             <button id="btn-stove-toggle" type="button" onclick="toggleWaterBathStove()" class="btn btn-outline">🔌 Stove: OFF</button>
             <button type="button" onclick="heatAndDissolve()" class="btn btn-amber">🔥 3. Heat &amp; Dissolve</button>
           </div>
@@ -1154,14 +1221,18 @@
         <div id="step-card-5" class="step-card">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold text-slate-900">Step 5: Two-Stage Slow Cooling (RT Stand → Ice Bath)</span>
-            <span id="step-status-5" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">Pending</span>
+            <div class="flex items-center gap-1.5">
+              <span id="ws1-tube-temp" class="text-[10px] mono font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-900">Tube: 25 °C</span>
+              <span id="step-status-5" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">Pending</span>
+            </div>
           </div>
-          <p class="text-xs text-slate-600 mt-1">Drag the hot tube to the <strong>RT Stand</strong> first to nucleate large crystals, then drag to the <strong>Ice Bath (0–4 °C)</strong> to maximize recovery.</p>
+          <p class="text-xs text-slate-600 mt-1">Cool at the <strong>RT Stand</strong> first, scratch inner glass wall with a rod to induce nucleation if supersaturated, then chill in the <strong>Ice Bath (0–4 °C)</strong>.</p>
           <div id="rationale-step-5" class="rationale-callout hidden">
-            <strong>💡 Chemistry Rationale:</strong> Cooling gradually to <span class="mono">25 °C</span> before chilling at <span class="mono">0–4 °C</span> prevents oiling-out and occlusion of impurities inside rapidly formed crystal lattices.
+            <strong>💡 Chemistry Rationale:</strong> Cooling gradually to <span class="mono">25 °C</span> before chilling at <span class="mono">0–4 °C</span> prevents oiling-out; gentle glass scratching creates microscopic seed sites that trigger clean crystal growth.
           </div>
           <div class="mt-2 flex flex-wrap gap-1.5">
             <button type="button" onclick="coolAtRoomTemp()" class="btn btn-outline">1. Cool at RT Stand</button>
+            <button id="btn-scratch-nucleate" type="button" onclick="scratchNucleateTube()" class="btn btn-outline">🥢 Scratch Wall to Nucleate</button>
             <button type="button" onclick="chillInIceBath()" class="btn btn-primary">2. Chill in Ice Bath</button>
             <button id="btn-retry-step5" type="button" onclick="retryPracticeStep(5)" class="btn btn-soft-amber hidden">↺ Retry Step (Practice)</button>
           </div>
@@ -1170,16 +1241,18 @@
         <!-- Step 6 -->
         <div id="step-card-6" class="step-card">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-900">Step 6: Gravity Filtration, Ice-Cold Rinse &amp; Drying</span>
+            <span class="text-xs font-bold text-slate-900">Step 6: Vacuum / Gravity Filtration, Ice-Cold Rinse &amp; Drying</span>
             <span id="step-status-6" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">Pending</span>
           </div>
-          <p class="text-xs text-slate-600 mt-1">Weigh empty filter paper, place it in the funnel, drag tube to pour &amp; filter, rinse with <strong>ice-cold water</strong>, dry, and weigh final product.</p>
+          <p class="text-xs text-slate-600 mt-1">Weigh filter paper, seat it in the funnel, turn <strong>Vacuum ON</strong> &amp; <strong>Pre-Wet Paper</strong> to seal edges, pour &amp; filter, rinse with <strong>ice-cold water</strong>, dry, and weigh.</p>
           <div id="rationale-step-6" class="rationale-callout hidden">
-            <strong>💡 Chemistry Rationale:</strong> Rinsing with <em>ice-cold</em> (<span class="mono">0–4 °C</span>) water washes away soluble acetic acid without redissolving your purified acetanilide crystals.
+            <strong>💡 Chemistry Rationale:</strong> Pre-wetting seated filter paper with cold solvent creates a tight capillary seal under suction so fine acetanilide needles cannot slip past the paper rim into the filtrate.
           </div>
           <div class="mt-2 flex flex-wrap gap-1.5">
             <button type="button" onclick="weighFilterPaper()" class="btn btn-outline">1. Weigh Paper</button>
             <button type="button" onclick="placePaperInFunnel()" class="btn btn-outline">2. Paper → Funnel</button>
+            <button id="btn-ws1-vacuum" type="button" onclick="toggleVacuumAspirator()" class="btn btn-outline">💨 Vacuum: OFF</button>
+            <button id="btn-prewet-paper" type="button" onclick="preWetFilterPaper()" class="btn btn-outline">💧 Pre-Wet Paper</button>
             <button type="button" onclick="triggerFunnelFiltration()" class="btn btn-primary">3. Pour &amp; Filter</button>
             <button type="button" onclick="rinseCrystals('cold')" class="btn btn-outline">4a. Ice-Cold Rinse</button>
             <button type="button" onclick="rinseCrystals('warm')" class="btn btn-outline">4b. Warm Rinse</button>
@@ -1600,6 +1673,7 @@
               </div>
             </div>
             <div class="flex flex-wrap gap-2">
+              <button id="btn-mp-pack-mode" type="button" onclick="toggleMpPackMode()" class="btn btn-soft-teal">Pack: Compact 2–3 mm</button>
               <button type="button" onclick="packCapillary()" class="btn btn-outline">1a. Pack Crystals</button>
               <button type="button" onclick="insertCapillary()" class="btn btn-primary">1b. Insert Into Block</button>
             </div>
@@ -1620,13 +1694,23 @@
                 <line x1="100" y1="18" x2="100" y2="182" stroke="#64748B" stroke-width="0.7" stroke-dasharray="3 3"/>
                 <rect x="82" y="34" width="36" height="122" rx="4" fill="#FFFFFF" fill-opacity="0.14" stroke="#CBD5E1" stroke-width="2"/>
                 <g id="mp-crystals" opacity="0">
-                  <rect x="85" y="102" width="30" height="50" rx="2" fill="#F8FAFC"/>
+                  <rect id="mp-crystal-col" x="85" y="102" width="30" height="50" rx="2" fill="#F8FAFC"/>
                   <circle cx="92" cy="112" r="3" fill="#E2E8F0"/>
                   <circle cx="106" cy="118" r="3.2" fill="#E2E8F0"/>
                   <circle cx="96" cy="130" r="2.8" fill="#E2E8F0"/>
                   <circle cx="107" cy="140" r="3" fill="#E2E8F0"/>
                 </g>
+                <!-- Stage 2 Sweating / Sintering Droplets -->
+                <g id="mp-sweat-drops" opacity="0" pointer-events="none">
+                  <circle cx="87" cy="108" r="2.1" fill="#BAE6FD" fill-opacity="0.9"/>
+                  <circle cx="112" cy="115" r="2.3" fill="#E0F2FE" fill-opacity="0.9"/>
+                  <circle cx="88" cy="126" r="1.9" fill="#7DD3FC" fill-opacity="0.9"/>
+                  <circle cx="111" cy="134" r="2.2" fill="#BAE6FD" fill-opacity="0.9"/>
+                  <circle cx="99" cy="104" r="2.4" fill="#E0F2FE" fill-opacity="0.85"/>
+                </g>
                 <rect id="mp-liquid" x="85" y="114" width="30" height="38" rx="2" fill="#7DD3FC" fill-opacity="0.65" opacity="0"/>
+                <!-- Concave Molten Meniscus Curve -->
+                <path id="mp-meniscus-curve" d="M85,114 Q100,120 115,114" fill="none" stroke="#E0F2FE" stroke-width="2" opacity="0"/>
                 <rect x="64" y="164" width="72" height="20" rx="10" fill="#020617" stroke="#334155" stroke-width="1.2"/>
                 <text id="mp-eyepiece-temp" x="100" y="178" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#34D399">25.0 °C</text>
               </svg>
@@ -1634,7 +1718,7 @@
               <div id="mp-phase-label" class="text-xs font-bold text-slate-700">Awaiting Loaded Capillary</div>
               <div id="mp-phase-bar-wrap" class="w-full max-w-xs space-y-1">
                 <div class="flex justify-between text-[10px] font-bold text-slate-500">
-                  <span>Solid</span><span>Softening</span><span>Molten</span>
+                  <span>Dry</span><span>Sweating</span><span>Meniscus</span><span>Molten</span>
                 </div>
                 <div class="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
                   <div id="mp-phase-bar" class="h-full bg-teal-600 transition-all duration-150" style="width: 0%;"></div>
@@ -1652,6 +1736,7 @@
                 <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">BLOCK TEMPERATURE</div>
                 <div id="mp-temp-readout" class="mono text-xl font-extrabold text-teal-300 my-1">25.0 °C</div>
                 <div id="mp-ramp-status" class="text-xs text-slate-400">Ramp Rate: 0 °C/min (Paused)</div>
+                <div id="mp-lag-badge" class="hidden mt-1.5 px-2 py-0.5 rounded bg-amber-950 text-amber-100 border border-amber-700 text-[10px] font-bold">⚠ Thermal Lag: +0.0 °C (Ramp Too Fast)</div>
               </div>
 
               <div class="rounded-xl bg-slate-50 border border-slate-200 p-3">
@@ -2201,10 +2286,13 @@
           warmRinseLoss: false,
           fumeHoodViolation: false,
           rapidMpOvershoot: false,
-          nitrationOverheated: false
+          nitrationOverheated: false,
+          bumpingLoss: false,
+          filterBypassLoss: false
         },
         ws1: {
           tubeLocation: 'rack',
+          shieldClosed: true,
           balanceTared: false,
           balanceReading: 0,
           anilineDrops: 0,
@@ -2215,14 +2303,19 @@
           stirring: false,
           stirComplete: false,
           water2Added: false,
+          boilingChipAdded: false,
           stoveOn: false,
           bathTemp: 25,
+          tubeTemp: 25,
           dissolving: false,
           recrystallized: false,
           cooledRT: false,
+          scratchedNucleation: false,
           chilledIce: false,
           filterLocation: 'box',
           filterPaperWeighed: false,
+          vacuumOn: false,
+          paperPreWetted: false,
           filtered: false,
           rinsed: null,
           dried: false,
@@ -2243,6 +2336,7 @@
           checks: { 1: '', 2: '', 3: '', 4: '' }
         },
         ws3: {
+          packMode: 'compact',
           packed: false,
           inserted: false,
           heating: false,
@@ -2592,6 +2686,9 @@
       let ratio = STATE.session.baseYieldRatio;
       if (STATE.consequences.skippedIceBath) ratio *= 0.84;
       if (STATE.consequences.warmRinseLoss) ratio *= 0.88;
+      if (STATE.consequences.bumpingLoss) ratio *= 0.95;
+      if (STATE.consequences.filterBypassLoss) ratio *= 0.94;
+      if (STATE.ws1.scratchedNucleation) ratio = Math.min(0.95, ratio * 1.03);
       if (!STATE.ws1.recrystallized) ratio *= 1.06;
       return Number((theo * ratio).toFixed(4));
     }
@@ -2633,6 +2730,14 @@
         el.setAttribute('transform', rot === 0 && scale === 1
           ? `translate(${x.toFixed(1)}, ${y.toFixed(1)})`
           : `translate(${x.toFixed(1)}, ${y.toFixed(1)}) translate(0, 50) rotate(${rot.toFixed(1)}) scale(${scale.toFixed(3)}) translate(0, -50)`);
+      }
+      // Tilt-responsive liquid meniscus slosh inside tube
+      const men = document.getElementById('svg-tube-meniscus');
+      const liq = document.getElementById('svg-tube-liquid');
+      if (men && liq) {
+        const clampedSkew = Math.max(-18, Math.min(18, -rot * 0.45));
+        men.setAttribute('transform', Math.abs(rot) > 0.5 ? `skewY(${clampedSkew.toFixed(1)})` : '');
+        liq.setAttribute('transform', Math.abs(rot) > 0.5 ? `skewY(${(clampedSkew * 0.35).toFixed(1)})` : '');
       }
       if (sh) {
         const lift = Math.max(0, 238 - y);
@@ -3255,8 +3360,42 @@
       saveSessionToStorage();
     }
 
+    let ws1BalanceJitterId = null;
+    function startWs1BalancePhysicsLoop() {
+      if (ws1BalanceJitterId) return;
+      ws1BalanceJitterId = setInterval(() => {
+        if (!STATE || !STATE.ws1) return;
+        const w = STATE.ws1;
+        const lcd = document.getElementById('svg-balance-lcd');
+        if (!lcd) return;
+        const base = Number(w.balanceReading || 0);
+        if (w.shieldClosed === false) {
+          const jitter = (Math.random() - 0.5) * 0.0008;
+          lcd.textContent = `${Math.max(0, base + jitter).toFixed(4)} g~`;
+        } else {
+          lcd.textContent = `${base.toFixed(4)} g`;
+        }
+      }, 550);
+    }
+
+    function toggleWs1DraftShield() {
+      const w = STATE.ws1;
+      w.shieldClosed = !(w.shieldClosed !== false);
+      playSound('place');
+      showToast(w.shieldClosed
+        ? '🚪 Balance draft-shield doors <strong>CLOSED</strong> — 4th decimal stabilized.'
+        : '🚪 Balance draft-shield doors <strong>OPEN</strong> — air drafts destabilize the 4th decimal place!', w.shieldClosed ? 'ok' : 'warn');
+      renderWS1();
+      saveSessionToStorage();
+    }
+
     function tareBalance() {
       const w = STATE.ws1;
+      if (w.shieldClosed === false) {
+        playSound('alert');
+        showToast('🚪 <strong>Draft-Shield Open:</strong> Close the analytical balance doors before taring so the 4th decimal stabilizes!', 'warn');
+        return;
+      }
       if (w.tubeLocation !== 'balance' && w.filterLocation !== 'balance') {
         w.tubeLocation = 'balance';
         syncTubePosition('balance');
@@ -3393,6 +3532,18 @@
       }, 150);
     }
 
+    function addBoilingChip() {
+      const w = STATE.ws1;
+      if (!w.stirComplete) { showToast('Complete Step 3 stirring before preparing for hot recrystallization.', 'warn'); return; }
+      if (w.boilingChipAdded) { showToast('Boiling chip is already seated at the bottom of the test tube.', 'info'); return; }
+      w.boilingChipAdded = true;
+      playSound('drop');
+      logAuditEvent('Added porous ceramic boiling chip prior to hot water bath heating.');
+      showToast('🪨 <strong>Boiling Chip Added:</strong> Porous stone provides smooth ebullition sites to prevent bumping!', 'ok');
+      renderWS1();
+      saveSessionToStorage();
+    }
+
     function heatAndDissolve() {
       const w = STATE.ws1;
       if (!w.stirComplete) { showToast('Complete Step 3 stirring first.', 'warn'); return; }
@@ -3402,13 +3553,38 @@
       if (w.dissolving || w.recrystallized) return;
       w.dissolving = true;
       w.bathTemp = 92;
+      w.tubeTemp = 92;
+
+      if (!w.boilingChipAdded) {
+        // Superheating bumping eruption & safety deduction
+        const bumpFx = document.getElementById('svg-bump-fx');
+        if (bumpFx) bumpFx.setAttribute('opacity', '1');
+        playSound('alert');
+        if (!STATE.consequences.bumpingLoss) {
+          STATE.consequences.bumpingLoss = true;
+          deductSafety(5, 'Heated hot recrystallization mixture without a boiling chip — superheating bumping splashed product (-5% yield).');
+        }
+        showToast('💥 <strong>Superheating Bumping (-5% Safety):</strong> No boiling chip added! Violent vapor eruption splashed ~5% product.', 'error');
+        let shakes = 0;
+        const basePos = TUBE_STATION_COORDS.hotbath;
+        const bumpIv = setInterval(() => {
+          shakes++;
+          setTubeTransform(basePos[0] + (shakes % 2 === 0 ? -3 : 3), basePos[1] - (shakes % 2 === 0 ? 5 : 0), shakes % 2 === 0 ? -4 : 4, 1);
+          if (shakes >= 7) {
+            clearInterval(bumpIv);
+            setTubeTransform(basePos[0], basePos[1], 0, 1);
+            if (bumpFx) bumpFx.setAttribute('opacity', '0');
+          }
+        }, 90);
+      }
+
       renderWS1();
       setTimeout(() => {
         w.dissolving = false;
         w.recrystallized = true;
         playSound('chime');
         logAuditEvent('Dissolved crude acetanilide in hot water bath (92 °C).');
-        showToast('Crude acetanilide completely dissolved into a clear hot solution!', 'ok');
+        showToast('Crude acetanilide completely dissolved into a clear hot solution (92 °C)!', 'ok');
         renderWS1();
         saveSessionToStorage();
       }, 1100);
@@ -3419,12 +3595,37 @@
       if (!w.recrystallized) { showToast('Dissolve the crude solid in the Hot Water Bath first.', 'warn'); return; }
       w.tubeLocation = 'rtstand';
       w.cooledRT = true;
+      w.tubeTemp = 25;
       syncTubePosition('rtstand');
       playSound('place');
       logAuditEvent('Cooled hot solution gradually at Room-Temperature Stand (25 °C).');
-      showToast('Cooled to room temperature (25 °C) — crystal nuclei forming. Now drag to the <strong>Ice Bath</strong>.', 'ok');
+      showToast('Cooled to room temperature (25 °C). Try <strong>Scratch Wall to Nucleate</strong> or chill in the <strong>Ice Bath</strong>.', 'ok');
       renderWS1();
       saveSessionToStorage();
+    }
+
+    function scratchNucleateTube() {
+      const w = STATE.ws1;
+      if (!w.recrystallized) { showToast('Dissolve the crude solid in the Hot Water Bath first.', 'warn'); return; }
+      if (!w.cooledRT && !w.chilledIce) { showToast('Cool the hot solution at the RT Stand before scratching to induce nucleation.', 'warn'); return; }
+      if (w.scratchedNucleation) { showToast('Crystal nucleation has already been triggered along the glass wall.', 'info'); return; }
+      const rod = document.getElementById('svg-stir-rod');
+      if (rod) rod.setAttribute('opacity', '1');
+      let tick = 0;
+      const iv = setInterval(() => {
+        tick++;
+        if (rod) rod.setAttribute('transform', `translate(${tick % 2 === 0 ? -6 : -3}, ${(tick % 2 === 0 ? -4 : 2)})`);
+        if (tick >= 6) {
+          clearInterval(iv);
+          if (rod) { rod.setAttribute('opacity', '0'); rod.setAttribute('transform', ''); }
+          w.scratchedNucleation = true;
+          playSound('chime');
+          logAuditEvent('Scratched inner glass wall with stir rod to initiate clean crystal nucleation (+3% recovery).');
+          showToast('🥢 <strong>Nucleation Triggered (+3% Yield):</strong> Glass-wall seed sites sparked rapid, pure needle crystallization!', 'ok');
+          renderWS1();
+          saveSessionToStorage();
+        }
+      }, 110);
     }
 
     function chillInIceBath() {
@@ -3435,11 +3636,12 @@
         deductProcedural(8, 'Shock-cooled hot solution directly in ice bath without cooling to room temperature first.');
         showToast('<strong>Thermal Shock (-8%):</strong> Always cool to room temperature before placing in the Ice Bath.', 'warn');
       } else {
-        logAuditEvent('Chilled mixture in Ice Bath (0–4 °C) for complete crystallization.');
-        showToast('Chilled in Ice Bath (0–4 °C) — pure white needle crystals crystallized!', 'ok');
+        logAuditEvent('Chilled mixture in Ice Bath (2 °C) for complete crystallization.');
+        showToast('Chilled in Ice Bath (2 °C) — pure white needle crystals crystallized!', 'ok');
       }
       w.tubeLocation = 'icebath';
       w.chilledIce = true;
+      w.tubeTemp = 2;
       syncTubePosition('icebath');
       playSound('chime');
       renderWS1();
@@ -3453,6 +3655,8 @@
         STATE.consequences.skippedIceBath = false;
         w.cooledRT = false;
         w.chilledIce = false;
+        w.scratchedNucleation = false;
+        w.tubeTemp = 92;
         w.tubeLocation = 'hotbath';
         syncTubePosition('hotbath');
         showToast('<strong>Practice Recovery:</strong> Returned tube to Hot Water Bath so you can practice RT Stand → Ice Bath cooling.', 'info');
@@ -3499,7 +3703,30 @@
       w.filterLocation = 'funnel';
       w.balanceReading = 0;
       playSound('place');
-      showToast('Filter paper seated in the gravity funnel. Drag the test tube over the funnel to pour &amp; filter.', 'ok');
+      showToast('Filter paper placed in funnel. Turn <strong>Vacuum ON</strong> and click <strong>Pre-Wet Paper</strong> to seal edges before pouring!', 'ok');
+      renderWS1();
+      saveSessionToStorage();
+    }
+
+    function toggleVacuumAspirator() {
+      const w = STATE.ws1;
+      w.vacuumOn = !w.vacuumOn;
+      playSound('place');
+      showToast(w.vacuumOn
+        ? '💨 <strong>Vacuum Aspirator ON:</strong> Suction pulls filter paper flat and accelerates filtration.'
+        : '💨 Vacuum Aspirator switched <strong>OFF</strong> (Gravity filtration mode).', w.vacuumOn ? 'ok' : 'info');
+      renderWS1();
+      saveSessionToStorage();
+    }
+
+    function preWetFilterPaper() {
+      const w = STATE.ws1;
+      if (w.filterLocation !== 'funnel') { showToast('Place the weighed filter paper inside the funnel first!', 'warn'); return; }
+      if (w.paperPreWetted) { showToast('Filter paper is already pre-wetted and sealed tightly.', 'info'); return; }
+      w.paperPreWetted = true;
+      playSound('drop');
+      logAuditEvent('Pre-wetted seated filter paper with ice-cold distilled water to seal edges.');
+      showToast('💧 <strong>Filter Paper Pre-Wetted &amp; Seated:</strong> Capillary seal prevents crystals from bypassing into the filtrate!', 'ok');
       renderWS1();
       saveSessionToStorage();
     }
@@ -3515,9 +3742,18 @@
     function filterProduct() {
       const w = STATE.ws1;
       w.filtered = true;
-      playSound('chime');
-      logAuditEvent('Filtered acetanilide crystal slurry through gravity funnel.');
-      showToast('Crystals collected on filter paper! Rinse with <strong>ice-cold distilled water</strong> next.', 'ok');
+      if (!w.paperPreWetted) {
+        if (!STATE.consequences.filterBypassLoss) {
+          STATE.consequences.filterBypassLoss = true;
+          deductProcedural(4, 'Filtered slurry onto dry unseated filter paper — fine crystals slipped past the rim into the filtrate (-6% yield).');
+        }
+        playSound('alert');
+        showToast('⚠️ <strong>Filter Bypass (-4% Procedural, -6% Yield):</strong> Paper was not pre-wetted! Fine crystal specks slipped into the filtrate.', 'warn');
+      } else {
+        playSound('chime');
+        logAuditEvent(`Filtered acetanilide slurry cleanly through pre-wetted seated paper (${w.vacuumOn ? 'Vacuum-assisted' : 'Gravity'}).`);
+        showToast('Crystals collected cleanly on sealed filter paper! Rinse with <strong>ice-cold distilled water</strong> next.', 'ok');
+      }
       renderWS1();
       saveSessionToStorage();
     }
@@ -3594,7 +3830,62 @@
       document.getElementById('svg-aniline-counter').textContent = `${w.anilineDrops}/10 drops`;
       document.getElementById('svg-water-counter').textContent = `${w.water2Added ? 10 : (w.water1Added ? 5 : 0)} mL in tube`;
       document.getElementById('svg-anhydride-counter').textContent = `${w.anhydrideDrops}/20 drops`;
-      document.getElementById('svg-balance-lcd').textContent = `${Number(w.balanceReading || 0).toFixed(4)} g`;
+      document.getElementById('svg-balance-lcd').textContent = w.shieldClosed === false
+        ? `${Number(w.balanceReading || 0).toFixed(4)} g~`
+        : `${Number(w.balanceReading || 0).toFixed(4)} g`;
+
+      // Draft-Shield Doors & Step 1 Shield Button
+      const shieldClosed = w.shieldClosed !== false;
+      const doorL = document.getElementById('svg-bal-door-l');
+      const doorR = document.getElementById('svg-bal-door-r');
+      const shieldBg = document.getElementById('svg-bal-shield-bg');
+      const shieldTxt = document.getElementById('svg-bal-shield-txt');
+      const btnShield = document.getElementById('btn-ws1-shield');
+      if (doorL) doorL.setAttribute('width', shieldClosed ? '82' : '22');
+      if (doorR) { doorR.setAttribute('x', shieldClosed ? '127' : '187'); doorR.setAttribute('width', shieldClosed ? '82' : '22'); }
+      if (shieldBg) shieldBg.setAttribute('fill', shieldClosed ? '#0F766E' : '#B45309');
+      if (shieldTxt) shieldTxt.textContent = shieldClosed ? 'SHIELD: ON' : 'OPEN ~';
+      if (btnShield) {
+        btnShield.textContent = shieldClosed ? '🚪 Shield: Closed' : '🚪 Shield: Open (~)';
+        btnShield.className = shieldClosed ? 'btn btn-soft-teal' : 'btn btn-soft-amber';
+      }
+
+      // Boiling Chip, Tube Temp & Scratch Button
+      const chipSvg = document.getElementById('svg-boiling-chip');
+      if (chipSvg) chipSvg.setAttribute('opacity', w.boilingChipAdded && !w.filtered ? '1' : '0');
+      const btnChip = document.getElementById('btn-add-chip');
+      if (btnChip) {
+        btnChip.textContent = w.boilingChipAdded ? '🪨 Boiling Chip ✓' : '🪨 Add Boiling Chip';
+        btnChip.className = w.boilingChipAdded ? 'btn btn-soft-teal' : 'btn btn-outline';
+      }
+      const tubeTempEl = document.getElementById('ws1-tube-temp');
+      if (tubeTempEl) {
+        const tVal = w.tubeTemp !== undefined ? w.tubeTemp : (w.chilledIce ? 2 : (w.recrystallized && !w.cooledRT ? 92 : 25));
+        tubeTempEl.textContent = `Tube: ${tVal} °C`;
+      }
+      const btnScratch = document.getElementById('btn-scratch-nucleate');
+      if (btnScratch) {
+        btnScratch.textContent = w.scratchedNucleation ? '🥢 Nucleated ✓' : '🥢 Scratch Wall to Nucleate';
+        btnScratch.className = w.scratchedNucleation ? 'btn btn-soft-teal' : 'btn btn-outline';
+      }
+
+      // Vacuum Aspirator & Pre-Wet Paper UI
+      const vacBg = document.getElementById('svg-vacuum-bg');
+      const vacTxt = document.getElementById('svg-vacuum-text');
+      const btnVac = document.getElementById('btn-ws1-vacuum');
+      const btnPrewet = document.getElementById('btn-prewet-paper');
+      const bypassFx = document.getElementById('svg-filtrate-bypass');
+      if (vacBg) vacBg.setAttribute('fill', w.vacuumOn ? '#0D9488' : '#475569');
+      if (vacTxt) vacTxt.textContent = w.vacuumOn ? 'VAC ON' : 'VAC OFF';
+      if (btnVac) {
+        btnVac.textContent = w.vacuumOn ? '💨 Vacuum: ON' : '💨 Vacuum: OFF';
+        btnVac.className = w.vacuumOn ? 'btn btn-soft-teal' : 'btn btn-outline';
+      }
+      if (btnPrewet) {
+        btnPrewet.textContent = w.paperPreWetted ? '💧 Paper Sealed ✓' : '💧 Pre-Wet Paper';
+        btnPrewet.className = w.paperPreWetted ? 'btn btn-soft-teal' : 'btn btn-outline';
+      }
+      if (bypassFx) bypassFx.setAttribute('opacity', (w.filtered && STATE.consequences.filterBypassLoss) ? '1' : '0');
 
       // Stove UI
       const temp = Math.round(w.bathTemp || 25);
@@ -3651,7 +3942,7 @@
           men.setAttribute('opacity', '0');
         }
       }
-      const showCrystals = !w.filtered && ((w.stirComplete && !w.recrystallized) || w.chilledIce);
+      const showCrystals = !w.filtered && ((w.stirComplete && !w.recrystallized) || w.chilledIce || w.scratchedNucleation);
       if (cryst) cryst.setAttribute('opacity', showCrystals ? '1' : '0');
       if (bub && !waterPourState.active) bub.setAttribute('opacity', (w.stirring || w.dissolving) ? '1' : '0');
 
@@ -3663,7 +3954,10 @@
       const dryPaper = document.getElementById('svg-drying-paper');
       if (balFilter) balFilter.setAttribute('opacity', w.filterLocation === 'balance' ? '1' : '0');
       if (balCryst) balCryst.setAttribute('opacity', (w.filterLocation === 'balance' && w.productWeighed) ? '1' : '0');
-      if (funPaper) funPaper.setAttribute('opacity', w.filterLocation === 'funnel' ? '1' : '0');
+      if (funPaper) {
+        funPaper.setAttribute('opacity', w.filterLocation === 'funnel' ? '1' : '0');
+        funPaper.setAttribute('fill', w.paperPreWetted ? '#E0F2FE' : '#FFFFFF');
+      }
       if (funCryst) funCryst.setAttribute('opacity', (w.filterLocation === 'funnel' && w.filtered) ? '1' : '0');
       if (dryPaper) dryPaper.setAttribute('opacity', w.filterLocation === 'drying' ? '1' : '0');
 
@@ -4288,26 +4582,59 @@
 
     function getEffectiveMpWindow() {
       const hasImpurity = STATE.consequences.skippedIceBath || STATE.consequences.warmRinseLoss || !STATE.ws1.recrystallized;
-      if (hasImpurity) {
-        return { start: Number((STATE.session.trueMpStart - 8.5).toFixed(1)), end: Number((STATE.session.trueMpEnd - 4.8).toFixed(1)) };
+      const isLoose = STATE.ws3.packMode === 'loose';
+      const baseStart = hasImpurity ? STATE.session.trueMpStart - 8.5 : STATE.session.trueMpStart;
+      const baseEnd = hasImpurity ? STATE.session.trueMpEnd - 4.8 : STATE.session.trueMpEnd;
+      return {
+        start: Number(baseStart.toFixed(1)),
+        end: Number((baseEnd + (isLoose ? 2.8 : 0)).toFixed(1))
+      };
+    }
+
+    function toggleMpPackMode() {
+      STATE.ws3.packMode = STATE.ws3.packMode === 'loose' ? 'compact' : 'loose';
+      const isLoose = STATE.ws3.packMode === 'loose';
+      const btn = document.getElementById('btn-mp-pack-mode');
+      if (btn) {
+        btn.textContent = isLoose ? 'Pack: Overpacked 8 mm' : 'Pack: Compact 2–3 mm';
+        btn.className = isLoose ? 'btn btn-soft-amber' : 'btn btn-soft-teal';
       }
-      return { start: STATE.session.trueMpStart, end: STATE.session.trueMpEnd };
+      const col = document.getElementById('mp-crystal-col');
+      if (col) {
+        col.setAttribute('y', isLoose ? '78' : '102');
+        col.setAttribute('height', isLoose ? '74' : '50');
+      }
+      playSound('place');
+      showToast(isLoose
+        ? '⚠️ <strong>Overpacked Capillary (8 mm):</strong> Uneven heat conduction will artificially broaden the melting range (+2.8 °C).'
+        : '✓ <strong>Compact Capillary (2–3 mm, tapped 3×):</strong> Optimal thermal contact for a sharp melting range.', isLoose ? 'warn' : 'ok');
+      saveSessionToStorage();
     }
 
     function packCapillary() {
       STATE.ws3.packed = true;
+      const isLoose = STATE.ws3.packMode === 'loose';
+      const col = document.getElementById('mp-crystal-col');
+      if (col) {
+        col.setAttribute('y', isLoose ? '78' : '102');
+        col.setAttribute('height', isLoose ? '74' : '50');
+      }
       document.getElementById('mp-crystals').setAttribute('opacity', '1');
+      document.getElementById('mp-sweat-drops')?.setAttribute('opacity', '0');
       document.getElementById('mp-liquid').setAttribute('opacity', '0');
-      document.getElementById('mp-phase-label').textContent = 'Packed with Dry Acetanilide';
-      document.getElementById('mp-capillary-pill').textContent = 'Capillary: Packed (2–3 mm)';
+      document.getElementById('mp-meniscus-curve')?.setAttribute('opacity', '0');
+      document.getElementById('mp-phase-label').textContent = isLoose ? 'Packed Loosely (8 mm — Broad Range Risk)' : 'Packed Compactly (2–3 mm Dry Acetanilide)';
+      document.getElementById('mp-capillary-pill').textContent = isLoose ? 'Capillary: Overpacked (8 mm)' : 'Capillary: Compact (2–3 mm)';
       playSound('place');
-      showToast('Capillary tube packed with 2–3 mm dry acetanilide crystals.', 'ok');
+      showToast(isLoose
+        ? 'Capillary overpacked to 8 mm — uneven heating will broaden observed melting range.'
+        : 'Capillary tube packed compactly with 2–3 mm dry acetanilide crystals.', isLoose ? 'warn' : 'ok');
     }
 
     function insertCapillary() {
       if (!STATE.ws3.packed) { showToast('Pack the capillary tube with dry crystals first.', 'warn'); return; }
       STATE.ws3.inserted = true;
-      document.getElementById('mp-phase-label').textContent = 'Inserted in Block • Ready';
+      document.getElementById('mp-phase-label').textContent = 'Inserted in Block • Stage 1: Dry Crystalline';
       document.getElementById('mp-capillary-pill').textContent = 'Capillary: Inserted';
       playSound('place');
       showToast('Capillary inserted into heating block. Set rate to 1–2 °C/min near 113 °C.', 'ok');
@@ -4322,7 +4649,10 @@
       STATE.ws3.history = [25.0];
       updateMpTempDisplay(25.0);
       document.getElementById('mp-crystals').setAttribute('opacity', '0');
+      document.getElementById('mp-sweat-drops')?.setAttribute('opacity', '0');
       document.getElementById('mp-liquid').setAttribute('opacity', '0');
+      document.getElementById('mp-meniscus-curve')?.setAttribute('opacity', '0');
+      document.getElementById('mp-lag-badge')?.classList.add('hidden');
       document.getElementById('mp-phase-bar').style.width = '0%';
       document.getElementById('mp-dot-start').setAttribute('opacity', '0');
       document.getElementById('mp-dot-end').setAttribute('opacity', '0');
@@ -4337,12 +4667,18 @@
       const r1 = document.getElementById('mp-temp-readout');
       const r2 = document.getElementById('mp-eyepiece-temp');
       const st = document.getElementById('mp-ramp-status');
+      const lagBadge = document.getElementById('mp-lag-badge');
       if (r1) r1.textContent = str;
       if (r2) r2.textContent = str;
       if (st) {
         st.textContent = STATE.ws3.heating
           ? `Ramp Rate: ${STATE.ws3.rate.toFixed(1)} °C/min (Heating)`
           : `Ramp Rate: 0 °C/min (Paused)`;
+      }
+      if (lagBadge) {
+        const lag = STATE.ws3.heating && STATE.ws3.rate > 3 ? (STATE.ws3.rate - 3) * 0.28 : 0;
+        lagBadge.classList.toggle('hidden', lag <= 0);
+        if (lag > 0) lagBadge.textContent = `⚠ Thermal Lag: +${lag.toFixed(1)} °C (Block leads sample)`;
       }
     }
 
@@ -4425,20 +4761,46 @@
         renderMpCurve();
         updateMpTempDisplay(m.currentTemp);
         const win = getEffectiveMpWindow();
-        if (m.currentTemp >= win.start && m.currentTemp < win.end) {
-          document.getElementById('mp-crystals').setAttribute('opacity', '0.55');
-          document.getElementById('mp-liquid').setAttribute('opacity', '0.6');
-          document.getElementById('mp-phase-bar').style.width = '55%';
-          document.getElementById('mp-phase-label').textContent = 'Softening / Meniscus Forming!';
-        } else if (m.currentTemp >= win.end) {
+        const lag = m.rate > 3 ? (m.rate - 3) * 0.28 : 0;
+        const sampleTemp = m.currentTemp - lag;
+        const sweatEl = document.getElementById('mp-sweat-drops');
+        const menCurve = document.getElementById('mp-meniscus-curve');
+
+        if (sampleTemp >= win.end) {
+          // Stage 4: Completely Molten
           document.getElementById('mp-crystals').setAttribute('opacity', '0');
+          if (sweatEl) sweatEl.setAttribute('opacity', '0');
           document.getElementById('mp-liquid').setAttribute('opacity', '1');
+          if (menCurve) menCurve.setAttribute('opacity', '1');
           document.getElementById('mp-phase-bar').style.width = '100%';
-          document.getElementById('mp-phase-label').textContent = 'Completely Molten (Clear Liquid)';
+          document.getElementById('mp-phase-label').textContent = 'Stage 4: Completely Molten — Mark Complete (C)!';
+        } else if (sampleTemp >= win.start) {
+          // Stage 3: Meniscus Collapse (True Melting Onset)
+          document.getElementById('mp-crystals').setAttribute('opacity', '0.45');
+          if (sweatEl) sweatEl.setAttribute('opacity', '0.6');
+          document.getElementById('mp-liquid').setAttribute('opacity', '0.72');
+          if (menCurve) menCurve.setAttribute('opacity', '1');
+          document.getElementById('mp-phase-bar').style.width = '72%';
+          document.getElementById('mp-phase-label').textContent = 'Stage 3: Meniscus Collapse — Mark Start (S)!';
+        } else if (sampleTemp >= win.start - 1.4) {
+          // Stage 2: Sweating / Sintering (Pre-Onset)
+          document.getElementById('mp-crystals').setAttribute('opacity', '0.88');
+          if (sweatEl) sweatEl.setAttribute('opacity', '0.95');
+          document.getElementById('mp-liquid').setAttribute('opacity', '0.18');
+          if (menCurve) menCurve.setAttribute('opacity', '0');
+          document.getElementById('mp-phase-bar').style.width = '42%';
+          document.getElementById('mp-phase-label').textContent = 'Stage 2: Sweating / Sintering (Pre-Onset)';
         } else {
-          const pct = Math.min(35, Math.max(0, ((m.currentTemp - 25) / (win.start - 25)) * 35));
+          // Stage 1: Dry Crystalline
+          document.getElementById('mp-crystals').setAttribute('opacity', '1');
+          if (sweatEl) sweatEl.setAttribute('opacity', '0');
+          document.getElementById('mp-liquid').setAttribute('opacity', '0');
+          if (menCurve) menCurve.setAttribute('opacity', '0');
+          const pct = Math.min(26, Math.max(0, ((sampleTemp - 25) / Math.max(1, win.start - 26.4)) * 26));
           document.getElementById('mp-phase-bar').style.width = `${pct.toFixed(0)}%`;
+          document.getElementById('mp-phase-label').textContent = 'Stage 1: Dry Crystalline Solid';
         }
+
         if (m.currentTemp >= 135) {
           clearInterval(m.timerId);
           m.heating = false;
@@ -4464,6 +4826,9 @@
       if (m.rate > 4 && !STATE.consequences.rapidMpOvershoot) {
         STATE.consequences.rapidMpOvershoot = true;
         deductProcedural(5, `Logged melting point while heating rapidly at ${m.rate.toFixed(1)} °C/min (thermal lag overshoot).`);
+      }
+      if (m.packMode === 'loose') {
+        deductProcedural(3, 'Measured melting point using an overpacked 8 mm capillary (broadened range).');
       }
       playSound('place');
       logAuditEvent(`Recorded melting onset temperature: ${m.loggedStart.toFixed(1)} °C.`);
@@ -5283,6 +5648,7 @@
       setHeatingRate(STATE.ws3.rate || 2, false);
       renderMpCurve();
       updateMpSummary();
+      startWs1BalancePhysicsLoop();
       updateGlobalProgress();
 
       window.addEventListener('keydown', ev => {
@@ -5336,12 +5702,33 @@
           safetyScore: m.safetyScore,
           overallScore: m.overallScore,
           elapsedSeconds: Math.round(STATE.gradedElapsedSec || 0),
+          deductions: (STATE.deductions || []).slice(0, 10),
           sectionSummary: {
             ws1Steps: `${m.ws1Count}/7`,
             ws2Tests: `${m.ws2Count}/4`,
             meltingPointLogged: m.mpDone,
             reportFields: `${m.repFields}/6`,
             gradedFinalized: Boolean(STATE.gradedFinalized)
+          },
+          stateSnapshot: {
+            activeTab: STATE.activeTab,
+            mode: STATE.mode,
+            anilineWeighed: Boolean(STATE.ws1.anilineWeighed),
+            water1Added: Boolean(STATE.ws1.water1Added),
+            anhydrideDrops: STATE.ws1.anhydrideDrops || 0,
+            stirComplete: Boolean(STATE.ws1.stirComplete),
+            recrystallized: Boolean(STATE.ws1.recrystallized),
+            chilledIce: Boolean(STATE.ws1.chilledIce),
+            filtered: Boolean(STATE.ws1.filtered),
+            productWeighed: Boolean(STATE.ws1.productWeighed),
+            t1Done: Boolean(STATE.ws2.t1Done),
+            t2Done: Boolean(STATE.ws2.t2Done),
+            t3Done: Boolean(STATE.ws2.t3Done),
+            t4Step: STATE.ws2.t4Step || 0,
+            mpStart: STATE.ws3.loggedStart ?? -1,
+            mpEnd: STATE.ws3.loggedEnd ?? -1,
+            proceduralScore: m.proceduralScore,
+            safetyScore: m.safetyScore
           }
         });
         if (res.ok) {
@@ -5386,8 +5773,83 @@
           if (attach() || tries > 30) clearInterval(timer);
         }, 200);
       }
+
+      if (window.NULabCore) {
+        STATE.deductions = STATE.deductions || [];
+        window.NULabCore.mountLabSuite({
+          experimentId: 'exp3_acetanilide',
+          shortTitle: 'Experiment 3 (Acetanilide)',
+          title: 'Experiment 3: Synthesis, Recrystallization & Characterization of Acetanilide',
+          benchSvgSelector: '#ws1-bench-svg',
+          sdsSummary: 'Aniline (toxic aromatic amine, skin/inhalation methemoglobinemia hazard). Acetic Anhydride (PDEA controlled precursor). Chloroform & conc. HNO₃/H₂SO₄ (Fume Hood mandatory).',
+          preQuiz: [
+            { q: 'Why does aniline react rapidly with acetic anhydride in aqueous medium without a strong acid catalyst?', options: ['Aniline’s lone pair on –NH₂ is strongly nucleophilic toward the activated anhydride carbonyl', 'Water catalyzes amide hydrolysis immediately', 'Acetic anhydride is unreactive toward water', 'Aniline is insoluble in acids'], answer: 0, rationale: 'Aniline acts as a much stronger nucleophile than water, rapidly forming the amide bond.' },
+            { q: 'What is the purpose of the Carbylamine Test (CHCl₃ + alcoholic KOH) on recrystallized acetanilide?', options: ['To confirm presence of a phenol', 'To confirm ABSENCE of toxic unreacted primary amine (aniline) impurity', 'To nitrate the benzene ring', 'To determine melting point'], answer: 1, rationale: 'Primary amines form foul-smelling phenyl isocyanide; pure acetanilide (an amide) gives a negative (odorless) test.' },
+            { q: 'Why must nitration of acetanilide with conc. HNO₃/H₂SO₄ be kept in an ice bath (0–10 °C)?', options: ['To prevent dinitration, oxidation, and brown NO₂ tar formation', 'Nitration stops above 20 °C', 'Acetanilide freezes at 10 °C', 'H₂SO₄ boils at 15 °C'], answer: 0, rationale: 'Exothermic nitration requires cooling to selectively produce pale-yellow p-nitroacetanilide.' },
+            { q: 'What is the literature USP melting point range of pure Acetanilide?', options: ['88–90 °C', '113–115 °C', '135–136 °C', '169–171 °C'], answer: 1, rationale: 'Pure acetanilide melts sharply at 113–115 °C.' }
+          ],
+          wasteItems: [
+            { id: 'carbylamine_chcl3', label: 'Carbylamine Test Residue (CHCl₃ / Alcoholic KOH)', hint: 'Contains chlorinated solvent chloroform.', correctBin: 'halogenated' },
+            { id: 'nitration_acid', label: 'Nitration Mixture (HNO₃ / H₂SO₄ / H₂O) & Acidic Filtrate', hint: 'Corrosive acidic aqueous waste.', correctBin: 'aqueous_acid_base' },
+            { id: 'bromine_aq', label: 'Bromine Water & FeCl₃ Qualitative Test Vials', hint: 'Aqueous inorganic/halogenated test solutions.', correctBin: 'aqueous_acid_base' },
+            { id: 'exp3_solids', label: 'Used Filter Paper, Weigh Paper & Melting Capillaries', hint: 'Solid chemical-contaminated disposables.', correctBin: 'solid_contaminated' }
+          ],
+          rubricPrompt: 'Explain how acetylation of aniline into acetanilide modulates benzene ring reactivity during electrophilic aromatic substitution (bromination/nitration), and why acetanilide was clinically replaced by paracetamol.',
+          rubricKeywords: [
+            { label: 'Acetamido group attenuates –NH₂ electron donation via resonance into carbonyl', terms: ['attenuat', 'resonance', 'carbonyl', 'moderate', 'mono-substit'] },
+            { label: 'Prevents polybromination/oxidation while remaining ortho/para-directing', terms: ['para', 'polybrom', 'steric', 'directing'] },
+            { label: 'Metabolized to paracetamol in vivo but releases aniline causing methemoglobinemia', terms: ['paracetamol', 'methemoglobin', 'aniline', 'toxic'] }
+          ],
+          phleQuestions: [
+            { q: 'Acetanilide was historically known under which proprietary antipyretic brand name?', options: ['Antifebrin', 'Aspirin', 'Novocaine', 'Veronal'], answer: 0, rationale: 'Acetanilide was introduced in 1886 as Antifebrin before being superseded by paracetamol.' },
+            { q: 'Which major hematologic toxicity led to the withdrawal of Acetanilide from clinical medicine?', options: ['Methemoglobinemia & hemolytic anemia', 'Thrombocytosis', 'Vitamin K toxicity', 'Hyperkalemia'], answer: 0, rationale: 'In vivo deacetylation regenerates aniline, oxidizing hemoglobin Fe²⁺ to Fe³⁺.' },
+            { q: 'Why does the acetamido (–NHCOCH₃) group direct nitration predominantly to the para position?', options: ['Resonance donation stabilizes para sigma complex while bulky acyl group sterically hinders ortho attack', 'It is a meta director', 'It deactivates the ring completely', 'Nitronium ion only attacks para carbons'], answer: 0, rationale: 'The bulky –NHCOCH₃ group shields the ortho positions sterically, giving p-nitroacetanilide.' },
+            { q: 'What product precipitates when Bromine water reacts with Acetanilide in acetic acid?', options: ['p-Bromoacetanilide (white precipitate)', '2,4,6-Tribromoaniline immediately', 'Phenol', 'Benzoic acid'], answer: 0, rationale: 'Moderated activation produces clean monobromination to p-bromoacetanilide.' },
+            { q: 'During capillary melting point determination, heating faster than 2 °C/min near 113 °C causes:', options: ['Artificially elevated and broadened melting range due to thermal lag', 'Lower melting point', 'No effect on accuracy', 'Immediate sublimation only'], answer: 0, rationale: 'Fast heating creates a lag between the heating block thermometer and sample interior.' }
+          ],
+          getDeductions: () => STATE.deductions || [],
+          onSafetyDeduction: (pts, reason) => {
+            STATE.scores.safety = Math.max(0, STATE.scores.safety - pts);
+            STATE.deductions = STATE.deductions || [];
+            if (STATE.deductions.length < 10) STATE.deductions.push(`[-${pts}% safety] ${reason}`);
+            saveState();
+          },
+          applyCloudSnapshot: (snap) => {
+            if (typeof snap.activeTab === 'number') STATE.activeTab = snap.activeTab;
+            if (typeof snap.anilineWeighed === 'boolean') STATE.ws1.anilineWeighed = snap.anilineWeighed;
+            if (typeof snap.water1Added === 'boolean') STATE.ws1.water1Added = snap.water1Added;
+            if (typeof snap.anhydrideDrops === 'number') STATE.ws1.anhydrideDrops = snap.anhydrideDrops;
+            if (typeof snap.stirComplete === 'boolean') STATE.ws1.stirComplete = snap.stirComplete;
+            if (typeof snap.recrystallized === 'boolean') STATE.ws1.recrystallized = snap.recrystallized;
+            if (typeof snap.chilledIce === 'boolean') STATE.ws1.chilledIce = snap.chilledIce;
+            if (typeof snap.filtered === 'boolean') STATE.ws1.filtered = snap.filtered;
+            if (typeof snap.productWeighed === 'boolean') STATE.ws1.productWeighed = snap.productWeighed;
+            if (typeof snap.t1Done === 'boolean') STATE.ws2.t1Done = snap.t1Done;
+            if (typeof snap.t2Done === 'boolean') STATE.ws2.t2Done = snap.t2Done;
+            if (typeof snap.t3Done === 'boolean') STATE.ws2.t3Done = snap.t3Done;
+            if (typeof snap.t4Step === 'number') STATE.ws2.t4Step = snap.t4Step;
+            if (typeof snap.mpStart === 'number' && snap.mpStart > 0) STATE.ws3.loggedStart = snap.mpStart;
+            if (typeof snap.mpEnd === 'number' && snap.mpEnd > 0) STATE.ws3.loggedEnd = snap.mpEnd;
+            if (typeof snap.proceduralScore === 'number') STATE.scores.procedural = snap.proceduralScore;
+            if (typeof snap.safetyScore === 'number') STATE.scores.safety = snap.safetyScore;
+            renderWS1();
+            updateGlobalProgress();
+            switchTab(STATE.activeTab || 1);
+            saveState();
+          },
+          notify: (msg, tone) => showToast(msg, tone === 'warn' ? 'warn' : 'ok'),
+          getPrintMeta: () => ({
+            datasetCode: (STATE.session && STATE.session.id) ? STATE.session.id : 'ACET-2026-0000',
+            checksum: computeChecksum(),
+            mode: STATE.mode,
+            proceduralScore: STATE.scores.procedural,
+            safetyScore: STATE.scores.safety
+          })
+        });
+      }
     }
   </script>
+  <script src="/lab-core.js" defer></script>
   <script type="module" src="/account-client.js"></script>
 </body>
 </html>

@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#1E3A8A" />
+<meta name="description" content="NU BS Pharmacy Virtual Lab — Experiment 6: Chemoselective Synthesis of Paracetamol (Acetaminophen) with Norit Decolorization & Biotransformation/NAPQI Toxicology Explorer." />
+<link rel="manifest" href="/manifest.json" />
+<link rel="icon" type="image/svg+xml" href="/icon.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<title>Experiment 6 — Synthesis of Paracetamol &amp; NAPQI Explorer | NU BS Pharmacy Virtual Lab</title>
+<link rel="stylesheet" href="/lab-core.css" />
+<style>
+  :root {
+    --nu-blue: #1E3A8A;
+    --nu-blue-dark: #172554;
+    --teal: #0F766E;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --ink: #0F172A;
+    --muted: #475569;
+    --border: #E2E8F0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+  .hidden { display: none !important; }
+  .topbar {
+    background: linear-gradient(135deg, #172554 0%, #1E3A8A 62%, #0F766E 100%);
+    color: #fff; padding: 0.9rem 1.25rem; border-bottom: 3px solid #F59E0B;
+  }
+  .topbar-inner { max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+  .brand-kicker { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 800; color: #FDE68A; }
+  .topbar h1 { margin: 2px 0 0; font-size: 1.15rem; font-weight: 800; }
+  .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .nav-pill {
+    display: inline-flex; align-items: center; padding: 0.42rem 0.8rem; border-radius: 999px;
+    font-size: 12px; font-weight: 700; text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.12); color: #fff; cursor: pointer;
+  }
+  .nav-pill:hover { background: rgba(255,255,255,0.22); }
+  .nav-pill.active-mode { background: #F59E0B; color: #1E293B; border-color: #F59E0B; }
+
+  .container { max-width: 1280px; margin: 1rem auto 2.5rem; padding: 0 1rem; }
+  .hud-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.65rem; margin-bottom: 1rem; }
+  .hud-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 0.65rem 0.85rem; }
+  .hud-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 800; color: var(--muted); }
+  .hud-val { font-size: 1.05rem; font-weight: 800; color: var(--ink); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .hud-sub { font-size: 11px; color: var(--muted); }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.6rem; }
+  .tab-btn { padding: 0.52rem 0.95rem; border-radius: 10px; border: 1px solid var(--border); background: #fff; color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer; }
+  .tab-btn.active { background: var(--nu-blue); color: #fff; border-color: var(--nu-blue); }
+
+  .layout-2 { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 1rem; align-items: start; }
+  @media (max-width: 960px) { .layout-2 { grid-template-columns: 1fr; } }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1rem; box-shadow: 0 4px 16px rgba(15,23,42,0.04); }
+  .panel h2 { margin: 0 0 0.25rem; font-size: 1rem; font-weight: 800; color: var(--nu-blue-dark); }
+  .panel-sub { font-size: 12.5px; color: var(--muted); margin: 0 0 0.85rem; }
+
+  .bench-stage { background: linear-gradient(180deg, #F1F5F9 0%, #E2E8F0 100%); border: 1px solid #CBD5E1; border-radius: 14px; overflow: auto; padding: 0.5rem; }
+  .bench-svg { width: 100%; height: auto; display: block; border-radius: 10px; }
+
+  .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem; margin-top: 0.85rem; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+    padding: 0.55rem 0.8rem; border-radius: 10px; border: 1px solid #CBD5E1; background: #fff;
+    color: var(--ink); font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .btn:hover:not(:disabled) { background: #F8FAFC; border-color: #94A3B8; }
+  .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+  .btn-primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .btn-navy { background: var(--nu-blue); color: #fff; border-color: var(--nu-blue); }
+  .btn-warn { background: #FEF3C7; color: #92400E; border-color: #F59E0B; }
+  .btn-done { background: #ECFDF5; color: #065F46; border-color: #10B981; }
+
+  .step-list { display: flex; flex-direction: column; gap: 0.45rem; }
+  .step-item { display: flex; gap: 0.55rem; align-items: flex-start; padding: 0.55rem 0.65rem; border-radius: 10px; border: 1px solid var(--border); background: #F8FAFC; font-size: 12px; }
+  .step-item.done { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+  .step-item.current { background: #EFF6FF; border-color: #93C5FD; color: #1E3A8A; font-weight: 700; }
+  .step-num { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; background: #E2E8F0; color: #334155; }
+  .step-item.done .step-num { background: #10B981; color: #fff; }
+  .step-item.current .step-num { background: #1E3A8A; color: #fff; }
+
+  .toast { margin-top: 0.75rem; padding: 0.65rem 0.8rem; border-radius: 10px; font-size: 12.5px; font-weight: 600; border: 1px solid #CBD5E1; background: #F8FAFC; color: #0F172A; }
+  .toast.ok { background: #ECFDF5; border-color: #6EE7B7; color: #065F46; }
+  .toast.warn { background: #FEF3C7; border-color: #FCD34D; color: #92400E; }
+  .toast.err { background: #FEF2F2; border-color: #FCA5A5; color: #991B1B; }
+
+  .pathway-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; }
+  .pathway-card { border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem; background: #F8FAFC; text-align: left; cursor: pointer; }
+  .pathway-card.active { border-color: var(--teal); background: #F0FDFA; box-shadow: 0 0 0 2px rgba(15,118,110,0.18); }
+  .pathway-card h3 { margin: 0 0 0.25rem; font-size: 13.5px; font-weight: 800; color: var(--nu-blue-dark); }
+  .pill-tag { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 6px; margin-bottom: 0.35rem; }
+
+  .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-bottom: 0.65rem; }
+  @media (max-width: 640px) { .input-row { grid-template-columns: 1fr; } }
+  .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 0.25rem; }
+  .field input { width: 100%; padding: 0.5rem 0.65rem; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .checksum-box { background: #0F172A; color: #F8FAFC; border-radius: 12px; padding: 0.85rem 1rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.75rem; }
+  .checksum-code { font-size: 1.05rem; font-weight: 800; color: #FDE68A; letter-spacing: 0.06em; }
+</style>
+</head>
+<body>
+<header class="topbar no-print">
+  <div class="topbar-inner">
+    <div>
+      <div class="brand-kicker">National University • BS Pharmacy • Medicinal Chemistry Capstone</div>
+      <h1>Experiment 6: Chemoselective Synthesis of Paracetamol &amp; NAPQI Explorer</h1>
+    </div>
+    <div class="top-actions">
+      <a href="index.html" class="nav-pill">← Portal</a>
+      <button id="btn-mode-guided" type="button" class="nav-pill active-mode">Guided Mode</button>
+      <button id="btn-mode-graded" type="button" class="nav-pill">Graded Mode</button>
+      <button id="btn-new-dataset" type="button" class="nav-pill">New Dataset</button>
+      <button id="btn-reset-lab" type="button" class="nav-pill">Reset Lab</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hud-strip" aria-label="Experiment Telemetry">
+    <div class="hud-card">
+      <div class="hud-label">Assigned Dataset</div>
+      <div id="hud-dataset" class="hud-val mono">PCM-301</div>
+      <div id="hud-student" class="hud-sub">Guest Session</div>
+    </div>
+    <div class="hud-card">
+      <div class="hud-label">Lab Progress</div>
+      <div id="hud-progress" class="hud-val">0%</div>
+      <div id="hud-stage" class="hud-sub">Step 1: Suspend p-Aminophenol</div>
+    </div>
+    <div class="hud-card">
+      <div class="hud-label">Procedural / Safety</div>
+      <div id="hud-scores" class="hud-val">100% / 100%</div>
+      <div id="hud-deduct-count" class="hud-sub">0 deductions</div>
+    </div>
+    <div class="hud-card">
+      <div class="hud-label">Chemoselectivity</div>
+      <div id="hud-selectivity" class="hud-val">Pending</div>
+      <div id="hud-norit" class="hud-sub">Color: Unprocessed</div>
+    </div>
+    <div class="hud-card">
+      <div class="hud-label">MP &amp; Timer</div>
+      <div id="hud-mp" class="hud-val">169–171 °C Ref</div>
+      <div id="hud-timer" class="hud-sub mono">00:00</div>
+    </div>
+  </section>
+
+  <nav class="tabs no-print" aria-label="Simulator Workstations">
+    <button class="tab-btn active" data-tab="bench" type="button">1. Chemoselective N-Acetylation &amp; Norit Bench</button>
+    <button class="tab-btn" data-tab="tox" type="button">2. Biotransformation, NAPQI &amp; Characterization</button>
+    <button class="tab-btn" data-tab="report" type="button">3. Stoichiometry, Checksum &amp; Cloud Lock</button>
+  </nav>
+
+  <!-- TAB 1: SYNTHESIS & NORIT BENCH -->
+  <section id="tab-bench" class="tab-panel">
+    <div class="layout-2">
+      <div class="panel">
+        <h2>Chemoselective N-Acetylation of <em>p</em>-Aminophenol + Norit Decolorization</h2>
+        <p class="panel-sub">Because the aromatic amine (–NH₂) is far more nucleophilic than the phenolic –OH in aqueous medium, stoichiometric Ac₂O selectively yields Paracetamol. Use <strong>Norit Activated Charcoal</strong> to remove brown quinoneimine oxidation byproducts.</p>
+        <div class="bench-stage">
+          <svg id="exp6-bench-svg" class="bench-svg" viewBox="0 0 820 400" role="img" aria-label="Paracetamol Synthesis and Norit Decolorization Bench">
+            <defs>
+              <linearGradient id="bgWall6" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F8FAFC" />
+                <stop offset="100%" stop-color="#E2E8F0" />
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="820" height="315" fill="url(#bgWall6)" />
+            <rect x="0" y="315" width="820" height="85" fill="#334155" />
+            <rect x="0" y="315" width="820" height="8" fill="#1E293B" />
+
+            <!-- Station 1: Reaction Flask on 80 C Bath -->
+            <g transform="translate(55,95)">
+              <rect x="15" y="195" width="150" height="24" rx="6" fill="#475569" stroke="#1E293B" stroke-width="2" />
+              <circle id="svg6-led" cx="38" cy="207" r="5" fill="#64748B" />
+              <text id="svg6-temp" x="102" y="211" text-anchor="middle" fill="#F8FAFC" font-size="10.5" font-weight="700">AMBIENT (24 °C)</text>
+
+              <path d="M72,38 L108,38 L108,76 L142,180 Q145,192 132,192 L48,192 Q35,192 38,180 L72,76 Z" fill="#FFFFFF" fill-opacity="0.65" stroke="#334155" stroke-width="2.2" />
+              <!-- Reaction Solution (Brown oxidized -> Decolorized clear) -->
+              <path id="svg6-rxn-liq" d="M51,142 L129,142 L139,180 Q140,190 130,190 L50,190 Q40,190 41,180 Z" fill="#92400E" opacity="0.12" />
+              <!-- Charcoal Specks -->
+              <g id="svg6-norit-dots" opacity="0">
+                <circle cx="72" cy="175" r="3" fill="#0F172A" />
+                <circle cx="88" cy="166" r="3.5" fill="#0F172A" />
+                <circle cx="105" cy="178" r="3" fill="#0F172A" />
+                <circle cx="96" cy="182" r="2.5" fill="#0F172A" />
+              </g>
+              <text x="90" y="24" text-anchor="middle" fill="#1E293B" font-size="11" font-weight="700">1. N-Acetylation Reactor</text>
+              <text x="90" y="238" text-anchor="middle" fill="#F8FAFC" font-size="11" font-weight="700">p-Aminophenol + Ac₂O</text>
+            </g>
+
+            <!-- Station 2: Hot Gravity Filtration (Removes Norit) -->
+            <g transform="translate(310,95)">
+              <!-- Receiving Flask -->
+              <path d="M76,125 L108,125 L108,145 L134,205 Q136,216 124,216 L60,216 Q48,216 50,205 L76,145 Z" fill="#FFFFFF" fill-opacity="0.65" stroke="#334155" stroke-width="2.2" />
+              <path id="svg6-clear-filtrate" d="M57,178 L127,178 L132,207 Q132,214 122,214 L62,214 Q52,214 52,207 Z" fill="#E0F2FE" opacity="0.1" />
+              <!-- Fluted Funnel with Black Norit -->
+              <polygon points="52,65 132,65 98,126 86,126" fill="#FFFFFF" stroke="#475569" stroke-width="2" />
+              <polygon id="svg6-fluted-norit" points="64,74 120,74 96,115 88,115" fill="#1E293B" opacity="0" />
+              <!-- White Crystals in Ice Bath -->
+              <g id="svg6-crystals" opacity="0">
+                <polygon points="66,211 78,200 90,211" fill="#FFFFFF" stroke="#94A3B8" />
+                <polygon points="86,211 98,198 110,211" fill="#FFFFFF" stroke="#94A3B8" />
+                <polygon points="104,211 114,202 124,211" fill="#FFFFFF" stroke="#94A3B8" />
+              </g>
+              <text x="92" y="48" text-anchor="middle" fill="#1E293B" font-size="11" font-weight="700">2. Hot Fluted Gravity Filter</text>
+              <text x="92" y="238" text-anchor="middle" fill="#F8FAFC" font-size="11" font-weight="700">Norit Removal &amp; Ice Bath</text>
+            </g>
+
+            <!-- Station 3: Büchner Isolation -->
+            <g transform="translate(580,105)">
+              <path d="M56,105 L92,105 L92,125 L118,200 Q120,210 108,210 L40,210 Q28,210 30,200 L56,125 Z" fill="#FFFFFF" fill-opacity="0.65" stroke="#334155" stroke-width="2.2" />
+              <path d="M38,48 L110,48 L104,88 L81,105 L67,105 L44,88 Z" fill="#FFFFFF" stroke="#475569" stroke-width="2" />
+              <ellipse id="svg6-cake" cx="74" cy="77" rx="26" ry="7" fill="#FFFFFF" stroke="#64748B" opacity="0" />
+              <text x="74" y="30" text-anchor="middle" fill="#1E293B" font-size="11" font-weight="700">3. Büchner Isolation</text>
+              <text x="74" y="228" text-anchor="middle" fill="#F8FAFC" font-size="11" font-weight="700">Pure White Paracetamol</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="controls-grid">
+          <button id="p-weigh" type="button" class="btn btn-primary">1. Weigh p-Aminophenol + H₂O</button>
+          <button id="p-ac2o-stoich" type="button" class="btn">2a. Stoich. Ac₂O (Selective)</button>
+          <button id="p-ac2o-excess" type="button" class="btn btn-warn">2b. Excess Ac₂O + Base (Error)</button>
+          <button id="p-heat" type="button" class="btn">3. Heat 80 °C Bath (15 min)</button>
+          <button id="p-norit" type="button" class="btn">4. Add Norit Charcoal</button>
+          <button id="p-hotfilt" type="button" class="btn">5. Hot Gravity Filtration</button>
+          <button id="p-cool" type="button" class="btn">6. Slow Cool → Ice Bath</button>
+          <button id="p-vac" type="button" class="btn">7. Vacuum Filter &amp; Dry</button>
+        </div>
+        <div id="bench-toast" class="toast" role="status">Verify PPE first, then weigh p-aminophenol and suspend in distilled water.</div>
+      </div>
+
+      <aside class="panel">
+        <h2>Chemoselective Synthesis Checklist</h2>
+        <p class="panel-sub">Adding excess Ac₂O under basic conditions triggers O,N-diacetylation (-6% procedural). Skipping Norit yields discolored brownish crystals.</p>
+        <div id="sop-list" class="step-list"></div>
+        <div style="margin-top:0.85rem;padding-top:0.75rem;border-top:1px solid var(--border);font-size:12px;color:var(--muted);">
+          <strong>Stoichiometry:</strong><br />
+          <em>p</em>-Aminophenol (109.13 g/mol) + Ac₂O <span class="mono">→</span> Paracetamol (151.16 g/mol) + CH₃COOH
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TAB 2: BIOTRANSFORMATION & CHARACTERIZATION -->
+  <section id="tab-tox" class="tab-panel hidden">
+    <div class="layout-2">
+      <div class="panel">
+        <h2>Medicinal Chemistry: Acetanilide → Paracetamol &amp; NAPQI Hepatotoxicity</h2>
+        <p class="panel-sub">Inspect all three metabolic pathways to connect Exp 3 (Acetanilide) with Exp 6 (Paracetamol) and clinical N-Acetylcysteine (NAC) rescue therapy.</p>
+        <div class="pathway-grid">
+          <button type="button" class="pathway-card" data-path="acetanilide">
+            <span class="pill-tag" style="background:#FEE2E2;color:#991B1B;">Obsolete Prodrug</span>
+            <h3>Acetanilide (Exp 3)</h3>
+            <p style="margin:0;font-size:12px;color:#475569;">Hydroxylated to Paracetamol in vivo, but deacetylation releases toxic Aniline → severe methemoglobinemia.</p>
+          </button>
+          <button type="button" class="pathway-card" data-path="phase2">
+            <span class="pill-tag" style="background:#DCFCE7;color:#166534;">Therapeutic (~90%)</span>
+            <h3>Glucuronidation &amp; Sulfation</h3>
+            <p style="margin:0;font-size:12px;color:#475569;">Free phenolic –OH undergoes Phase II conjugation via UGT &amp; SULT enzymes into harmless water-soluble conjugates.</p>
+          </button>
+          <button type="button" class="pathway-card" data-path="napqi">
+            <span class="pill-tag" style="background:#FEF3C7;color:#92400E;">Overdose (&gt;4 g/day)</span>
+            <h3>CYP2E1 → NAPQI + NAC Rescue</h3>
+            <p style="margin:0;font-size:12px;color:#475569;">Depletion of hepatic Glutathione (GSH) lets electrophilic NAPQI cause centrilobular hepatic necrosis. Antidote: N-Acetylcysteine.</p>
+          </button>
+        </div>
+        <div id="tox-detail" class="toast" style="margin-top:0.85rem;">Click each metabolic pathway card above to log its biotransformation and toxicology pearl.</div>
+      </div>
+
+      <aside class="panel">
+        <h2>Phenolic –OH &amp; Melting Point Verification</h2>
+        <p class="panel-sub">Unlike Aspirin (Exp 4), Paracetamol retains its free phenolic –OH and gives a <strong>violet-blue 1% FeCl₃</strong> reaction! USP MP: <strong>169–171 °C</strong>.</p>
+        <button id="btn-char6" type="button" class="btn btn-primary" style="width:100%;">Run FeCl₃ Phenolic Test + Capillary MP</button>
+        <div class="hud-card" style="margin-top:0.75rem;">
+          <div class="hud-label">Characterization Results</div>
+          <div id="char6-val" class="hud-val mono">Pending Isolation</div>
+          <div id="char6-note" class="hud-sub" style="margin-top:4px;">Isolate Paracetamol on the bench first.</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TAB 3: STOICHIOMETRY & LOCK -->
+  <section id="tab-report" class="tab-panel hidden">
+    <div class="layout-2">
+      <div class="panel">
+        <h2>Stoichiometry, Percent Yield &amp; Graded Cloud Lock</h2>
+        <p class="panel-sub"><em>p</em>-Aminophenol (MW 109.13 g/mol) is the limiting reagent yielding Paracetamol (MW 151.16 g/mol).</p>
+        <div class="input-row">
+          <div class="field"><label for="inp-pap">Weighed p-Aminophenol (g)</label><input id="inp-pap" type="text" readonly /></div>
+          <div class="field"><label for="inp-actual6">Dried Paracetamol Mass (g)</label><input id="inp-actual6" type="text" readonly /></div>
+        </div>
+        <div class="input-row">
+          <div class="field"><label for="inp-theo6">Your Theoretical Yield (g)</label><input id="inp-theo6" type="number" step="0.01" placeholder="e.g. 2.08" /></div>
+          <div class="field"><label for="inp-pct6">Your Percent Yield (%)</label><input id="inp-pct6" type="number" step="0.1" placeholder="e.g. 79.2" /></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+          <button id="btn-verify6" type="button" class="btn btn-primary">Verify Calculations</button>
+          <button id="btn-lock6" type="button" class="btn btn-navy">Lock Graded Submission &amp; Sync</button>
+        </div>
+        <div id="report-toast" class="toast" role="status">Complete synthesis, biotransformation explorer, characterization, and stoichiometry before locking.</div>
+        <div class="checksum-box">
+          <div>
+            <div style="font-size:10.5px;text-transform:uppercase;color:#94A3B8;font-weight:700;">Anti-Tamper Verification Checksum</div>
+            <div id="report-checksum" class="checksum-code mono">CHK-PENDING</div>
+          </div>
+          <button id="btn-print-inline" type="button" class="btn btn-warn">Print / Save PDF</button>
+        </div>
+      </div>
+      <aside class="panel">
+        <h2>Lab Submission Summary</h2>
+        <div id="summary-list" style="font-size:12.5px;line-height:1.8;color:#334155;"></div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<script src="/lab-core.js" defer></script>
+<script type="module" src="/account-client.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'nu_exp6_paracetamol_v1';
+  const DATASETS = [
+    { code: 'PCM-301', papMass: 1.50, baseYieldPct: 80.5, mp: [169.4, 170.6] },
+    { code: 'PCM-302', papMass: 1.65, baseYieldPct: 78.2, mp: [169.1, 170.4] },
+    { code: 'PCM-303', papMass: 1.40, baseYieldPct: 82.0, mp: [169.5, 170.8] },
+    { code: 'PCM-304', papMass: 1.75, baseYieldPct: 77.4, mp: [169.2, 170.5] }
+  ];
+  const STEPS = [
+    { key: 'weighed', label: 'Weigh p-Aminophenol and suspend in 15 mL distilled water' },
+    { key: 'acetylated', label: 'Add stoichiometric Acetic Anhydride for chemoselective N-acetylation' },
+    { key: 'heated', label: 'Heat in 80 °C water bath until clear solution forms' },
+    { key: 'norit', label: 'Add pinch of Norit Activated Charcoal to adsorb brown quinoneimine impurities' },
+    { key: 'hotFiltered', label: 'Filter hot through fluted filter paper to remove Norit charcoal' },
+    { key: 'cooled', label: 'Cool slowly to room temp, then chill in ice bath to crystallize' },
+    { key: 'isolated', label: 'Vacuum-filter on Büchner funnel, wash ice-cold H₂O & air-dry' }
+  ];
+  const TOX_INFO = {
+    acetanilide: 'Acetanilide (Exp 3) was the earliest aniline antipyretic, metabolized in vivo via para-hydroxylation to Paracetamol (its active metabolite). However, hepatic amidase cleavage releases free aniline → oxidizes hemoglobin to methemoglobin!',
+    phase2: 'At therapeutic doses (≤4 g/day adults), ~90% of Paracetamol is conjugated directly at its intact phenolic –OH via glucuronidation (~60%) and sulfation (~30%) into non-toxic urinary metabolites.',
+    napqi: 'In overdose, Phase II pathways saturate and CYP2E1 oxidizes Paracetamol into electrophilic N-acetyl-p-benzoquinone imine (NAPQI). Once hepatic glutathione (GSH) falls below ~30%, NAPQI covalently binds hepatocyte proteins causing necrosis. IV/oral N-Acetylcysteine (NAC) replenishes GSH cysteine stores!'
+  };
+
+  let suiteApi = null;
+  let labPolicy = null;
+
+  function makeDefault(idx = 0) {
+    const ds = DATASETS[idx % DATASETS.length];
+    return {
+      datasetIndex: idx % DATASETS.length,
+      datasetCode: ds.code,
+      papMass: ds.papMass,
+      mode: 'guided',
+      locked: false,
+      steps: { weighed: false, acetylated: false, heated: false, norit: false, hotFiltered: false, cooled: false, isolated: false },
+      diacetylError: false,
+      toxViewed: { acetanilide: false, phase2: false, napqi: false },
+      charDone: false,
+      calcVerified: false,
+      yieldPenalty: 0,
+      proceduralScore: 100,
+      safetyScore: 100,
+      deductions: [],
+      elapsedSeconds: 0,
+      checksum: 'CHK-PENDING'
+    };
+  }
+
+  let state = makeDefault(0);
+  try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) state = Object.assign(makeDefault(0), JSON.parse(raw)); } catch (_) {}
+
+  function saveLocal() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} }
+  function addDeduction(type, pts, reason) {
+    if (type === 'safety') state.safetyScore = Math.max(0, state.safetyScore - pts);
+    else state.proceduralScore = Math.max(0, state.proceduralScore - pts);
+    const e = `[-${pts}% ${type}] ${reason}`;
+    if (!state.deductions.includes(e) && state.deductions.length < 10) state.deductions.push(e);
+  }
+  function getTheo() { return (state.papMass / 109.13) * 151.16; }
+  function getActual() {
+    if (!state.steps.isolated) return 0;
+    const ds = DATASETS[state.datasetIndex] || DATASETS[0];
+    const eff = Math.max(42, ds.baseYieldPct - state.yieldPenalty);
+    return Number((getTheo() * (eff / 100)).toFixed(3));
+  }
+  function computeProgress() {
+    const s = STEPS.filter((x) => state.steps[x.key]).length;
+    const t = Object.values(state.toxViewed).filter(Boolean).length;
+    const ch = state.charDone ? 2 : 0;
+    const calc = state.calcVerified ? 2 : 0;
+    return Math.min(100, Math.round(((s + t * 0.67 + ch + calc) / 13) * 100));
+  }
+  function computeChecksum() {
+    const raw = `EXP6|${state.datasetCode}|${state.mode}|${state.proceduralScore}|${state.safetyScore}|${getActual()}|${state.charDone}`;
+    let h = 2166136261;
+    for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
+    const hex = (h >>> 0).toString(16).toUpperCase().padStart(8, '0');
+    return `CHK-${hex.slice(0, 4)}-${hex.slice(4, 8)}`;
+  }
+  function buildSnapshot() {
+    return {
+      datasetIndex: state.datasetIndex,
+      mode: state.mode,
+      weighed: state.steps.weighed,
+      acetylated: state.steps.acetylated,
+      heated: state.steps.heated,
+      norit: state.steps.norit,
+      hotFiltered: state.steps.hotFiltered,
+      cooled: state.steps.cooled,
+      isolated: state.steps.isolated,
+      charDone: state.charDone,
+      calcVerified: state.calcVerified,
+      proceduralScore: state.proceduralScore,
+      safetyScore: state.safetyScore
+    };
+  }
+  function syncCloud(ev) {
+    if (!window.NULabSync) return;
+    const pct = computeProgress();
+    window.NULabSync.saveLabProgress({
+      experimentId: 'exp6_paracetamol',
+      experimentTitle: 'Experiment 6 — Paracetamol Synthesis & NAPQI Explorer',
+      mode: state.mode,
+      datasetCode: state.datasetCode,
+      progressPercent: pct,
+      proceduralScore: state.proceduralScore,
+      safetyScore: state.safetyScore,
+      yieldPercent: getActual() ? Number(((getActual() / getTheo()) * 100).toFixed(1)) : 0,
+      locked: state.locked,
+      stateSnapshot: buildSnapshot()
+    });
+    if (ev) {
+      window.NULabSync.logSimulatorEvent({
+        experimentId: 'exp6_paracetamol',
+        experimentTitle: 'Experiment 6 — Paracetamol Synthesis & NAPQI Explorer',
+        eventType: ev,
+        mode: state.mode,
+        datasetCode: state.datasetCode,
+        progressPercent: pct,
+        proceduralScore: state.proceduralScore,
+        safetyScore: state.safetyScore,
+        checksum: state.checksum,
+        elapsedSeconds: state.elapsedSeconds,
+        deductions: state.deductions.slice(0, 10)
+      });
+    }
+  }
+  function setToast(id, msg, tone) {
+    const el = document.getElementById(id);
+    if (el) { el.textContent = msg; el.className = 'toast' + (tone ? ' ' + tone : ''); }
+  }
+
+  function renderAll() {
+    const pct = computeProgress();
+    state.checksum = computeChecksum();
+    document.getElementById('hud-dataset').textContent = state.datasetCode;
+    document.getElementById('hud-progress').textContent = pct + '%';
+    const next = STEPS.find((x) => !state.steps[x.key]);
+    document.getElementById('hud-stage').textContent = next ? next.label : 'Synthesis Complete — Complete Tox Explorer & Calc';
+    document.getElementById('hud-scores').textContent = `${state.proceduralScore}% / ${state.safetyScore}%`;
+    document.getElementById('hud-deduct-count').textContent = `${state.deductions.length} deduction${state.deductions.length === 1 ? '' : 's'}`;
+    document.getElementById('hud-selectivity').textContent = state.steps.acetylated ? (state.diacetylError ? 'Mixed Diacetyl' : 'N-Selective ✓') : 'Pending';
+    document.getElementById('hud-norit').textContent = state.steps.hotFiltered ? 'Color: Crystal Clear ✓' : state.steps.norit ? 'Norit Adsorbing' : state.steps.weighed ? 'Color: Brownish-Tan' : 'Color: Unprocessed';
+
+    document.getElementById('btn-mode-guided').classList.toggle('active-mode', state.mode === 'guided');
+    document.getElementById('btn-mode-graded').classList.toggle('active-mode', state.mode === 'graded');
+
+    // SVG visual state
+    document.getElementById('svg6-led').setAttribute('fill', state.steps.heated && !state.steps.hotFiltered ? '#EF4444' : '#64748B');
+    document.getElementById('svg6-temp').textContent = state.steps.heated && !state.steps.hotFiltered ? 'WATER BATH (80 °C)' : 'AMBIENT (24 °C)';
+    document.getElementById('svg6-rxn-liq').setAttribute('opacity', state.steps.weighed ? '0.88' : '0.12');
+    document.getElementById('svg6-rxn-liq').setAttribute('fill', state.steps.norit ? '#334155' : '#92400E');
+    document.getElementById('svg6-norit-dots').setAttribute('opacity', state.steps.norit ? '1' : '0');
+    document.getElementById('svg6-fluted-norit').setAttribute('opacity', state.steps.hotFiltered ? '1' : '0');
+    document.getElementById('svg6-clear-filtrate').setAttribute('opacity', state.steps.hotFiltered ? '0.9' : '0.1');
+    document.getElementById('svg6-clear-filtrate').setAttribute('fill', state.steps.norit ? '#E0F2FE' : '#D97706');
+    document.getElementById('svg6-crystals').setAttribute('opacity', state.steps.cooled ? '1' : '0');
+    document.getElementById('svg6-cake').setAttribute('opacity', state.steps.isolated ? '1' : '0');
+    document.getElementById('svg6-cake').setAttribute('fill', state.steps.norit ? '#FFFFFF' : '#FDE68A');
+
+    const mapB = [['p-weigh','weighed'],['p-ac2o-stoich','acetylated'],['p-heat','heated'],['p-norit','norit'],['p-hotfilt','hotFiltered'],['p-cool','cooled'],['p-vac','isolated']];
+    mapB.forEach(([id, k]) => {
+      const b = document.getElementById(id);
+      if (b) { b.className = state.steps[k] ? 'btn btn-done' : 'btn'; b.disabled = state.locked; }
+    });
+    document.getElementById('p-ac2o-excess').disabled = state.locked;
+
+    const firstOpen = STEPS.findIndex((x) => !state.steps[x.key]);
+    document.getElementById('sop-list').innerHTML = STEPS.map((x, i) => {
+      const cls = state.steps[x.key] ? 'step-item done' : (i === firstOpen ? 'step-item current' : 'step-item');
+      return `<div class="${cls}"><span class="step-num">${state.steps[x.key] ? '✓' : i + 1}</span><span>${x.label}</span></div>`;
+    }).join('');
+
+    document.querySelectorAll('.pathway-card').forEach((c) => {
+      c.classList.toggle('active', Boolean(state.toxViewed[c.dataset.path]));
+    });
+
+    const ds = DATASETS[state.datasetIndex] || DATASETS[0];
+    if (state.charDone) {
+      document.getElementById('char6-val').textContent = `FeCl₃: Violet (+) · MP: ${ds.mp[0]}–${ds.mp[1]} °C`;
+      document.getElementById('char6-note').textContent = 'Intact phenolic –OH confirmed by FeCl₃ chelation; sharp MP matches USP Paracetamol (169–171 °C) ✓';
+      document.getElementById('hud-mp').textContent = `${ds.mp[0]}–${ds.mp[1]} °C ✓`;
+    }
+
+    document.getElementById('inp-pap').value = state.steps.weighed ? `${state.papMass.toFixed(2)} g` : 'Weigh p-Aminophenol first';
+    document.getElementById('inp-actual6').value = state.steps.isolated ? `${getActual().toFixed(3)} g` : 'Isolate Paracetamol first';
+    document.getElementById('report-checksum').textContent = state.checksum;
+    document.getElementById('btn-lock6').disabled = state.locked || (labPolicy && labPolicy.gradedEnabled === false);
+    document.getElementById('summary-list').innerHTML = `
+      <div><strong>Dataset:</strong> ${state.datasetCode} (${state.papMass.toFixed(2)} g p-Aminophenol)</div>
+      <div><strong>Synthesis &amp; Norit:</strong> ${STEPS.filter((x) => state.steps[x.key]).length}/${STEPS.length} complete</div>
+      <div><strong>Metabolic Pathways Reviewed:</strong> ${Object.values(state.toxViewed).filter(Boolean).length}/3</div>
+      <div><strong>Characterization (FeCl₃ + MP):</strong> ${state.charDone ? 'Verified ✓' : 'Pending'}</div>
+      <div><strong>Stoichiometry:</strong> ${state.calcVerified ? 'Verified ✓' : 'Pending'}</div>
+      <div><strong>Status:</strong> ${state.locked ? 'LOCKED & SYNCED ✓' : 'Editable'}</div>
+    `;
+    saveLocal();
+  }
+
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+    });
+  });
+
+  document.getElementById('p-weigh').onclick = () => {
+    if (suiteApi && !suiteApi.isPpeDone()) { addDeduction('safety', 4, 'Handled p-aminophenol/Ac₂O before PPE verification.'); }
+    state.steps.weighed = true;
+    setToast('bench-toast', `Suspended ${state.papMass.toFixed(2)} g p-aminophenol in 15 mL distilled water.`, 'ok');
+    if (window.NULabCore) window.NULabCore.playTone('ok');
+    renderAll(); syncCloud('weigh_pap');
+  };
+  document.getElementById('p-ac2o-stoich').onclick = () => {
+    if (!state.steps.weighed) { setToast('bench-toast', 'Weigh p-aminophenol first.', 'warn'); return; }
+    state.steps.acetylated = true;
+    setToast('bench-toast', 'Added stoichiometric Ac₂O — rapid chemoselective N-acetylation favored over phenolic O-acetylation!', 'ok');
+    if (window.NULabCore) window.NULabCore.playTone('ok');
+    renderAll(); syncCloud('n_acetylation');
+  };
+  document.getElementById('p-ac2o-excess').onclick = () => {
+    if (!state.steps.weighed) { setToast('bench-toast', 'Weigh p-aminophenol first.', 'warn'); return; }
+    state.diacetylError = true;
+    state.yieldPenalty += 9;
+    addDeduction('procedural', 6, 'Added excess Ac₂O with base causing unwanted O,N-diacetylation.');
+    setToast('bench-toast', 'Chemoselectivity Error (-6%): Excess Ac₂O + base acetylates both –NH₂ and –OH into diacetyl impurity! Switch to Stoichiometric Ac₂O.', 'err');
+    if (window.NULabCore) window.NULabCore.playTone('warn');
+    renderAll();
+  };
+  document.getElementById('p-heat').onclick = () => {
+    if (!state.steps.acetylated) { setToast('bench-toast', 'Add stoichiometric Ac₂O first.', 'warn'); return; }
+    state.steps.heated = true;
+    setToast('bench-toast', 'Heated at 80 °C for 15 minutes — complete dissolution into dark brownish crude Paracetamol solution.', 'ok');
+    if (window.NULabCore) window.NULabCore.playTone('ok');
+    renderAll();
+  };
+  document.getElementById('p-norit').onclick = () => {
+    if (!state.steps.heated) { setToast('bench-toast', 'Dissolve reaction mixture at 80 °C before adding Norit charcoal.', 'warn'); return; }
+    state.steps.norit = true;
+    setToast('bench-toast', 'Added Norit Activated Charcoal — high-surface-area carbon adsorbed colored quinoneimine oxidation impurities.', 'ok');
+    if (window.NULabCore) window.NULabCore.playTone('ok');
+    renderAll();
+  };
+  document.getElementById('p-hotfilt').onclick = () => {
+    if (!state.steps.heated) { setToast('bench-toast', 'Heat the solution before hot gravity filtration.', 'warn'); return; }
+    if (!state.steps.norit) { addDeduction('procedural', 5, 'Skipped Norit decolorization — isolated tan/brownish Paracetamol crystals.'); }
+    state.steps.hotFiltered = true;
+    setToast('bench-toast', state.steps.norit ? 'Hot fluted gravity filtration removed Norit cleanly — crystal-clear colorless filtrate collected!' : 'Filtered hot without Norit (-5%) — filtrate remains amber-brown.', state.steps.norit ? 'ok' : 'warn');
+    if (window.NULabCore) window.NULabCore.playTone(state.steps.norit ? 'ok' : 'warn');
+    renderAll(); syncCloud('hot_filtration');
+  };
+  document.getElementById('p-cool').onclick = () => {
+    if (!state.steps.hotFiltered) { setToast('bench-toast', 'Perform hot gravity filtration before cooling.', 'warn'); return; }
+    state.steps.cooled = true;
+    setToast('bench-toast', 'Slow cooling to room temperature followed by ice-bath chilling produced glistening white Paracetamol prisms.', 'ok');
+    if (window.NULabCore) window.NULabCore.playTone('ok');
+    renderAll();
+  };
+  document.getElementById('p-vac').onclick = () => {
+    if (!state.steps.cooled) { setToast('bench-toast', 'Crystallize in the ice bath before vacuum filtration.', 'warn'); return; }
+    state.steps.isolated = true;
+    setToast('bench-toast', `Isolated ${getActual().toFixed(3)} g dry Paracetamol crystals via Büchner vacuum filtration.`, 'ok');
+    if (window.NULabCore) window.NULabCore.playTone('ok');
+    renderAll(); syncCloud('isolated');
+  };
+
+  document.querySelectorAll('.pathway-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      const k = card.dataset.path;
+      state.toxViewed[k] = true;
+      document.getElementById('tox-detail').textContent = TOX_INFO[k] || '';
+      document.getElementById('tox-detail').className = 'toast ok';
+      if (window.NULabCore) window.NULabCore.playTone('click');
+      renderAll();
+    });
+  });
+  document.getElementById('btn-char6').onclick = () => {
+    if (!state.steps.isolated) { setToast('bench-toast', 'Isolate Paracetamol on the bench first.', 'warn'); return; }
+    state.charDone = true;
+    if (window.NULabCore) window.NULabCore.playTone('ok');
+    renderAll(); syncCloud('characterized');
+  };
+
+  document.getElementById('btn-verify6').onclick = () => {
+    if (!state.steps.isolated) { setToast('report-toast', 'Isolate Paracetamol before verifying stoichiometry.', 'warn'); return; }
+    const uTheo = parseFloat(document.getElementById('inp-theo6').value);
+    const uPct = parseFloat(document.getElementById('inp-pct6').value);
+    const tTheo = getTheo();
+    const tPct = (getActual() / tTheo) * 100;
+    if (Math.abs(uTheo - tTheo) <= 0.08 && Math.abs(uPct - tPct) <= 1.6) {
+      state.calcVerified = true;
+      setToast('report-toast', `Verified ✓ Theoretical Yield = ${tTheo.toFixed(2)} g, Percent Yield = ${tPct.toFixed(1)}%.`, 'ok');
+      if (window.NULabCore) window.NULabCore.playTone('ok');
+      renderAll(); syncCloud('calc_ok');
+    } else {
+      addDeduction('procedural', 3, 'Submitted inaccurate Paracetamol stoichiometry calculation.');
+      setToast('report-toast', 'Check math (-3%): (mass p-Aminophenol / 109.13) × 151.16 = Theoretical Yield.', 'err');
+      renderAll();
+    }
+  };
+  document.getElementById('btn-lock6').onclick = async () => {
+    if (computeProgress() < 75) { setToast('report-toast', 'Reach at least 75% progress before locking.', 'warn'); return; }
+    state.mode = 'graded';
+    state.locked = true;
+    renderAll();
+    if (window.NULabSync && window.NULabSync.lockGradedAttempt) {
+      await window.NULabSync.lockGradedAttempt({
+        experimentId: 'exp6_paracetamol',
+        experimentTitle: 'Experiment 6 — Paracetamol Synthesis & NAPQI Explorer',
+        mode: 'graded',
+        datasetCode: state.datasetCode,
+        progressPercent: computeProgress(),
+        proceduralScore: state.proceduralScore,
+        safetyScore: state.safetyScore,
+        yieldPercent: Number(((getActual() / getTheo()) * 100).toFixed(1)),
+        checksum: state.checksum,
+        elapsedSeconds: state.elapsedSeconds,
+        deductions: state.deductions.slice(0, 10),
+        stateSnapshot: buildSnapshot()
+      });
+    }
+    setToast('report-toast', `Graded submission locked! Official Verification Checksum: ${state.checksum}`, 'ok');
+  };
+
+  document.getElementById('btn-mode-guided').onclick = () => { if (!state.locked) { state.mode = 'guided'; renderAll(); } };
+  document.getElementById('btn-mode-graded').onclick = () => { if (!state.locked && (!labPolicy || labPolicy.gradedEnabled !== false)) { state.mode = 'graded'; renderAll(); } };
+  document.getElementById('btn-new-dataset').onclick = () => { state = makeDefault(state.datasetIndex + 1); renderAll(); };
+  document.getElementById('btn-reset-lab').onclick = () => { state = makeDefault(state.datasetIndex); renderAll(); };
+  document.getElementById('btn-print-inline').onclick = () => { if (suiteApi) suiteApi.printReport(); else window.print(); };
+
+  setInterval(() => {
+    if (!state.locked) {
+      state.elapsedSeconds += 1;
+      const m = String(Math.floor(state.elapsedSeconds / 60)).padStart(2, '0');
+      const s = String(state.elapsedSeconds % 60).padStart(2, '0');
+      const el = document.getElementById('hud-timer');
+      if (el) el.textContent = `${m}:${s}`;
+    }
+  }, 1000);
+
+  window.addEventListener('DOMContentLoaded', () => {
+    if (window.NULabCore) {
+      suiteApi = window.NULabCore.mountLabSuite({
+        experimentId: 'exp6_paracetamol',
+        shortTitle: 'Experiment 6 (Paracetamol)',
+        title: 'Experiment 6: Chemoselective Synthesis of Paracetamol & NAPQI Explorer',
+        benchSvgSelector: '#exp6-bench-svg',
+        sdsSummary: 'p-Aminophenol (toxic/mutagen suspect, oxidizes in air to dark quinoneimines — wear nitrile gloves). Acetic Anhydride (PDEA Table II precursor, corrosive lachrymator).',
+        preQuiz: [
+          { q: 'Why does acetic anhydride selectively acetylate the –NH₂ group of p-aminophenol instead of its –OH group in water?', options: ['The amine nitrogen is a much stronger nucleophile than the phenolic oxygen', 'Phenol groups never react with anhydrides', 'Water blocks the amine group', 'Norit catalyzes O-acetylation'], answer: 0, rationale: 'Nitrogen is less electronegative than oxygen, making the –NH₂ lone pair significantly more nucleophilic.' },
+          { q: 'What is the function of Norit Activated Charcoal during Paracetamol recrystallization?', options: ['Neutralizes acetic acid', 'Adsorbs high-MW colored quinoneimine oxidation impurities onto its porous carbon surface', 'Increases water solubility of Paracetamol', 'Lowers the melting point'], answer: 1, rationale: 'Activated carbon selectively adsorbs colored polymeric oxidation byproducts from hot solution.' },
+          { q: 'Unlike Aspirin, pure Paracetamol reacts with 1% FeCl₃ to produce:', options: ['No color change', 'A violet-blue phenolic iron complex', 'Bright red precipitate', 'CO₂ bubbles'], answer: 1, rationale: 'Paracetamol retains its free phenolic –OH group, which chelates Fe³⁺.' },
+          { q: 'Which antidote treats Paracetamol (NAPQI) hepatotoxicity by replenishing hepatic glutathione?', options: ['Atropine', 'N-Acetylcysteine (NAC)', 'Flumazenil', 'Naloxone'], answer: 1, rationale: 'NAC supplies sulfhydryl cysteine precursors to regenerate glutathione and detoxify NAPQI.' }
+        ],
+        wasteItems: [
+          { id: 'aq_mother', label: 'Aqueous Acetic Acid Mother Liquor', hint: 'Dilute acidic aqueous filtrate from crystallization.', correctBin: 'aqueous_acid_base' },
+          { id: 'norit_solid', label: 'Spent Norit Charcoal & Fluted Filter Paper', hint: 'Solid porous carbon contaminated with quinoneimines.', correctBin: 'solid_contaminated' },
+          { id: 'fecl3_vial', label: 'Spent 1% FeCl₃ Phenolic Test Solution', hint: 'Acidic ferric chloride aqueous assay waste.', correctBin: 'aqueous_acid_base' }
+        ],
+        rubricPrompt: 'Explain why N-acetylation is favored over O-acetylation in Paracetamol synthesis, and explain how CYP2E1-mediated NAPQI formation causes hepatotoxicity in overdose.',
+        rubricKeywords: [
+          { label: 'Amine (–NH₂) is stronger nucleophile than phenolic –OH', terms: ['nucleophil', 'amine', 'nh2', 'nitrogen'] },
+          { label: 'CYP2E1 forms electrophilic NAPQI when Phase II saturates', terms: ['cyp2e1', 'napqi', 'electrophil', 'overdose'] },
+          { label: 'Glutathione (GSH) depletion & N-Acetylcysteine (NAC) rescue', terms: ['glutathione', 'gsh', 'acetylcysteine', 'nac'] }
+        ],
+        phleQuestions: [
+          { q: 'What is the maximum recommended daily adult dose of Paracetamol to prevent NAPQI hepatotoxicity?', options: ['1 gram/day', '4 grams/day', '8 grams/day', '12 grams/day'], answer: 1, rationale: 'Exceeding 4 g/day saturates glucuronidation/sulfation and increases CYP2E1 NAPQI generation.' },
+          { q: 'Why was Acetanilide (Exp 3) clinically replaced by Paracetamol (Exp 6)?', options: ['Acetanilide releases aniline causing methemoglobinemia', 'Acetanilide has no antipyretic effect', 'Paracetamol is a strong anti-inflammatory NSAID', 'Acetanilide cannot be crystallized'], answer: 0, rationale: 'Paracetamol is the active para-hydroxylated metabolite without aniline-induced methemoglobinemia.' },
+          { q: 'Which nomogram guides IV N-Acetylcysteine administration after acute Paracetamol ingestion?', options: ['Rumack-Matthew Nomogram', 'Cockcroft-Gault Equation', 'Friedewald Formula', 'Henderson-Hasselbalch'], answer: 0, rationale: 'The Rumack-Matthew nomogram plots plasma acetaminophen concentration vs. hours post-ingestion.' },
+          { q: 'What is the USP melting point range of pure Paracetamol?', options: ['88–90 °C', '113–115 °C', '135–136 °C', '169–171 °C'], answer: 3, rationale: 'Strong intermolecular H-bonding from both the amide and free phenolic –OH gives Paracetamol a high MP (169–171 °C).' },
+          { q: 'Why must Norit charcoal be filtered while the solution is STILL HOT through fluted paper?', options: ['To prevent premature crystallization of Paracetamol on the filter paper', 'Charcoal dissolves in cold water', 'Hot water destroys Paracetamol immediately', 'Fluted paper only works above 100 °C'], answer: 0, rationale: 'Keeping the solution hot keeps Paracetamol dissolved so only insoluble carbon stays on the filter.' }
+        ],
+        getDeductions: () => state.deductions,
+        onSafetyDeduction: (pts, reason) => { addDeduction('safety', pts, reason); renderAll(); },
+        applyCloudSnapshot: (snap) => {
+          if (typeof snap.datasetIndex === 'number') state.datasetIndex = snap.datasetIndex;
+          const ds = DATASETS[state.datasetIndex] || DATASETS[0];
+          state.datasetCode = ds.code; state.papMass = ds.papMass;
+          state.mode = snap.mode === 'graded' ? 'graded' : 'guided';
+          STEPS.forEach((x) => { if (typeof snap[x.key] === 'boolean') state.steps[x.key] = snap[x.key]; });
+          state.charDone = !!snap.charDone;
+          state.calcVerified = !!snap.calcVerified;
+          if (typeof snap.proceduralScore === 'number') state.proceduralScore = snap.proceduralScore;
+          if (typeof snap.safetyScore === 'number') state.safetyScore = snap.safetyScore;
+          renderAll();
+        },
+        onPolicyLoaded: (cfg) => { labPolicy = cfg; renderAll(); },
+        notify: (msg, tone) => setToast('bench-toast', msg, tone),
+        getPrintMeta: () => ({ datasetCode: state.datasetCode, checksum: state.checksum, mode: state.mode, proceduralScore: state.proceduralScore, safetyScore: state.safetyScore })
+      });
+    }
+    const bindAuth = () => {
+      if (!window.NULabSync || !window.NULabSync.onAuthReady) return false;
+      window.NULabSync.onAuthReady(({ profile }) => {
+        if (profile) document.getElementById('hud-student').textContent = `${profile.fullName} · ${profile.courseSection}`;
+      });
+      return true;
+    };
+    if (!bindAuth()) setTimeout(bindAuth, 600);
+    renderAll();
+  });
+})();
+</script>
+</body>
+</html>
