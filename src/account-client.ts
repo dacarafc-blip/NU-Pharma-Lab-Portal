@@ -107,33 +107,45 @@ type ProgramTrack = (typeof PROGRAM_TRACKS)[number];
 
 const VALID_EXPERIMENTS = [
   'exp1_separation_tlc',
+  'exp2_aspirin',
   'exp3_acetanilide',
-  'exp4_aspirin',
+  'exp4_ethanol',
   'exp5_benzocaine',
   'exp6_paracetamol',
 ] as const;
 export type ExperimentId = (typeof VALID_EXPERIMENTS)[number];
 
+function normalizeExperimentId(raw: unknown): ExperimentId {
+  if (raw === 'exp4_aspirin') return 'exp2_aspirin';
+  if (typeof raw === 'string' && (VALID_EXPERIMENTS as readonly string[]).includes(raw)) {
+    return raw as ExperimentId;
+  }
+  return 'exp1_separation_tlc';
+}
+
 const EXP_PAGES: Record<ExperimentId, string> = {
   exp1_separation_tlc: 'experiment_1_basic_separation_isolation_techniques_virtual_lab.html',
+  exp2_aspirin: 'experiment2_aspirin_virtual_lab.html',
   exp3_acetanilide: 'experiment3_acetanilide_virtual_lab.html',
-  exp4_aspirin: 'experiment4_aspirin_virtual_lab.html',
+  exp4_ethanol: 'experiment4_ethanol_virtual_lab.html',
   exp5_benzocaine: 'experiment5_benzocaine_virtual_lab.html',
   exp6_paracetamol: 'experiment6_paracetamol_virtual_lab.html',
 };
 
 const EXP_SHORT_LABELS: Record<ExperimentId, string> = {
   exp1_separation_tlc: 'Exp. 1: Separation & TLC',
+  exp2_aspirin: 'Exp. 2: Aspirin & FeCl₃',
   exp3_acetanilide: 'Exp. 3: Acetanilide',
-  exp4_aspirin: 'Exp. 4: Aspirin & FeCl₃',
+  exp4_ethanol: 'Exp. 4: Ethanol Fermentation',
   exp5_benzocaine: 'Exp. 5: Benzocaine',
   exp6_paracetamol: 'Exp. 6: Paracetamol',
 };
 
 const EXP_PREFIXES: Record<ExperimentId, string> = {
   exp1_separation_tlc: 'EXP1',
+  exp2_aspirin: 'ASP2',
   exp3_acetanilide: 'ACET',
-  exp4_aspirin: 'ASP4',
+  exp4_ethanol: 'ETOH',
   exp5_benzocaine: 'BNZ5',
   exp6_paracetamol: 'PCM6',
 };
@@ -625,9 +637,7 @@ export async function loadLabAttempts(): Promise<LabAttemptRecord[]> {
       list.push({
         attemptId: String(d.attemptId ?? docSnap.id),
         userId: String(d.userId ?? currentUser!.uid),
-        experimentId: (VALID_EXPERIMENTS.includes(d.experimentId)
-          ? d.experimentId
-          : 'exp1_separation_tlc') as ExperimentId,
+        experimentId: normalizeExperimentId(d.experimentId),
         experimentTitle: String(d.experimentTitle ?? 'Virtual Lab Experiment'),
         mode: (VALID_MODES.includes(d.mode) ? d.mode : 'guided') as LabMode,
         status: (VALID_STATUSES.includes(d.status) ? d.status : 'in_progress') as AttemptStatus,
@@ -1035,9 +1045,7 @@ export async function loadAdminSimulatorLogs(): Promise<SimulatorLogRecord[]> {
         studentName: String(d.studentName ?? 'Student'),
         studentNumber: String(d.studentNumber ?? ''),
         courseSection: String(d.courseSection ?? ''),
-        experimentId: (VALID_EXPERIMENTS.includes(d.experimentId)
-          ? d.experimentId
-          : 'exp1_separation_tlc') as ExperimentId,
+        experimentId: normalizeExperimentId(d.experimentId),
         experimentTitle: String(d.experimentTitle ?? 'Virtual Lab'),
         eventType: (VALID_LOG_EVENTS.includes(d.eventType) ? d.eventType : 'opened') as SimulatorEventType,
         mode: (VALID_MODES.includes(d.mode) ? d.mode : 'guided') as LabMode,
@@ -1089,9 +1097,7 @@ export async function verifyChecksum(rawCode: string): Promise<SimulatorLogRecor
       studentName: String(d.studentName ?? 'Student'),
       studentNumber: String(d.studentNumber ?? ''),
       courseSection: String(d.courseSection ?? ''),
-      experimentId: (VALID_EXPERIMENTS.includes(d.experimentId)
-        ? d.experimentId
-        : 'exp1_separation_tlc') as ExperimentId,
+      experimentId: normalizeExperimentId(d.experimentId),
       experimentTitle: String(d.experimentTitle ?? 'Virtual Lab'),
       eventType: (VALID_LOG_EVENTS.includes(d.eventType) ? d.eventType : 'graded_locked') as SimulatorEventType,
       mode: (VALID_MODES.includes(d.mode) ? d.mode : 'graded') as LabMode,
@@ -1473,8 +1479,9 @@ function exportCanvasGradebookCsv(): void {
     'SIS Login ID',
     'Section',
     'Exp 1: Separation & TLC (100)',
+    'Exp 2: Aspirin & FeCl3 (100)',
     'Exp 3: Acetanilide (100)',
-    'Exp 4: Aspirin & FeCl3 (100)',
+    'Exp 4: Ethanol Fermentation (100)',
     'Exp 5: Benzocaine (100)',
     'Exp 6: Paracetamol (100)',
   ];
@@ -1489,8 +1496,9 @@ function exportCanvasGradebookCsv(): void {
         s.email,
         s.section,
         s.scores.exp1_separation_tlc ?? '',
+        s.scores.exp2_aspirin ?? '',
         s.scores.exp3_acetanilide ?? '',
-        s.scores.exp4_aspirin ?? '',
+        s.scores.exp4_ethanol ?? '',
         s.scores.exp5_benzocaine ?? '',
         s.scores.exp6_paracetamol ?? '',
       ]
@@ -1593,7 +1601,7 @@ function renderPortalLabProgress(): void {
 
   section.classList.remove('hidden');
   if (currentAttempts.length === 0) {
-    listEl.innerHTML = `<p style="margin:0;font-size:12px;color:#64748B;">No saved lab sessions yet. Launch any live experiment (Exp 1, 3, 4, 5, or 6) to sync your progress and graded checksums here.</p>`;
+    listEl.innerHTML = `<p style="margin:0;font-size:12px;color:#64748B;">No saved lab sessions yet. Launch any live experiment (Exp 1–6) to sync your progress and graded checksums here.</p>`;
     return;
   }
 
