@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nu-pharmlab-v3';
+const CACHE_NAME = 'nu-pharmlab-v4';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
