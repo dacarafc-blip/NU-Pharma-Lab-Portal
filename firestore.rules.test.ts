@@ -23,8 +23,9 @@ const VALID_EXPERIMENTS = new Set([
   'exp2_aspirin',
   'exp3_acetanilide',
   'exp4_ethanol',
-  'exp5_benzocaine',
-  'exp6_paracetamol',
+  'exp5_benzoic_acid',
+  'exp6_benzocaine',
+  'exp7_paracetamol',
 ]);
 const VALID_MODES = new Set(['guided', 'graded']);
 const VALID_STATUSES = new Set(['in_progress', 'completed', 'locked']);

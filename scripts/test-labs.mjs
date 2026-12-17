@@ -2,7 +2,7 @@
 /**
  * NU BS Pharmacy Virtual Laboratory — Automated Smoke & Regression Test Suite (#20)
  * Validates:
- * 1. Inline JS syntax across index.html and all 6 live experiment simulators (vm.Script)
+ * 1. Inline JS syntax across index.html and all 7 live experiment simulators (vm.Script)
  * 2. Zero duplicate DOM IDs, zero broken static getElementById references, balanced SVG tags
  * 3. Shared /public/lab-core.js syntax & /public/lab-core.css presence
  * 4. PWA manifest compliance (short_name <= 12 chars, id, start_url, display, PNG icons)
@@ -21,8 +21,9 @@ const HTML_FILES = [
   'experiment2_aspirin_virtual_lab.html',
   'experiment3_acetanilide_virtual_lab.html',
   'experiment4_ethanol_virtual_lab.html',
-  'experiment5_benzocaine_virtual_lab.html',
-  'experiment6_paracetamol_virtual_lab.html',
+  'experiment5_benzoic_acid_virtual_lab.html',
+  'experiment6_benzocaine_virtual_lab.html',
+  'experiment7_paracetamol_virtual_lab.html',
 ];
 
 let failures = 0;

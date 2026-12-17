@@ -4,11 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#1E3A8A" />
-<meta name="description" content="NU BS Pharmacy Virtual Lab — Experiment 6: Chemoselective Synthesis of Paracetamol (Acetaminophen) with Norit Decolorization & Biotransformation/NAPQI Toxicology Explorer." />
+<meta name="description" content="NU BS Pharmacy Virtual Lab — Experiment 7: Chemoselective Synthesis of Paracetamol (Acetaminophen) with Norit Decolorization & Biotransformation/NAPQI Toxicology Explorer." />
 <link rel="manifest" href="/manifest.json" />
 <link rel="icon" type="image/svg+xml" href="/icon.svg" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<title>Experiment 6 — Synthesis of Paracetamol &amp; NAPQI Explorer | NU BS Pharmacy Virtual Lab</title>
+<title>Experiment 7 — Synthesis of Paracetamol &amp; NAPQI Explorer | NU BS Pharmacy Virtual Lab</title>
 <link rel="stylesheet" href="/lab-core.css" />
 <style>
   :root {
@@ -106,7 +106,7 @@
   <div class="topbar-inner">
     <div>
       <div class="brand-kicker">National University • BS Pharmacy • Medicinal Chemistry Capstone</div>
-      <h1>Experiment 6: Chemoselective Synthesis of Paracetamol &amp; NAPQI Explorer</h1>
+      <h1>Experiment 7: Chemoselective Synthesis of Paracetamol &amp; NAPQI Explorer</h1>
     </div>
     <div class="top-actions">
       <a href="index.html" class="nav-pill">← Portal</a>
@@ -160,7 +160,7 @@
         <h2>Chemoselective N-Acetylation of <em>p</em>-Aminophenol + Norit Decolorization</h2>
         <p class="panel-sub">Because the aromatic amine (–NH₂) is far more nucleophilic than the phenolic –OH in aqueous medium, stoichiometric Ac₂O selectively yields Paracetamol. Use <strong>Norit Activated Charcoal</strong> to remove brown quinoneimine oxidation byproducts.</p>
         <div class="bench-stage">
-          <svg id="exp6-bench-svg" class="bench-svg" viewBox="0 0 820 400" role="img" aria-label="Paracetamol Synthesis and Norit Decolorization Bench">
+          <svg id="exp7-bench-svg" class="bench-svg" viewBox="0 0 820 400" role="img" aria-label="Paracetamol Synthesis and Norit Decolorization Bench">
             <defs>
               <linearGradient id="bgWall6" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#F8FAFC" />
@@ -250,7 +250,7 @@
     <div class="layout-2">
       <div class="panel">
         <h2>Medicinal Chemistry: Acetanilide → Paracetamol &amp; NAPQI Hepatotoxicity</h2>
-        <p class="panel-sub">Inspect all three metabolic pathways to connect Exp 3 (Acetanilide) with Exp 6 (Paracetamol) and clinical N-Acetylcysteine (NAC) rescue therapy.</p>
+        <p class="panel-sub">Inspect all three metabolic pathways to connect Exp 3 (Acetanilide) with Exp 7 (Paracetamol) and clinical N-Acetylcysteine (NAC) rescue therapy.</p>
         <div class="pathway-grid">
           <button type="button" class="pathway-card" data-path="acetanilide">
             <span class="pill-tag" style="background:#FEE2E2;color:#991B1B;">Obsolete Prodrug</span>
@@ -325,7 +325,7 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'nu_exp6_paracetamol_v1';
+  const STORAGE_KEY = 'nu_exp7_paracetamol_v1';
   const DATASETS = [
     { code: 'PCM-301', papMass: 1.50, baseYieldPct: 80.5, mp: [169.4, 170.6] },
     { code: 'PCM-302', papMass: 1.65, baseYieldPct: 78.2, mp: [169.1, 170.4] },
@@ -373,7 +373,7 @@
   }
 
   let state = makeDefault(0);
-  try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) state = Object.assign(makeDefault(0), JSON.parse(raw)); } catch (_) {}
+  try { const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('nu_exp6_paracetamol_v1'); if (raw) state = Object.assign(makeDefault(0), JSON.parse(raw)); } catch (_) {}
 
   function saveLocal() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} }
   function addDeduction(type, pts, reason) {
@@ -397,7 +397,7 @@
     return Math.min(100, Math.round(((s + t * 0.67 + ch + calc) / 13) * 100));
   }
   function computeChecksum() {
-    const raw = `EXP6|${state.datasetCode}|${state.mode}|${state.proceduralScore}|${state.safetyScore}|${getActual()}|${state.charDone}`;
+    const raw = `EXP7|${state.datasetCode}|${state.mode}|${state.proceduralScore}|${state.safetyScore}|${getActual()}|${state.charDone}`;
     let h = 2166136261;
     for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
     const hex = (h >>> 0).toString(16).toUpperCase().padStart(8, '0');
@@ -424,8 +424,8 @@
     if (!window.NULabSync) return;
     const pct = computeProgress();
     window.NULabSync.saveLabProgress({
-      experimentId: 'exp6_paracetamol',
-      experimentTitle: 'Experiment 6 — Paracetamol Synthesis & NAPQI Explorer',
+      experimentId: 'exp7_paracetamol',
+      experimentTitle: 'Experiment 7 — Paracetamol Synthesis & NAPQI Explorer',
       mode: state.mode,
       datasetCode: state.datasetCode,
       progressPercent: pct,
@@ -437,8 +437,8 @@
     });
     if (ev) {
       window.NULabSync.logSimulatorEvent({
-        experimentId: 'exp6_paracetamol',
-        experimentTitle: 'Experiment 6 — Paracetamol Synthesis & NAPQI Explorer',
+        experimentId: 'exp7_paracetamol',
+        experimentTitle: 'Experiment 7 — Paracetamol Synthesis & NAPQI Explorer',
         eventType: ev,
         mode: state.mode,
         datasetCode: state.datasetCode,
@@ -633,8 +633,8 @@
     renderAll();
     if (window.NULabSync && window.NULabSync.lockGradedAttempt) {
       await window.NULabSync.lockGradedAttempt({
-        experimentId: 'exp6_paracetamol',
-        experimentTitle: 'Experiment 6 — Paracetamol Synthesis & NAPQI Explorer',
+        experimentId: 'exp7_paracetamol',
+        experimentTitle: 'Experiment 7 — Paracetamol Synthesis & NAPQI Explorer',
         mode: 'graded',
         datasetCode: state.datasetCode,
         progressPercent: computeProgress(),
@@ -669,10 +669,10 @@
   window.addEventListener('DOMContentLoaded', () => {
     if (window.NULabCore) {
       suiteApi = window.NULabCore.mountLabSuite({
-        experimentId: 'exp6_paracetamol',
-        shortTitle: 'Experiment 6 (Paracetamol)',
-        title: 'Experiment 6: Chemoselective Synthesis of Paracetamol & NAPQI Explorer',
-        benchSvgSelector: '#exp6-bench-svg',
+        experimentId: 'exp7_paracetamol',
+        shortTitle: 'Experiment 7 (Paracetamol)',
+        title: 'Experiment 7: Chemoselective Synthesis of Paracetamol & NAPQI Explorer',
+        benchSvgSelector: '#exp7-bench-svg',
         sdsSummary: 'p-Aminophenol (toxic/mutagen suspect, oxidizes in air to dark quinoneimines — wear nitrile gloves). Acetic Anhydride (PDEA Table II precursor, corrosive lachrymator).',
         preQuiz: [
           { q: 'Why does acetic anhydride selectively acetylate the –NH₂ group of p-aminophenol instead of its –OH group in water?', options: ['The amine nitrogen is a much stronger nucleophile than the phenolic oxygen', 'Phenol groups never react with anhydrides', 'Water blocks the amine group', 'Norit catalyzes O-acetylation'], answer: 0, rationale: 'Nitrogen is less electronegative than oxygen, making the –NH₂ lone pair significantly more nucleophilic.' },
@@ -693,7 +693,7 @@
         ],
         phleQuestions: [
           { q: 'What is the maximum recommended daily adult dose of Paracetamol to prevent NAPQI hepatotoxicity?', options: ['1 gram/day', '4 grams/day', '8 grams/day', '12 grams/day'], answer: 1, rationale: 'Exceeding 4 g/day saturates glucuronidation/sulfation and increases CYP2E1 NAPQI generation.' },
-          { q: 'Why was Acetanilide (Exp 3) clinically replaced by Paracetamol (Exp 6)?', options: ['Acetanilide releases aniline causing methemoglobinemia', 'Acetanilide has no antipyretic effect', 'Paracetamol is a strong anti-inflammatory NSAID', 'Acetanilide cannot be crystallized'], answer: 0, rationale: 'Paracetamol is the active para-hydroxylated metabolite without aniline-induced methemoglobinemia.' },
+          { q: 'Why was Acetanilide (Exp 3) clinically replaced by Paracetamol (Exp 7)?', options: ['Acetanilide releases aniline causing methemoglobinemia', 'Acetanilide has no antipyretic effect', 'Paracetamol is a strong anti-inflammatory NSAID', 'Acetanilide cannot be crystallized'], answer: 0, rationale: 'Paracetamol is the active para-hydroxylated metabolite without aniline-induced methemoglobinemia.' },
           { q: 'Which nomogram guides IV N-Acetylcysteine administration after acute Paracetamol ingestion?', options: ['Rumack-Matthew Nomogram', 'Cockcroft-Gault Equation', 'Friedewald Formula', 'Henderson-Hasselbalch'], answer: 0, rationale: 'The Rumack-Matthew nomogram plots plasma acetaminophen concentration vs. hours post-ingestion.' },
           { q: 'What is the USP melting point range of pure Paracetamol?', options: ['88–90 °C', '113–115 °C', '135–136 °C', '169–171 °C'], answer: 3, rationale: 'Strong intermolecular H-bonding from both the amide and free phenolic –OH gives Paracetamol a high MP (169–171 °C).' },
           { q: 'Why must Norit charcoal be filtered while the solution is STILL HOT through fluted paper?', options: ['To prevent premature crystallization of Paracetamol on the filter paper', 'Charcoal dissolves in cold water', 'Hot water destroys Paracetamol immediately', 'Fluted paper only works above 100 °C'], answer: 0, rationale: 'Keeping the solution hot keeps Paracetamol dissolved so only insoluble carbon stays on the filter.' }

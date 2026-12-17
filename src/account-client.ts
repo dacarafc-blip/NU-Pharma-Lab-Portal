@@ -110,13 +110,16 @@ const VALID_EXPERIMENTS = [
   'exp2_aspirin',
   'exp3_acetanilide',
   'exp4_ethanol',
-  'exp5_benzocaine',
-  'exp6_paracetamol',
+  'exp5_benzoic_acid',
+  'exp6_benzocaine',
+  'exp7_paracetamol',
 ] as const;
 export type ExperimentId = (typeof VALID_EXPERIMENTS)[number];
 
 function normalizeExperimentId(raw: unknown): ExperimentId {
   if (raw === 'exp4_aspirin') return 'exp2_aspirin';
+  if (raw === 'exp5_benzocaine') return 'exp6_benzocaine';
+  if (raw === 'exp6_paracetamol') return 'exp7_paracetamol';
   if (typeof raw === 'string' && (VALID_EXPERIMENTS as readonly string[]).includes(raw)) {
     return raw as ExperimentId;
   }
@@ -128,8 +131,9 @@ const EXP_PAGES: Record<ExperimentId, string> = {
   exp2_aspirin: 'experiment2_aspirin_virtual_lab.html',
   exp3_acetanilide: 'experiment3_acetanilide_virtual_lab.html',
   exp4_ethanol: 'experiment4_ethanol_virtual_lab.html',
-  exp5_benzocaine: 'experiment5_benzocaine_virtual_lab.html',
-  exp6_paracetamol: 'experiment6_paracetamol_virtual_lab.html',
+  exp5_benzoic_acid: 'experiment5_benzoic_acid_virtual_lab.html',
+  exp6_benzocaine: 'experiment6_benzocaine_virtual_lab.html',
+  exp7_paracetamol: 'experiment7_paracetamol_virtual_lab.html',
 };
 
 const EXP_SHORT_LABELS: Record<ExperimentId, string> = {
@@ -137,8 +141,9 @@ const EXP_SHORT_LABELS: Record<ExperimentId, string> = {
   exp2_aspirin: 'Exp. 2: Aspirin & FeCl₃',
   exp3_acetanilide: 'Exp. 3: Acetanilide',
   exp4_ethanol: 'Exp. 4: Ethanol Fermentation',
-  exp5_benzocaine: 'Exp. 5: Benzocaine',
-  exp6_paracetamol: 'Exp. 6: Paracetamol',
+  exp5_benzoic_acid: 'Exp. 5: Benzoic Acid',
+  exp6_benzocaine: 'Exp. 6: Benzocaine',
+  exp7_paracetamol: 'Exp. 7: Paracetamol',
 };
 
 const EXP_PREFIXES: Record<ExperimentId, string> = {
@@ -146,8 +151,9 @@ const EXP_PREFIXES: Record<ExperimentId, string> = {
   exp2_aspirin: 'ASP2',
   exp3_acetanilide: 'ACET',
   exp4_ethanol: 'ETOH',
-  exp5_benzocaine: 'BNZ5',
-  exp6_paracetamol: 'PCM6',
+  exp5_benzoic_acid: 'BENZ',
+  exp6_benzocaine: 'BNZ6',
+  exp7_paracetamol: 'PCM7',
 };
 
 const VALID_MODES = ['guided', 'graded'] as const;
@@ -1482,8 +1488,9 @@ function exportCanvasGradebookCsv(): void {
     'Exp 2: Aspirin & FeCl3 (100)',
     'Exp 3: Acetanilide (100)',
     'Exp 4: Ethanol Fermentation (100)',
-    'Exp 5: Benzocaine (100)',
-    'Exp 6: Paracetamol (100)',
+    'Exp 5: Benzoic Acid (100)',
+    'Exp 6: Benzocaine (100)',
+    'Exp 7: Paracetamol (100)',
   ];
   const csvEscape = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lines = [
@@ -1499,8 +1506,9 @@ function exportCanvasGradebookCsv(): void {
         s.scores.exp2_aspirin ?? '',
         s.scores.exp3_acetanilide ?? '',
         s.scores.exp4_ethanol ?? '',
-        s.scores.exp5_benzocaine ?? '',
-        s.scores.exp6_paracetamol ?? '',
+        s.scores.exp5_benzoic_acid ?? '',
+        s.scores.exp6_benzocaine ?? '',
+        s.scores.exp7_paracetamol ?? '',
       ]
         .map(csvEscape)
         .join(',')
@@ -1601,7 +1609,7 @@ function renderPortalLabProgress(): void {
 
   section.classList.remove('hidden');
   if (currentAttempts.length === 0) {
-    listEl.innerHTML = `<p style="margin:0;font-size:12px;color:#64748B;">No saved lab sessions yet. Launch any live experiment (Exp 1–6) to sync your progress and graded checksums here.</p>`;
+    listEl.innerHTML = `<p style="margin:0;font-size:12px;color:#64748B;">No saved lab sessions yet. Launch any live experiment (Exp 1–7) to sync your progress and graded checksums here.</p>`;
     return;
   }
 

@@ -4,11 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#1E3A8A" />
-<meta name="description" content="NU BS Pharmacy Virtual Lab — Experiment 5: Benzocaine Synthesis via Fischer Esterification with Liebig Water Condenser Reflux, pH Neutralization & Local Anesthetic SAR Explorer." />
+<meta name="description" content="NU BS Pharmacy Virtual Lab — Experiment 6: Benzocaine Synthesis via Fischer Esterification with Liebig Water Condenser Reflux, pH Neutralization & Local Anesthetic SAR Explorer." />
 <link rel="manifest" href="/manifest.json" />
 <link rel="icon" type="image/svg+xml" href="/icon.svg" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<title>Experiment 5 — Synthesis of Benzocaine (Fischer Esterification) | NU BS Pharmacy Virtual Lab</title>
+<title>Experiment 6 — Synthesis of Benzocaine (Fischer Esterification) | NU BS Pharmacy Virtual Lab</title>
 <link rel="stylesheet" href="/lab-core.css" />
 <style>
   :root {
@@ -106,7 +106,7 @@
   <div class="topbar-inner">
     <div>
       <div class="brand-kicker">National University • BS Pharmacy • Medicinal Chemistry</div>
-      <h1>Experiment 5: Synthesis of Benzocaine (Fischer Esterification &amp; Reflux)</h1>
+      <h1>Experiment 6: Synthesis of Benzocaine (Fischer Esterification &amp; Reflux)</h1>
     </div>
     <div class="top-actions">
       <a href="index.html" class="nav-pill">← Portal</a>
@@ -160,7 +160,7 @@
         <h2>Liebig Condenser Reflux &amp; 10% Na₂CO₃ Neutralization Station</h2>
         <p class="panel-sub">Charge PABA + Absolute Ethanol + conc. H₂SO₄ + boiling chips. Always turn on <strong>Condenser Water (Bottom In → Top Out)</strong> before energizing the heating mantle at 78 °C!</p>
         <div class="bench-stage">
-          <svg id="exp5-bench-svg" class="bench-svg" viewBox="0 0 820 420" role="img" aria-label="Benzocaine Fischer Esterification Reflux Apparatus">
+          <svg id="exp6-bench-svg" class="bench-svg" viewBox="0 0 820 420" role="img" aria-label="Benzocaine Fischer Esterification Reflux Apparatus">
             <defs>
               <linearGradient id="bgWall5" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#F8FAFC" />
@@ -359,7 +359,7 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'nu_exp5_benzocaine_v1';
+  const STORAGE_KEY = 'nu_exp6_benzocaine_v1';
   const DATASETS = [
     { code: 'BNZ-201', pabaMass: 1.20, baseYieldPct: 76.4, mp: [88.4, 89.6] },
     { code: 'BNZ-202', pabaMass: 1.35, baseYieldPct: 73.8, mp: [88.2, 89.4] },
@@ -407,7 +407,7 @@
   }
 
   let state = makeDefault(0);
-  try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) state = Object.assign(makeDefault(0), JSON.parse(raw)); } catch (_) {}
+  try { const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('nu_exp5_benzocaine_v1'); if (raw) state = Object.assign(makeDefault(0), JSON.parse(raw)); } catch (_) {}
 
   function saveLocal() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} }
   function addDeduction(type, pts, reason) {
@@ -431,7 +431,7 @@
     return Math.min(100, Math.round(((s + sar * 0.67 + mp + calc) / 14) * 100));
   }
   function computeChecksum() {
-    const raw = `EXP5|${state.datasetCode}|${state.mode}|${state.proceduralScore}|${state.safetyScore}|${getActual()}|${state.mpDone}`;
+    const raw = `EXP6|${state.datasetCode}|${state.mode}|${state.proceduralScore}|${state.safetyScore}|${getActual()}|${state.mpDone}`;
     let h = 2166136261;
     for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
     const hex = (h >>> 0).toString(16).toUpperCase().padStart(8, '0');
@@ -459,8 +459,8 @@
     if (!window.NULabSync) return;
     const pct = computeProgress();
     window.NULabSync.saveLabProgress({
-      experimentId: 'exp5_benzocaine',
-      experimentTitle: 'Experiment 5 — Benzocaine Fischer Esterification',
+      experimentId: 'exp6_benzocaine',
+      experimentTitle: 'Experiment 6 — Benzocaine Fischer Esterification',
       mode: state.mode,
       datasetCode: state.datasetCode,
       progressPercent: pct,
@@ -472,8 +472,8 @@
     });
     if (ev) {
       window.NULabSync.logSimulatorEvent({
-        experimentId: 'exp5_benzocaine',
-        experimentTitle: 'Experiment 5 — Benzocaine Fischer Esterification',
+        experimentId: 'exp6_benzocaine',
+        experimentTitle: 'Experiment 6 — Benzocaine Fischer Esterification',
         eventType: ev,
         mode: state.mode,
         datasetCode: state.datasetCode,
@@ -683,8 +683,8 @@
     renderAll();
     if (window.NULabSync && window.NULabSync.lockGradedAttempt) {
       await window.NULabSync.lockGradedAttempt({
-        experimentId: 'exp5_benzocaine',
-        experimentTitle: 'Experiment 5 — Benzocaine Fischer Esterification',
+        experimentId: 'exp6_benzocaine',
+        experimentTitle: 'Experiment 6 — Benzocaine Fischer Esterification',
         mode: 'graded',
         datasetCode: state.datasetCode,
         progressPercent: computeProgress(),
@@ -719,10 +719,10 @@
   window.addEventListener('DOMContentLoaded', () => {
     if (window.NULabCore) {
       suiteApi = window.NULabCore.mountLabSuite({
-        experimentId: 'exp5_benzocaine',
-        shortTitle: 'Experiment 5 (Benzocaine)',
-        title: 'Experiment 5: Synthesis of Benzocaine via Fischer Esterification',
-        benchSvgSelector: '#exp5-bench-svg',
+        experimentId: 'exp6_benzocaine',
+        shortTitle: 'Experiment 6 (Benzocaine)',
+        title: 'Experiment 6: Synthesis of Benzocaine via Fischer Esterification',
+        benchSvgSelector: '#exp6-bench-svg',
         sdsSummary: 'Absolute Ethanol (highly flammable, keep from open flame — use electric heating mantle). Conc. H₂SO₄ (severe corrosive/exothermic with water). PABA (irritant).',
         preQuiz: [
           { q: 'Why does condenser cooling water enter at the BOTTOM port and exit at the TOP port?', options: ['To keep the outer jacket completely filled without air pockets', 'To speed up evaporation', 'To lower the boiling point of ethanol', 'To neutralize sulfuric acid'], answer: 0, rationale: 'Bottom-to-top counter-current flow fills the entire jacket against gravity for maximal condensation.' },
