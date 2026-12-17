@@ -20,8 +20,9 @@ const VALID_TRACKS = new Set([
 
 const VALID_EXPERIMENTS = new Set([
   'exp1_separation_tlc',
+  'exp2_aspirin',
   'exp3_acetanilide',
-  'exp4_aspirin',
+  'exp4_ethanol',
   'exp5_benzocaine',
   'exp6_paracetamol',
 ]);

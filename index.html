@@ -833,8 +833,9 @@
           <p>Designed specifically for <strong>BS Pharmacy students at National University</strong>. Practice pre-lab techniques with guided stoichiometry tutors, PPE &amp; DENR waste gates, and PhLE board practice before taking tamper-evident <strong>Graded Assessments</strong> aligned with USP/Philippine Pharmacopeial standards.</p>
           <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
             <a href="experiment_1_basic_separation_isolation_techniques_virtual_lab.html" class="btn btn-nu-gold">🧪 Exp. 1: Separation &amp; TLC</a>
+            <a href="experiment2_aspirin_virtual_lab.html" class="btn btn-dark-ghost">💊 Exp. 2: Aspirin</a>
             <a href="experiment3_acetanilide_virtual_lab.html" class="btn btn-teal">⚗️ Exp. 3: Acetanilide</a>
-            <a href="experiment4_aspirin_virtual_lab.html" class="btn btn-dark-ghost">💊 Exp. 4: Aspirin</a>
+            <a href="experiment4_ethanol_virtual_lab.html" class="btn btn-dark-ghost">🍶 Exp. 4: Ethanol</a>
             <button id="btn-hero-create-account" type="button" class="btn btn-dark-ghost">👤 Create Student Account</button>
             <button type="button" onclick="openModal('modal-curriculum')" class="btn btn-dark-ghost">📚 Course Mapping &amp; Rubric</button>
           </div>
@@ -842,8 +843,8 @@
 
         <div class="hero-stats">
           <div class="stat-tile">
-            <div class="stat-num">5 Live Labs</div>
-            <div class="stat-lbl">Exp 1, 3, 4, 5 &amp; 6 Interactive Benches</div>
+            <div class="stat-num">6 Live Labs</div>
+            <div class="stat-lbl">Exp 1–6 Interactive Benches</div>
           </div>
           <div class="stat-tile">
             <div class="stat-num">PhLE Ready</div>
@@ -868,9 +869,9 @@
     <!-- COURSE FILTER & SEARCH BAR -->
     <div class="filter-bar">
       <div class="course-tabs" role="tablist" aria-label="Pharmacy Course Filter">
-        <button type="button" class="course-tab active" onclick="filterExperiments('all', this)">All Experiments (8)</button>
+        <button type="button" class="course-tab active" onclick="filterExperiments('all', this)">All Experiments (10)</button>
         <button type="button" class="course-tab" onclick="filterExperiments('orgchem', this)">Pharmaceutical Organic Chemistry (4)</button>
-        <button type="button" class="course-tab" onclick="filterExperiments('medchem', this)">Pharmaceutical Organic Medicinal Chemistry (4)</button>
+        <button type="button" class="course-tab" onclick="filterExperiments('medchem', this)">Pharmaceutical Organic Medicinal Chemistry (6)</button>
         <button type="button" class="course-tab" onclick="filterExperiments('live', this)">Live Interactive Simulators</button>
       </div>
       <input id="exp-search" type="search" oninput="applySearchFilter()" class="search-input" placeholder="Search reaction, functional group, or drug..." />
@@ -879,7 +880,7 @@
     <!-- FEATURED & CURRICULUM EXPERIMENT CARDS -->
     <div class="section-heading">
       <h3>Laboratory Experiment Modules</h3>
-      <span id="exp-count-label" style="font-size:12px;font-weight:700;color:#475569;">Showing 8 experiments</span>
+      <span id="exp-count-label" style="font-size:12px;font-weight:700;color:#475569;">Showing 10 experiments</span>
     </div>
 
     <div id="exp-grid" class="exp-grid">
@@ -906,7 +907,29 @@
         </div>
       </article>
 
-      <!-- FEATURED LIVE SIMULATOR 2: EXPERIMENT 3 (ACETANILIDE) -->
+      <!-- FEATURED LIVE SIMULATOR 2: ASPIRIN (ACETYLSALICYLIC ACID) -->
+      <article class="exp-card featured" data-course="medchem" data-status="live" data-keywords="aspirin acetylsalicylic acid salicylic esterification analgesic nsaid ferric chloride">
+        <div>
+          <div class="tag-row">
+            <span class="course-pill pill-med">Pharm. Organic Medicinal Chem • Exp. 2</span>
+            <span class="status-live">● Live Interactive Lab</span>
+          </div>
+          <h4 class="exp-title">Experiment 2: Synthesis &amp; Purity Assay of Acetylsalicylic Acid (Aspirin)</h4>
+          <p class="exp-desc">O-acetylation of salicylic acid with acetic anhydride using 85% H₃PO₄ catalyst. Evaluate residual free phenolic –OH impurity using 1% FeCl₃ colorimetric comparison and capillary melting point (135–136 °C).</p>
+          <div class="meta-strip">
+            <span class="meta-chip">💊 O-Acetylation Bench</span>
+            <span class="meta-chip">🧪 1% FeCl₃ Limit Assay</span>
+            <span class="meta-chip">🌡️ Capillary MP</span>
+          </div>
+          <div id="card-progress-exp2_aspirin" class="card-progress-line hidden"></div>
+        </div>
+        <div class="card-footer">
+          <a href="experiment2_aspirin_virtual_lab.html" class="btn btn-teal" style="flex:1;">💊 Launch Full Simulator</a>
+          <button type="button" onclick="openModulePreview('exp2_aspirin')" class="btn btn-outline">Pre-Lab Sheet</button>
+        </div>
+      </article>
+
+      <!-- FEATURED LIVE SIMULATOR 3: EXPERIMENT 3 (ACETANILIDE) -->
       <article class="exp-card featured" data-course="medchem" data-status="live" data-keywords="acetanilide aniline acetic anhydride amide synthesis recrystallization melting point bromine carbylamine nitration">
         <div>
           <div class="tag-row">
@@ -929,25 +952,25 @@
         </div>
       </article>
 
-      <!-- LIVE SIMULATOR 3: ASPIRIN (ACETYLSALICYLIC ACID) -->
-      <article class="exp-card featured" data-course="medchem" data-status="live" data-keywords="aspirin acetylsalicylic acid salicylic esterification analgesic nsaid ferric chloride">
+      <!-- FEATURED LIVE SIMULATOR 4: ETHANOL SYNTHESIS VIA SUCROSE FERMENTATION -->
+      <article class="exp-card featured" data-course="medchem" data-status="live" data-keywords="ethanol sucrose fermentation saccharomyces yeast airlock baoh2 distillation liebig k2co3 salting-out iodoform kmno4 dichromate flame test">
         <div>
           <div class="tag-row">
             <span class="course-pill pill-med">Pharm. Organic Medicinal Chem • Exp. 4</span>
             <span class="status-live">● Live Interactive Lab</span>
           </div>
-          <h4 class="exp-title">Experiment 4: Synthesis &amp; Purity Assay of Acetylsalicylic Acid (Aspirin)</h4>
-          <p class="exp-desc">O-acetylation of salicylic acid with acetic anhydride using 85% H₃PO₄ catalyst. Evaluate residual free phenolic –OH impurity using 1% FeCl₃ colorimetric comparison and capillary melting point (135–136 °C).</p>
+          <h4 class="exp-title">Experiment 4: Ethanol Synthesis via Sucrose Fermentation</h4>
+          <p class="exp-desc">Ferment sucrose with baker's yeast (<em>Saccharomyces cerevisiae</em>) under an anaerobic Ba(OH)₂ airlock, isolate ethanol via K₂CO₃ salting-out and Liebig simple distillation, determine USP alcoholmetry, and run Baeyer/Chromate, Iodoform, and comparative Flame Tests.</p>
           <div class="meta-strip">
-            <span class="meta-chip">💊 O-Acetylation Bench</span>
-            <span class="meta-chip">🧪 1% FeCl₃ Limit Assay</span>
-            <span class="meta-chip">🌡️ Capillary MP</span>
+            <span class="meta-chip">🧪 Anaerobic Ba(OH)₂ Airlock</span>
+            <span class="meta-chip">⚗️ Liebig Distillation &amp; Hydrometer</span>
+            <span class="meta-chip">🔥 Iodoform &amp; Flame Tests</span>
           </div>
-          <div id="card-progress-exp4_aspirin" class="card-progress-line hidden"></div>
+          <div id="card-progress-exp4_ethanol" class="card-progress-line hidden"></div>
         </div>
         <div class="card-footer">
-          <a href="experiment4_aspirin_virtual_lab.html" class="btn btn-teal" style="flex:1;">💊 Launch Full Simulator</a>
-          <button type="button" onclick="openModulePreview('exp4')" class="btn btn-outline">Pre-Lab Sheet</button>
+          <a href="experiment4_ethanol_virtual_lab.html" class="btn btn-teal" style="flex:1;">🍶 Launch Full Simulator</a>
+          <button type="button" onclick="openModulePreview('exp4_ethanol')" class="btn btn-outline">Pre-Lab Sheet</button>
         </div>
       </article>
 
@@ -1291,7 +1314,7 @@
         <div>
           <span style="font-size:11px;font-weight:800;color:#B45309;text-transform:uppercase;letter-spacing:0.05em;">NU Pharmacy Faculty &amp; Administrator Console</span>
           <h3 id="admin-logs-title" style="margin:2px 0 0;font-size:1.15rem;font-weight:800;color:#0F172A;">Gradebook, Analytics, Checksum Verification &amp; Lab Policies</h3>
-          <p style="margin:4px 0 0;font-size:12.5px;color:#475569;">Manage student submissions across all 5 live simulators, export Canvas-ready gradebooks, verify checksums, and assign deadlines.</p>
+          <p style="margin:4px 0 0;font-size:12.5px;color:#475569;">Manage student submissions across all 6 live simulators, export Canvas-ready gradebooks, verify checksums, and assign deadlines.</p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;">
           <button id="btn-refresh-admin-logs" type="button" class="btn btn-outline">↻ Refresh</button>
@@ -1333,10 +1356,11 @@
             <option value="all">All Sections</option>
           </select>
           <select id="admin-logs-exp-filter" aria-label="Filter by experiment">
-            <option value="all">All 5 Simulators</option>
+            <option value="all">All 6 Simulators</option>
             <option value="exp1_separation_tlc">Exp. 1: Separation &amp; TLC</option>
+            <option value="exp2_aspirin">Exp. 2: Aspirin &amp; FeCl₃</option>
             <option value="exp3_acetanilide">Exp. 3: Acetanilide</option>
-            <option value="exp4_aspirin">Exp. 4: Aspirin &amp; FeCl₃</option>
+            <option value="exp4_ethanol">Exp. 4: Ethanol Fermentation</option>
             <option value="exp5_benzocaine">Exp. 5: Benzocaine</option>
             <option value="exp6_paracetamol">Exp. 6: Paracetamol</option>
           </select>
@@ -1431,14 +1455,23 @@
         `,
         liveHref: 'experiment3_acetanilide_virtual_lab.html'
       },
-      exp4: {
-        kicker: 'Pharmaceutical Organic Medicinal Chemistry • Experiment 4 (LIVE)',
+      exp2_aspirin: {
+        kicker: 'Pharmaceutical Organic Medicinal Chemistry • Experiment 2 (LIVE)',
         title: 'Synthesis & Purity Assay of Acetylsalicylic Acid (Aspirin)',
         html: `
           <p><strong>Pre-Lab Overview:</strong> Salicylic acid undergoes acid-catalyzed O-acetylation with acetic anhydride to form acetylsalicylic acid (MW = 180.16 g/mol, Lit. MP = 135–136 °C).</p>
           <p><strong>Pharmaceutical Quality Control Focus:</strong> Unreacted salicylic acid retains a free phenolic –OH group that produces a violet complex with 1% FeCl₃, allowing students to assess purity before and after recrystallization.</p>
         `,
-        liveHref: 'experiment4_aspirin_virtual_lab.html'
+        liveHref: 'experiment2_aspirin_virtual_lab.html'
+      },
+      exp4_ethanol: {
+        kicker: 'Pharmaceutical Organic Medicinal Chemistry • Experiment 4 (LIVE)',
+        title: 'Ethanol Synthesis via Sucrose Fermentation',
+        html: `
+          <p><strong>Pre-Lab Overview:</strong> Hydrolysis and anaerobic fermentation of sucrose by <em>Saccharomyces cerevisiae</em> (invertase and zymase) yields ethanol and CO₂ (<span class="mono">C₁₂H₂₂O₁₁ + H₂O → 4 C₂H₅OH + 4 CO₂</span>) trapped as BaCO₃.</p>
+          <p><strong>Isolation &amp; Characterization:</strong> Separate ethanol via K₂CO₃ salting-out and Liebig simple distillation (78.4 °C), measure USP hydrometer alcoholmetry, and confirm identity with Baeyer KMnO₄ / acidified K₂Cr₂O₇, Iodoform (CHI₃), and comparative Flame tests.</p>
+        `,
+        liveHref: 'experiment4_ethanol_virtual_lab.html'
       },
       exp5: {
         kicker: 'Pharmaceutical Organic Medicinal Chemistry • Experiment 5 (LIVE)',

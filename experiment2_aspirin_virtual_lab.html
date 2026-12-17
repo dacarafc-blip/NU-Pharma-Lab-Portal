@@ -4,11 +4,11 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#1E3A8A" />
-<meta name="description" content="NU BS Pharmacy Virtual Lab — Experiment 4: Synthesis & Characterization of Acetylsalicylic Acid (Aspirin) with 1% FeCl3 Phenolic Limit Assay and Capillary Melting Point." />
+<meta name="description" content="NU BS Pharmacy Virtual Lab — Experiment 2: Synthesis & Characterization of Acetylsalicylic Acid (Aspirin) with 1% FeCl3 Phenolic Limit Assay and Capillary Melting Point." />
 <link rel="manifest" href="/manifest.json" />
 <link rel="icon" type="image/svg+xml" href="/icon.svg" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-<title>Experiment 4 — Synthesis of Aspirin &amp; FeCl₃ Limit Test | NU BS Pharmacy Virtual Lab</title>
+<title>Experiment 2 — Synthesis of Aspirin &amp; FeCl₃ Limit Test | NU BS Pharmacy Virtual Lab</title>
 <link rel="stylesheet" href="/lab-core.css" />
 <style>
   :root {
@@ -229,7 +229,7 @@
   <div class="topbar-inner">
     <div>
       <div class="brand-kicker">National University • BS Pharmacy • Organic &amp; Medicinal Chemistry</div>
-      <h1>Experiment 4: Synthesis of Acetylsalicylic Acid (Aspirin) &amp; 1% FeCl₃ Limit Test</h1>
+      <h1>Experiment 2: Synthesis of Acetylsalicylic Acid (Aspirin) &amp; 1% FeCl₃ Limit Test</h1>
     </div>
     <div class="top-actions">
       <a href="index.html" class="nav-pill">← Portal</a>
@@ -284,7 +284,7 @@
         <h2>O-Acetylation Wet Bench (Salicylic Acid + Acetic Anhydride / H₃PO₄)</h2>
         <p class="panel-sub">Execute esterification at 80 °C, quench excess acetic anhydride with chilled water, pre-wet the Büchner filter paper, and rinse with ice-cold water to maximize USP purity.</p>
         <div class="bench-stage">
-          <svg id="exp4-bench-svg" class="bench-svg" viewBox="0 0 820 400" role="img" aria-label="Aspirin Synthesis Laboratory Bench">
+          <svg id="exp2-bench-svg" class="bench-svg" viewBox="0 0 820 400" role="img" aria-label="Aspirin Synthesis Laboratory Bench">
             <defs>
               <linearGradient id="wallGrad4" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#F8FAFC" />
@@ -571,7 +571,7 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'nu_exp4_aspirin_v1';
+  const STORAGE_KEY = 'nu_exp2_aspirin_v1';
   const DATASETS = [
     { code: 'ASP-101', saMass: 2.00, baseYieldPct: 84.2, trueMp: [135.1, 136.0] },
     { code: 'ASP-102', saMass: 2.15, baseYieldPct: 81.8, trueMp: [134.8, 135.8] },
@@ -622,7 +622,7 @@
 
   let state = makeDefaultState(0);
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('nu_exp4_aspirin_v1');
     if (saved) state = Object.assign(makeDefaultState(0), JSON.parse(saved));
   } catch (_) {}
 
@@ -659,7 +659,7 @@
   }
 
   function computeChecksum() {
-    const raw = `EXP4|${state.datasetCode}|${state.mode}|${state.proceduralScore}|${state.safetyScore}|${getActualMass()}|${state.mpStart}|${state.mpEnd}`;
+    const raw = `EXP2|${state.datasetCode}|${state.mode}|${state.proceduralScore}|${state.safetyScore}|${getActualMass()}|${state.mpStart}|${state.mpEnd}`;
     let h = 2166136261;
     for (let i = 0; i < raw.length; i++) {
       h ^= raw.charCodeAt(i);
@@ -697,8 +697,8 @@
     if (!window.NULabSync) return;
     const pct = computeProgress();
     window.NULabSync.saveLabProgress({
-      experimentId: 'exp4_aspirin',
-      experimentTitle: 'Experiment 4 — Aspirin Synthesis & FeCl₃ Limit Test',
+      experimentId: 'exp2_aspirin',
+      experimentTitle: 'Experiment 2 — Aspirin Synthesis & FeCl₃ Limit Test',
       mode: state.mode,
       datasetCode: state.datasetCode,
       progressPercent: pct,
@@ -710,8 +710,8 @@
     });
     if (eventLabel) {
       window.NULabSync.logSimulatorEvent({
-        experimentId: 'exp4_aspirin',
-        experimentTitle: 'Experiment 4 — Aspirin Synthesis & FeCl₃ Limit Test',
+        experimentId: 'exp2_aspirin',
+        experimentTitle: 'Experiment 2 — Aspirin Synthesis & FeCl₃ Limit Test',
         eventType: eventLabel,
         mode: state.mode,
         datasetCode: state.datasetCode,
@@ -1023,8 +1023,8 @@
     renderAll();
     if (window.NULabSync && window.NULabSync.lockGradedAttempt) {
       await window.NULabSync.lockGradedAttempt({
-        experimentId: 'exp4_aspirin',
-        experimentTitle: 'Experiment 4 — Aspirin Synthesis & FeCl₃ Limit Test',
+        experimentId: 'exp2_aspirin',
+        experimentTitle: 'Experiment 2 — Aspirin Synthesis & FeCl₃ Limit Test',
         mode: 'graded',
         datasetCode: state.datasetCode,
         progressPercent: computeProgress(),
@@ -1066,10 +1066,10 @@
   window.addEventListener('DOMContentLoaded', () => {
     if (window.NULabCore) {
       suiteApi = window.NULabCore.mountLabSuite({
-        experimentId: 'exp4_aspirin',
-        shortTitle: 'Experiment 4 (Aspirin)',
-        title: 'Experiment 4: Synthesis of Acetylsalicylic Acid & 1% FeCl₃ Limit Assay',
-        benchSvgSelector: '#exp4-bench-svg',
+        experimentId: 'exp2_aspirin',
+        shortTitle: 'Experiment 2 (Aspirin)',
+        title: 'Experiment 2: Synthesis of Acetylsalicylic Acid & 1% FeCl₃ Limit Assay',
+        benchSvgSelector: '#exp2-bench-svg',
         sdsSummary: 'Acetic Anhydride (PDEA Table II Controlled Precursor — lachrymator, corrosive, dispense inside fume hood). 85% H₃PO₄ (corrosive). Salicylic acid (eye irritant).',
         preQuiz: [
           { q: 'Which reagent is the limiting reactant in the standard Aspirin synthesis?', options: ['Salicylic acid', 'Acetic anhydride', 'Phosphoric acid catalyst', 'Distilled water'], answer: 0, rationale: 'Acetic anhydride is added in molar excess so salicylic acid drives stoichiometry and acts as the limiting reagent.' },
