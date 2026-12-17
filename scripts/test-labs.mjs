@@ -17,7 +17,7 @@ import vm from 'node:vm';
 const ROOT = process.cwd();
 const HTML_FILES = [
   'index.html',
-  'experiment1_separation_isolation_lab.html',
+  'experiment_1_basic_separation_isolation_techniques_virtual_lab.html',
   'experiment3_acetanilide_virtual_lab.html',
   'experiment4_aspirin_virtual_lab.html',
   'experiment5_benzocaine_virtual_lab.html',

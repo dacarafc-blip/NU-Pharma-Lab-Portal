@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1E3A8A" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <title>Experiment 1: Basic Separation &amp; Isolation Techniques — NU Department of Pharmacy</title>
+  <link rel="stylesheet" href="/lab-core.css" />
   <style>
     * { box-sizing: border-box; }
     body {
@@ -1700,6 +1705,7 @@
       <div class="no-print lab-card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
           <button id="btn-sync-exp1" type="button" onclick="syncReportFromBench()" class="btn btn-primary">⇄ Sync Lab Data to Report</button>
+          <button id="btn-exp1-cloud-save" type="button" onclick="syncExp1ToCloud(false)" class="btn btn-outline">☁️ Save to Account</button>
           <button id="btn-finalize-graded" type="button" onclick="openModal('modal-finalize')" class="btn btn-amber hidden">🔒 Finalize &amp; Lock Graded Report</button>
           <button type="button" onclick="exportExp1Json()" class="btn btn-outline">⬇ Export .JSON</button>
           <button type="button" onclick="exportExp1Csv()" class="btn btn-outline">⬇ Export .CSV</button>
@@ -1919,6 +1925,7 @@
           tlcFrontMm: 40.0
         },
         scores: { procedural: 100, safety: 100 },
+        deductions: [],
         mix: {
           balTared: false, naphAdded: false, benzAdded: false, phenAdded: false,
           cylReagent: null, cylVol: 0, anilAdded: false, dcmAdded: false,
@@ -2054,12 +2061,16 @@
 
     function deductProcedural(pts, msg) {
       STATE.scores.procedural = Math.max(0, STATE.scores.procedural - pts);
+      STATE.deductions = STATE.deductions || [];
+      if (STATE.deductions.length < 10) STATE.deductions.push(`[-${pts}% proc] ${msg}`);
       updateScoreHud();
       showToast(`<strong>Procedural (-${pts}%):</strong> ${msg}`, 'error');
     }
 
     function deductSafety(pts, msg) {
       STATE.scores.safety = Math.max(0, STATE.scores.safety - pts);
+      STATE.deductions = STATE.deductions || [];
+      if (STATE.deductions.length < 10) STATE.deductions.push(`[-${pts}% safety] ${msg}`);
       updateScoreHud();
       showToast(`<strong>Safety (-${pts}%):</strong> ${msg}`, 'error');
     }
@@ -3253,7 +3264,7 @@
           : (!t.dcmAdded ? 'Next: Measure & pour 10 mL DCM'
           : (!t.dcmSwirled ? 'Next: Click Stir Carotenoids in Beaker 2'
           : (!t.extracted ? 'Next: Drag Beaker 2 → Funnel #2 & dry'
-          : '✓ Clarified Stock Vial Ready for 1D TLC'))))))));
+          : '✓ Clarified Stock Vial Ready for 1D TLC')))))));
       }
 
       document.getElementById('tom-b1-paste')?.setAttribute('opacity', (t.pasteWeighed && !t.filtered1) ? '0.9' : '0');
@@ -3836,19 +3847,38 @@
       showToast('Synced all Part I, Part II, and Part III bench measurements into Report Form!', 'ok');
     }
 
+    function computeExp1Checksum() {
+      const s = STATE.session;
+      const raw = `${s.id}|${s.naphRecovered.toFixed(4)}|${s.anilRecovered.toFixed(4)}|${s.benzRecovered.toFixed(4)}|${s.phenRecovered.toFixed(4)}|${STATE.scores.procedural}|${STATE.scores.safety}|${STATE.mode}|${STATE.guidedAccessedInGraded ? 1 : 0}`;
+      let h1 = 0x811c9dc5;
+      let h2 = 0x1b873593;
+      for (let i = 0; i < raw.length; i++) {
+        const c = raw.charCodeAt(i);
+        h1 ^= c;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (c + i);
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      const p1 = (h1 >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 4);
+      const p2 = (h2 >>> 0).toString(16).toUpperCase().padStart(8, '0').slice(0, 4);
+      return `CHK-${p1}-${p2}`;
+    }
+
     function finalizeGradedReport() {
       closeModal('modal-finalize');
       STATE.gradedFinalized = true;
       document.getElementById('hud-locked-stamp')?.classList.remove('hidden');
       document.getElementById('btn-finalize-graded')?.classList.add('hidden');
       document.querySelectorAll('#tab-panel-4 input, #tab-panel-4 textarea').forEach(el => el.setAttribute('readonly', 'readonly'));
+      const chk = computeExp1Checksum();
       const card = document.getElementById('graded-receipt-card');
       if (card) {
         card.classList.remove('hidden');
-        document.getElementById('receipt-checksum').textContent = `CHK-${STATE.session.id.slice(-4)}-${STATE.scores.procedural}${STATE.scores.safety}`;
+        document.getElementById('receipt-checksum').textContent = chk;
         document.getElementById('receipt-summary').textContent = `Session ${STATE.session.id} locked at ${new Date().toLocaleString()} | Procedural: ${STATE.scores.procedural}% | Safety: ${STATE.scores.safety}%`;
       }
       saveState();
+      if (window.NULabSync) void syncExp1ToCloud(true);
       showToast('🔒 Graded Assessment Report locked and verified!', 'ok');
     }
 
@@ -3909,6 +3939,210 @@
       updateProgress();
     }
 
+    function computeExp1Metrics() {
+      const p1 = [STATE.lle.sampleA, STATE.lle.sampleB, STATE.lle.sampleC, STATE.lle.sampleD, STATE.lle.evaporated].filter(Boolean).length;
+      const p2 = [STATE.tlc.extracted, STATE.tlc.systems[1].developed, STATE.tlc.systems[2].developed, STATE.tlc.systems[3].developed].filter(Boolean).length;
+      const p3 = [1, 2, 3, 4].filter(b => STATE.prep.scraped[b] !== null).length;
+      const p4 = ['rep-name', 'rep-q1', 'rep-q2'].filter(id => (document.getElementById(id)?.value || '').trim().length > 0).length;
+      const progressPercent = Math.round(((p1 / 5) * 35 + (p2 / 4) * 30 + (p3 / 4) * 20 + (p4 / 3) * 15));
+      const proceduralScore = Math.max(0, Math.min(100, Math.round(STATE.scores?.procedural ?? 100)));
+      const safetyScore = Math.max(0, Math.min(100, Math.round(STATE.scores?.safety ?? 100)));
+      const overallScore = Math.round(proceduralScore * 0.6 + safetyScore * 0.2 + progressPercent * 0.2);
+      return { p1, p2, p3, p4, progressPercent, proceduralScore, safetyScore, overallScore };
+    }
+
+    async function syncExp1ToCloud(lockAttempt) {
+      if (!window.NULabSync) {
+        showToast('Account sync module is still loading. Please wait a moment and try again.', 'warn');
+        return;
+      }
+      const m = computeExp1Metrics();
+      const datasetCode = (STATE.session && STATE.session.id) ? STATE.session.id : 'SEP-2026-0000';
+      const checksum = computeExp1Checksum();
+      const status = (lockAttempt || STATE.gradedFinalized)
+        ? 'locked'
+        : (m.progressPercent >= 95 ? 'completed' : 'in_progress');
+      const btn = document.getElementById('btn-exp1-cloud-save');
+      if (btn) { btn.disabled = true; btn.textContent = '☁️ Saving...'; }
+      try {
+        const res = await window.NULabSync.saveLabProgress({
+          attemptId: datasetCode,
+          experimentId: 'exp1_separation_tlc',
+          experimentTitle: 'Experiment 1: Basic Separation & Isolation Techniques in Organic Medicinals',
+          mode: STATE.mode === 'graded' ? 'graded' : 'guided',
+          status,
+          datasetCode,
+          checksum,
+          progressPercent: m.progressPercent,
+          proceduralScore: m.proceduralScore,
+          safetyScore: m.safetyScore,
+          overallScore: m.overallScore,
+          elapsedSeconds: Math.round(STATE.gradedElapsedSec || 0),
+          deductions: (STATE.deductions || []).slice(0, 10),
+          sectionSummary: {
+            part1Lle: `${m.p1}/5`,
+            part2Tlc: `${m.p2}/4`,
+            part3Prep: `${m.p3}/4`,
+            reportFields: `${m.p4}/3`,
+            gradedFinalized: Boolean(STATE.gradedFinalized)
+          },
+          stateSnapshot: {
+            activeTab: STATE.activeTab,
+            mode: STATE.mode,
+            sampleA: Boolean(STATE.lle.sampleA),
+            sampleB: Boolean(STATE.lle.sampleB),
+            sampleC: Boolean(STATE.lle.sampleC),
+            sampleD: Boolean(STATE.lle.sampleD),
+            evaporated: Boolean(STATE.lle.evaporated),
+            tlcExtracted: Boolean(STATE.tlc.extracted),
+            tlcSys1: Boolean(STATE.tlc.systems[1].developed),
+            tlcSys2: Boolean(STATE.tlc.systems[2].developed),
+            tlcSys3: Boolean(STATE.tlc.systems[3].developed),
+            prepScrapedCount: m.p3,
+            proceduralScore: m.proceduralScore,
+            safetyScore: m.safetyScore
+          }
+        });
+        if (res.ok) {
+          showToast(res.message || 'Lab progress synced to your NU Firebase account.', 'ok');
+        } else {
+          showToast(res.message || 'Sign in on the NU Lab Portal to sync progress to your account.', 'warn');
+        }
+      } catch (err) {
+        console.error('Exp 1 cloud sync error:', err);
+        showToast('Could not sync to Firebase right now. Local progress remains saved.', 'warn');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '☁️ Save to Account'; }
+      }
+    }
+
+    let exp1OpenLogged = false;
+    function initExp1SuiteAndSync() {
+      const attach = () => {
+        if (!window.NULabSync) return false;
+        window.NULabSync.onAuthReady(({ user, profile }) => {
+          if (profile) {
+            const nameEl = document.getElementById('rep-name');
+            const secEl = document.getElementById('rep-section');
+            if (nameEl && !nameEl.value.trim() && profile.fullName) nameEl.value = profile.fullName;
+            if (secEl && !secEl.value.trim() && profile.courseSection) secEl.value = profile.courseSection;
+          }
+          if (user && !exp1OpenLogged) {
+            exp1OpenLogged = true;
+            const m = computeExp1Metrics();
+            const datasetCode = (STATE.session && STATE.session.id) ? STATE.session.id : 'SEP-2026-0000';
+            void window.NULabSync.logSimulatorEvent({
+              experimentId: 'exp1_separation_tlc',
+              experimentTitle: 'Experiment 1: Basic Separation & Isolation Techniques in Organic Medicinals',
+              eventType: 'opened',
+              mode: STATE.mode === 'graded' ? 'graded' : 'guided',
+              datasetCode,
+              progressPercent: m.progressPercent,
+              overallScore: m.overallScore
+            }).catch(() => {});
+          }
+        });
+        return true;
+      };
+      if (!attach()) {
+        let tries = 0;
+        const timer = setInterval(() => {
+          tries += 1;
+          if (attach() || tries > 30) clearInterval(timer);
+        }, 200);
+      }
+
+      if (window.NULabCore) {
+        STATE.deductions = STATE.deductions || [];
+        window.NULabCore.mountLabSuite({
+          experimentId: 'exp1_separation_tlc',
+          shortTitle: 'Experiment 1 (Separation & TLC)',
+          title: 'Experiment 1: Basic Separation & Isolation Techniques in Organic Medicinals',
+          benchSvgSelector: '#lle-svg',
+          sdsSummary: 'Dichloromethane (GHS08, volatile & denser bottom layer — Fume Hood & vent pressure). Aniline & Phenol (GHS06/GHS05, dermal/inhalation toxicity). Petroleum Ether (GHS02, extremely flammable). 5% HCl / 5% NaOH (corrosive).',
+          preQuiz: [
+            { q: 'When extracting an aqueous solution with Dichloromethane (CH₂Cl₂, d = 1.33 g/mL), which layer in the separatory funnel contains the DCM?', options: ['Top aqueous layer', 'Bottom organic layer', 'Middle emulsion ring only', 'DCM floats above petroleum ether'], answer: 1, rationale: 'Dichloromethane is denser than water (1.33 vs 1.00 g/mL), so it settles as the bottom layer.' },
+            { q: 'Which reagent selectively extracts Benzoic Acid (pKₐ ≈ 4.2) while leaving Phenol (pKₐ ≈ 10.0) and Naphthalene in DCM?', options: ['5% HCl', '5% NaOH', '5% NaHCO₃ (weak base)', 'Distilled water'], answer: 2, rationale: 'Bicarbonate is strong enough to deprotonate carboxylic acids (pKₐ ≈ 4.2) but too weak to deprotonate phenols (pKₐ ≈ 10.0).' },
+            { q: 'Why must the TLC origin baseline be drawn with a graphite pencil rather than a ballpoint ink pen?', options: ['Pencil lead catalyzes pigment separation', 'Ballpoint ink dyes dissolve in the mobile phase and streak up the plate', 'Ink blocks UV light on the entire glass backing', 'Pencil etches through the silica layer'], answer: 1, rationale: 'Graphite is insoluble in organic eluents, whereas ballpoint pen ink co-elutes and contaminates the chromatogram.' },
+            { q: 'On a polar silica gel (SiO₂) TLC plate eluted with DCM : Petroleum Ether, which tomato paste pigment shows the highest R_f?', options: ['β-Carotene (nonpolar hydrocarbon polyene)', 'Lutein (dihydroxy xanthophyll)', 'Chlorophyll a', 'Chlorophyll b'], answer: 0, rationale: 'Nonpolar β-carotene has minimal hydrogen-bonding interaction with polar silanol (Si–OH) groups and migrates fastest.' }
+          ],
+          wasteItems: [
+            { id: 'dcm_extracts', label: 'Dichloromethane (CH₂Cl₂) Organic Extracts & TLC Eluent', hint: 'Chlorinated organic solvent waste.', correctBin: 'halogenated' },
+            { id: 'pet_ether_etoh', label: 'Petroleum Ether & 95% Ethanol Maceration Filtrates', hint: 'Flammable non-halogenated organic solvents.', correctBin: 'non_halogenated' },
+            { id: 'acid_base_aq', label: '5% HCl, 5% NaHCO₃ & 5% NaOH Aqueous Filtrates', hint: 'Corrosive acidic/basic aqueous wash streams.', correctBin: 'aqueous_acid_base' },
+            { id: 'silica_plates', label: 'Scraped Silica Gel Plates, Drying Salt (Na₂SO₄) & Filter Paper', hint: 'Solid chemical-contaminated disposables.', correctBin: 'solid_contaminated' }
+          ],
+          rubricPrompt: 'Explain how pKₐ-based acid–base partitioning separates Aniline, Benzoic Acid, Phenol, and Naphthalene in DCM, and why nonpolar pigments yield higher R_f values than oxygenated xanthophylls on silica gel TLC.',
+          rubricKeywords: [
+            { label: 'Selective protonation/deprotonation converts neutral organics into water-soluble salts (HCl for aniline, NaHCO₃ for benzoic acid, NaOH for phenol)', terms: ['pka', 'nahco', 'salt', 'protonat', 'deprotonat', 'ioniz'] },
+            { label: 'Polar silica (Si–OH) retains polar –OH/ester groups while nonpolar hydrocarbons (β-carotene) elute with higher R_f', terms: ['silica', 'polar', 'hydrogen bond', 'carotene', 'rf'] },
+            { label: 'DCM (1.33 g/mL) forms the bottom layer and CO₂ evolution requires venting', terms: ['dcm', 'bottom', 'dense', 'vent', 'co2'] }
+          ],
+          phleQuestions: [
+            { q: 'In the separation of Aniline, Benzoic Acid, Phenol, and Naphthalene in DCM, which aqueous reagent is added first to isolate Aniline as Sample A?', options: ['5% NaOH', '5% HCl', '5% NaHCO₃', 'Saturated NaCl'], answer: 1, rationale: '5% HCl protonates basic aniline (pKₐH ≈ 4.6) to water-soluble anilinium chloride.' },
+            { q: 'Why must a separatory funnel be inverted and vented repeatedly after mixing DCM with 5% NaHCO₃ and benzoic acid?', options: ['To cool the glass stopper', 'To release evolved CO₂ gas and DCM vapor pressure safely', 'To precipitate naphthalene', 'To increase density of water'], answer: 1, rationale: 'Acid–bicarbonate neutralization generates CO₂ gas; failing to vent risks blowing out the stopper.' },
+            { q: 'A lycopene spot travels 26.0 mm while the DCM : Petroleum Ether solvent front reaches 40.0 mm. What is its R_f value?', options: ['0.40', '0.52', '0.65', '1.54'], answer: 2, rationale: 'R_f = distance traveled by solute / distance traveled by solvent front = 26.0 / 40.0 = 0.65.' },
+            { q: 'Increasing the DCM proportion from 5:95 to 15:85 DCM : Petroleum Ether in normal-phase silica TLC generally:', options: ['Increases mobile-phase polarity and raises R_f values', 'Decreases R_f values of all pigments', 'Destroys the silica binder', 'Reverses layer density'], answer: 0, rationale: 'DCM is more polar than petroleum ether, competing more strongly for silica binding sites and increasing R_f.' },
+            { q: 'Before scraping traced bands off a preparative TLC plate inspected under 254/365 nm UV light, the essential safety step is:', options: ['Turning the UV lamp OFF before reaching into the viewing cabinet', 'Adding concentrated H₂SO₄ onto the silica', 'Heating the plate over a Bunsen burner', 'Scraping without gloves'], answer: 0, rationale: 'Short-wave UV (254 nm) causes severe photokeratitis and skin erythema; always switch the lamp OFF first.' }
+          ],
+          getDeductions: () => STATE.deductions || [],
+          onSafetyDeduction: (pts, reason) => {
+            deductSafety(pts, reason);
+            saveState();
+          },
+          applyCloudSnapshot: (snap) => {
+            if (typeof snap.activeTab === 'number') STATE.activeTab = snap.activeTab;
+            if (typeof snap.sampleA === 'boolean') STATE.lle.sampleA = snap.sampleA;
+            if (typeof snap.sampleB === 'boolean') STATE.lle.sampleB = snap.sampleB;
+            if (typeof snap.sampleC === 'boolean') STATE.lle.sampleC = snap.sampleC;
+            if (typeof snap.sampleD === 'boolean') STATE.lle.sampleD = snap.sampleD;
+            if (typeof snap.evaporated === 'boolean') STATE.lle.evaporated = snap.evaporated;
+            if (typeof snap.tlcExtracted === 'boolean') STATE.tlc.extracted = snap.tlcExtracted;
+            if (typeof snap.tlcSys1 === 'boolean') {
+              STATE.tlc.systems[1].developed = snap.tlcSys1;
+              if (snap.tlcSys1) STATE.tlc.systems[1].spotted = true;
+            }
+            if (typeof snap.tlcSys2 === 'boolean') {
+              STATE.tlc.systems[2].developed = snap.tlcSys2;
+              if (snap.tlcSys2) STATE.tlc.systems[2].spotted = true;
+            }
+            if (typeof snap.tlcSys3 === 'boolean') {
+              STATE.tlc.systems[3].developed = snap.tlcSys3;
+              if (snap.tlcSys3) STATE.tlc.systems[3].spotted = true;
+            }
+            if (typeof snap.prepScrapedCount === 'number') {
+              if (snap.prepScrapedCount > 0) {
+                STATE.prep.streaked = true;
+                STATE.prep.streakPct = 100;
+                STATE.prep.developed = true;
+                STATE.prep.traced = true;
+              }
+              for (let b = 1; b <= 4; b++) {
+                if (b <= snap.prepScrapedCount && STATE.prep.scraped[b] === null) {
+                  STATE.prep.scraped[b] = STATE.session.bandMasses[b];
+                }
+              }
+            }
+            if (typeof snap.proceduralScore === 'number') STATE.scores.procedural = snap.proceduralScore;
+            if (typeof snap.safetyScore === 'number') STATE.scores.safety = snap.safetyScore;
+            renderAll();
+            switchTab(STATE.activeTab || 1);
+            saveState();
+          },
+          notify: (msg, tone) => showToast(msg, tone === 'warn' ? 'warn' : 'ok'),
+          getPrintMeta: () => ({
+            datasetCode: (STATE.session && STATE.session.id) ? STATE.session.id : 'SEP-2026-0000',
+            checksum: computeExp1Checksum(),
+            mode: STATE.mode,
+            proceduralScore: STATE.scores.procedural,
+            safetyScore: STATE.scores.safety,
+            studentName: (document.getElementById('rep-name')?.value || '').trim(),
+            courseSection: (document.getElementById('rep-section')?.value || '').trim()
+          })
+        });
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       if (!loadState()) STATE = createFreshState('guided');
       initMixBenchDrag();
@@ -3925,7 +4159,10 @@
       setLabMode(STATE.mode || 'guided');
       renderAll();
       switchTab(STATE.activeTab || 1);
+      initExp1SuiteAndSync();
     });
   </script>
+  <script src="/lab-core.js" defer></script>
+  <script type="module" src="/account-client.js"></script>
 </body>
 </html>
