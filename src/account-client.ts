@@ -115,7 +115,7 @@ const VALID_EXPERIMENTS = [
 export type ExperimentId = (typeof VALID_EXPERIMENTS)[number];
 
 const EXP_PAGES: Record<ExperimentId, string> = {
-  exp1_separation_tlc: 'experiment1_separation_isolation_lab.html',
+  exp1_separation_tlc: 'experiment_1_basic_separation_isolation_techniques_virtual_lab.html',
   exp3_acetanilide: 'experiment3_acetanilide_virtual_lab.html',
   exp4_aspirin: 'experiment4_aspirin_virtual_lab.html',
   exp5_benzocaine: 'experiment5_benzocaine_virtual_lab.html',
@@ -1600,7 +1600,7 @@ function renderPortalLabProgress(): void {
   listEl.innerHTML = currentAttempts
     .slice(0, 10)
     .map((a) => {
-      const href = EXP_PAGES[a.experimentId] || 'experiment1_separation_isolation_lab.html';
+      const href = EXP_PAGES[a.experimentId] || 'experiment_1_basic_separation_isolation_techniques_virtual_lab.html';
       const statusText =
         a.status === 'locked'
           ? `Locked · ${a.checksum}`
