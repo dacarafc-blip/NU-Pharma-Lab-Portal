@@ -843,8 +843,8 @@
 
         <div class="hero-stats">
           <div class="stat-tile">
-            <div class="stat-num">6 Live Labs</div>
-            <div class="stat-lbl">Exp 1–6 Interactive Benches</div>
+            <div class="stat-num">7 Live Labs</div>
+            <div class="stat-lbl">Exp 1–7 Interactive Benches</div>
           </div>
           <div class="stat-tile">
             <div class="stat-num">PhLE Ready</div>
@@ -869,9 +869,9 @@
     <!-- COURSE FILTER & SEARCH BAR -->
     <div class="filter-bar">
       <div class="course-tabs" role="tablist" aria-label="Pharmacy Course Filter">
-        <button type="button" class="course-tab active" onclick="filterExperiments('all', this)">All Experiments (10)</button>
+        <button type="button" class="course-tab active" onclick="filterExperiments('all', this)">All Experiments (11)</button>
         <button type="button" class="course-tab" onclick="filterExperiments('orgchem', this)">Pharmaceutical Organic Chemistry (4)</button>
-        <button type="button" class="course-tab" onclick="filterExperiments('medchem', this)">Pharmaceutical Organic Medicinal Chemistry (6)</button>
+        <button type="button" class="course-tab" onclick="filterExperiments('medchem', this)">Pharmaceutical Organic Medicinal Chemistry (7)</button>
         <button type="button" class="course-tab" onclick="filterExperiments('live', this)">Live Interactive Simulators</button>
       </div>
       <input id="exp-search" type="search" oninput="applySearchFilter()" class="search-input" placeholder="Search reaction, functional group, or drug..." />
@@ -880,7 +880,7 @@
     <!-- FEATURED & CURRICULUM EXPERIMENT CARDS -->
     <div class="section-heading">
       <h3>Laboratory Experiment Modules</h3>
-      <span id="exp-count-label" style="font-size:12px;font-weight:700;color:#475569;">Showing 10 experiments</span>
+      <span id="exp-count-label" style="font-size:12px;font-weight:700;color:#475569;">Showing 11 experiments</span>
     </div>
 
     <div id="exp-grid" class="exp-grid">
@@ -974,47 +974,69 @@
         </div>
       </article>
 
-      <!-- LIVE SIMULATOR 4: BENZOCAINE (ETHYL P-AMINOBENZOATE) -->
-      <article class="exp-card featured" data-course="medchem" data-status="live" data-keywords="benzocaine paba fischer esterification local anesthetic ethanol sulfuric acid reflux condenser">
+      <!-- FEATURED LIVE SIMULATOR 5: BENZOIC ACID SYNTHESIS (CANNIZZARO DISPROPORTIONATION) -->
+      <article class="exp-card featured" data-course="medchem" data-status="live" data-keywords="benzoic acid benzaldehyde cannizzaro disproportionation koh benzyl alcohol brady 2,4-dnph chromic acid bromine water refractometer melting point hippuric acid glycine conjugation whitfield">
         <div>
           <div class="tag-row">
             <span class="course-pill pill-med">Pharm. Organic Medicinal Chem • Exp. 5</span>
             <span class="status-live">● Live Interactive Lab</span>
           </div>
-          <h4 class="exp-title">Experiment 5: Fischer Esterification of Benzocaine (Local Anesthetic)</h4>
+          <h4 class="exp-title">Experiment 5: Benzoic Acid Synthesis (Cannizzaro Disproportionation)</h4>
+          <p class="exp-desc">Perform a 2:1 base-induced Cannizzaro disproportionation of benzaldehyde in concentrated KOH, separate benzyl alcohol by-product and precipitate with HCl, verify purity with negative Brady's (2,4-DNPH), Chromic Acid, and Bromine Water tests, and determine capillary MP (122.4 °C), Abbe refractive index, and solubility profile.</p>
+          <div class="meta-strip">
+            <span class="meta-chip">⚗️ 2:1 Cannizzaro Emulsion</span>
+            <span class="meta-chip">🧪 3 Negative Purity Assays</span>
+            <span class="meta-chip">🌡️ MP, Abbe RI &amp; Solubility</span>
+          </div>
+          <div id="card-progress-exp5_benzoic_acid" class="card-progress-line hidden"></div>
+        </div>
+        <div class="card-footer">
+          <a href="experiment5_benzoic_acid_virtual_lab.html" class="btn btn-teal" style="flex:1;">⚗️ Launch Full Simulator</a>
+          <button type="button" onclick="openModulePreview('exp5_benzoic')" class="btn btn-outline">Pre-Lab Sheet</button>
+        </div>
+      </article>
+
+      <!-- LIVE SIMULATOR 6: BENZOCAINE (ETHYL P-AMINOBENZOATE) -->
+      <article class="exp-card featured" data-course="medchem" data-status="live" data-keywords="benzocaine paba fischer esterification local anesthetic ethanol sulfuric acid reflux condenser">
+        <div>
+          <div class="tag-row">
+            <span class="course-pill pill-med">Pharm. Organic Medicinal Chem • Exp. 6</span>
+            <span class="status-live">● Live Interactive Lab</span>
+          </div>
+          <h4 class="exp-title">Experiment 6: Fischer Esterification of Benzocaine (Local Anesthetic)</h4>
           <p class="exp-desc">Reflux <em>p</em>-aminobenzoic acid (PABA) with absolute ethanol and conc. H₂SO₄ using a Liebig condenser, neutralize with 10% Na₂CO₃ to pH 8.5, isolate benzocaine (88–90 °C), and explore ester vs. amide local anesthetic SAR.</p>
           <div class="meta-strip">
             <span class="meta-chip">🔥 Liebig Reflux Condenser</span>
             <span class="meta-chip">🧪 pH 8.5 Neutralization</span>
             <span class="meta-chip">🧬 PABA–Sulfonamide SAR</span>
           </div>
-          <div id="card-progress-exp5_benzocaine" class="card-progress-line hidden"></div>
+          <div id="card-progress-exp6_benzocaine" class="card-progress-line hidden"></div>
         </div>
         <div class="card-footer">
-          <a href="experiment5_benzocaine_virtual_lab.html" class="btn btn-teal" style="flex:1;">🔥 Launch Full Simulator</a>
-          <button type="button" onclick="openModulePreview('exp5')" class="btn btn-outline">Pre-Lab Sheet</button>
+          <a href="experiment6_benzocaine_virtual_lab.html" class="btn btn-teal" style="flex:1;">🔥 Launch Full Simulator</a>
+          <button type="button" onclick="openModulePreview('exp6_benzocaine')" class="btn btn-outline">Pre-Lab Sheet</button>
         </div>
       </article>
 
-      <!-- LIVE SIMULATOR 5: PARACETAMOL (ACETAMINOPHEN) -->
+      <!-- LIVE SIMULATOR 7: PARACETAMOL (ACETAMINOPHEN) -->
       <article class="exp-card featured" data-course="medchem" data-status="live" data-keywords="paracetamol acetaminophen p-aminophenol selective n-acetylation hepatotoxicity napqi norit">
         <div>
           <div class="tag-row">
-            <span class="course-pill pill-med">Pharm. Organic Medicinal Chem • Exp. 6</span>
+            <span class="course-pill pill-med">Pharm. Organic Medicinal Chem • Exp. 7</span>
             <span class="status-live">● Live Interactive Lab</span>
           </div>
-          <h4 class="exp-title">Experiment 6: Chemoselective N-Acetylation of <em>p</em>-Aminophenol to Paracetamol</h4>
+          <h4 class="exp-title">Experiment 7: Chemoselective N-Acetylation of <em>p</em>-Aminophenol to Paracetamol</h4>
           <p class="exp-desc">Perform chemoselective N-acetylation over phenolic O-acetylation, decolorize oxidized impurities with Norit activated charcoal &amp; hot gravity filtration, and explore CYP2E1 NAPQI hepatotoxicity &amp; N-Acetylcysteine rescue.</p>
           <div class="meta-strip">
             <span class="meta-chip">⚗️ Chemoselective N-Acylation</span>
             <span class="meta-chip">🖤 Norit Hot Filtration</span>
             <span class="meta-chip">🧫 NAPQI &amp; NAC Explorer</span>
           </div>
-          <div id="card-progress-exp6_paracetamol" class="card-progress-line hidden"></div>
+          <div id="card-progress-exp7_paracetamol" class="card-progress-line hidden"></div>
         </div>
         <div class="card-footer">
-          <a href="experiment6_paracetamol_virtual_lab.html" class="btn btn-teal" style="flex:1;">🩺 Launch Full Simulator</a>
-          <button type="button" onclick="openModulePreview('exp6')" class="btn btn-outline">Pre-Lab Sheet</button>
+          <a href="experiment7_paracetamol_virtual_lab.html" class="btn btn-teal" style="flex:1;">🩺 Launch Full Simulator</a>
+          <button type="button" onclick="openModulePreview('exp7_paracetamol')" class="btn btn-outline">Pre-Lab Sheet</button>
         </div>
       </article>
 
@@ -1314,7 +1336,7 @@
         <div>
           <span style="font-size:11px;font-weight:800;color:#B45309;text-transform:uppercase;letter-spacing:0.05em;">NU Pharmacy Faculty &amp; Administrator Console</span>
           <h3 id="admin-logs-title" style="margin:2px 0 0;font-size:1.15rem;font-weight:800;color:#0F172A;">Gradebook, Analytics, Checksum Verification &amp; Lab Policies</h3>
-          <p style="margin:4px 0 0;font-size:12.5px;color:#475569;">Manage student submissions across all 6 live simulators, export Canvas-ready gradebooks, verify checksums, and assign deadlines.</p>
+          <p style="margin:4px 0 0;font-size:12.5px;color:#475569;">Manage student submissions across all 7 live simulators, export Canvas-ready gradebooks, verify checksums, and assign deadlines.</p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;">
           <button id="btn-refresh-admin-logs" type="button" class="btn btn-outline">↻ Refresh</button>
@@ -1356,13 +1378,14 @@
             <option value="all">All Sections</option>
           </select>
           <select id="admin-logs-exp-filter" aria-label="Filter by experiment">
-            <option value="all">All 6 Simulators</option>
+            <option value="all">All 7 Simulators</option>
             <option value="exp1_separation_tlc">Exp. 1: Separation &amp; TLC</option>
             <option value="exp2_aspirin">Exp. 2: Aspirin &amp; FeCl₃</option>
             <option value="exp3_acetanilide">Exp. 3: Acetanilide</option>
             <option value="exp4_ethanol">Exp. 4: Ethanol Fermentation</option>
-            <option value="exp5_benzocaine">Exp. 5: Benzocaine</option>
-            <option value="exp6_paracetamol">Exp. 6: Paracetamol</option>
+            <option value="exp5_benzoic_acid">Exp. 5: Benzoic Acid</option>
+            <option value="exp6_benzocaine">Exp. 6: Benzocaine</option>
+            <option value="exp7_paracetamol">Exp. 7: Paracetamol</option>
           </select>
           <select id="admin-logs-event-filter" aria-label="Filter by event type">
             <option value="all">All Activity Types</option>
@@ -1473,23 +1496,32 @@
         `,
         liveHref: 'experiment4_ethanol_virtual_lab.html'
       },
-      exp5: {
+      exp5_benzoic: {
         kicker: 'Pharmaceutical Organic Medicinal Chemistry • Experiment 5 (LIVE)',
+        title: 'Benzoic Acid Synthesis (Cannizzaro Disproportionation)',
+        html: `
+          <p><strong>Pre-Lab Overview:</strong> Benzaldehyde (which lacks an α-hydrogen) undergoes base-promoted 2:1 Cannizzaro disproportionation with concentrated KOH to yield water-soluble potassium benzoate and benzyl alcohol (<span class="mono">2 C₆H₅CHO + KOH → C₆H₅COOK + C₆H₅CH₂OH</span>), followed by HCl acidification to precipitate benzoic acid (Lit. MP = 122.4 °C).</p>
+          <p><strong>Characterization &amp; Clinical Context:</strong> Pure benzoic acid tests negative in Brady’s (2,4-DNPH), Chromic Acid, and Bromine Water assays; structurally verified via capillary MP, Abbe refractive index (<span class="mono">1.504</span>), and solubility. Metabolized in vivo via hepatic/renal Phase II glycine conjugation to urinary hippuric acid and formulated in Whitfield’s Ointment.</p>
+        `,
+        liveHref: 'experiment5_benzoic_acid_virtual_lab.html'
+      },
+      exp6_benzocaine: {
+        kicker: 'Pharmaceutical Organic Medicinal Chemistry • Experiment 6 (LIVE)',
         title: 'Fischer Esterification of Benzocaine (Ethyl p-Aminobenzoate)',
         html: `
           <p><strong>Pre-Lab Overview:</strong> Acid-catalyzed esterification of <em>p</em>-aminobenzoic acid (PABA) with ethanol yields benzocaine (Lit. MP = 88–90 °C), a topical ester local anesthetic that blocks voltage-gated Na⁺ channels.</p>
           <p><strong>Pharmaceutical Relevance:</strong> Explains why ester local anesthetics undergo plasma esterase hydrolysis to PABA (antagonizing sulfonamide antibacterials) and carry higher hypersensitivity potential than amide anesthetics like lidocaine.</p>
         `,
-        liveHref: 'experiment5_benzocaine_virtual_lab.html'
+        liveHref: 'experiment6_benzocaine_virtual_lab.html'
       },
-      exp6: {
-        kicker: 'Pharmaceutical Organic Medicinal Chemistry • Experiment 6 (LIVE)',
+      exp7_paracetamol: {
+        kicker: 'Pharmaceutical Organic Medicinal Chemistry • Experiment 7 (LIVE)',
         title: 'Chemoselective N-Acetylation of p-Aminophenol to Paracetamol',
         html: `
           <p><strong>Pre-Lab Overview:</strong> Because the –NH₂ nitrogen of <em>p</em>-aminophenol is significantly more nucleophilic than the phenolic –OH oxygen in water, stoichiometric acetic anhydride selectively yields paracetamol (acetaminophen, Lit. MP = 169–171 °C).</p>
           <p><strong>Medicinal Chemistry Link:</strong> Connects directly to Experiment 3—paracetamol is the active hepatic <em>para</em>-hydroxylated metabolite of acetanilide without aniline-induced methemoglobinemia.</p>
         `,
-        liveHref: 'experiment6_paracetamol_virtual_lab.html'
+        liveHref: 'experiment7_paracetamol_virtual_lab.html'
       },
       exp1: {
         kicker: 'Pharmaceutical Organic Chemistry • Experiment 1',

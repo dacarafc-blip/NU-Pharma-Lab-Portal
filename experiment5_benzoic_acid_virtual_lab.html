@@ -1,0 +1,2422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1E3A8A" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <title>Experiment 5: Benzoic Acid Synthesis (Cannizzaro Reaction) — NU BS Pharmacy</title>
+  <link rel="stylesheet" href="/lab-core.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #F4F7FA;
+      color: #0F172A;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .hidden { display: none !important; }
+    .block { display: block; }
+    .inline-flex { display: inline-flex; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .items-stretch { align-items: stretch; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .justify-end { justify-content: flex-end; }
+    .grid { display: grid; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .space-y-1 > * + * { margin-top: 0.25rem; }
+    .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-2\.5 > * + * { margin-top: 0.625rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+    .space-y-5 > * + * { margin-top: 1.25rem; }
+    .w-full { width: 100%; }
+    .w-9 { width: 2.25rem; }
+    .h-9 { height: 2.25rem; }
+    .h-1 { height: 0.25rem; }
+    .h-2 { height: 0.5rem; }
+    .h-full { height: 100%; }
+    .h-auto { height: auto; }
+    svg { max-width: 100%; height: auto; }
+    .max-w-7xl { max-width: 96rem; }
+    .max-w-3xl { max-width: 48rem; }
+    .max-w-md { max-width: 28rem; }
+    .max-w-sm { max-width: 24rem; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-2\.5 { margin-top: 0.625rem; }
+    .mt-3 { margin-top: 0.75rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .mb-1\.5 { margin-bottom: 0.375rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-2\.5 { margin-bottom: 0.625rem; }
+    .p-1 { padding: 0.25rem; }
+    .p-2 { padding: 0.5rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-2\.5 { padding-top: 0.625rem; }
+    .pb-1 { padding-bottom: 0.25rem; }
+    .pl-4 { padding-left: 1rem; }
+    .sticky { position: sticky; }
+    .fixed { position: fixed; }
+    .inset-0 { inset: 0; }
+    .top-0 { top: 0; }
+    .bottom-4 { bottom: 1rem; }
+    .right-4 { right: 1rem; }
+    .z-40 { z-index: 40; }
+    .z-50 { z-index: 50; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-y-auto { overflow-y: auto; }
+    .max-h-\[85vh\] { max-height: 85vh; }
+    .select-none { user-select: none; }
+    .pointer-events-none { pointer-events: none; }
+    .pointer-events-auto { pointer-events: auto; }
+    .list-disc { list-style-type: disc; }
+    .text-left { text-align: left; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .uppercase { text-transform: uppercase; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .leading-tight { line-height: 1.25; }
+    .leading-relaxed { line-height: 1.625; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-\[11\.5px\] { font-size: 11.5px; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+    .border { border-width: 1px; border-style: solid; }
+    .border-t { border-top-width: 1px; border-top-style: solid; }
+    .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
+    .shadow-xl { box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.12); }
+    .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.3); }
+    .transition-all { transition: all 0.2s ease; }
+
+    /* Scientific White & Blue Palette */
+    .bg-white { background-color: #FFFFFF; }
+    .bg-slate-50 { background-color: #F8FAFC; }
+    .bg-slate-100 { background-color: #F1F5F9; }
+    .bg-slate-200 { background-color: #E2E8F0; }
+    .bg-slate-800 { background-color: #1E293B; }
+    .bg-slate-800\/70 { background-color: rgba(30, 41, 59, 0.7); }
+    .bg-slate-900 { background-color: #0F172A; }
+    .bg-slate-950 { background-color: #020617; }
+    .bg-slate-950\/70 { background-color: rgba(2, 6, 23, 0.72); }
+    .bg-black\/25 { background-color: rgba(0, 0, 0, 0.25); }
+    .bg-teal-50 { background-color: #F0FDFA; }
+    .bg-teal-400 { background-color: #2DD4BF; }
+    .bg-teal-600 { background-color: #0D9488; }
+    .bg-sky-50 { background-color: #F0F9FF; }
+    .bg-sky-100 { background-color: #E0F2FE; }
+    .bg-amber-50 { background-color: #FFFBEB; }
+    .bg-amber-100 { background-color: #FEF3C7; }
+    .bg-amber-600 { background-color: #D97706; }
+    .bg-amber-950 { background-color: #451A03; }
+    .bg-amber-950\/80 { background-color: rgba(69, 26, 3, 0.8); }
+    .bg-emerald-50 { background-color: #ECFDF5; }
+    .bg-emerald-100 { background-color: #D1FAE5; }
+    .bg-emerald-700 { background-color: #047857; }
+    .bg-emerald-950 { background-color: #022C22; }
+    .bg-rose-50 { background-color: #FFF1F2; }
+    .bg-rose-950 { background-color: #4C0519; }
+    .text-white { color: #FFFFFF; }
+    .text-slate-100 { color: #F1F5F9; }
+    .text-slate-200 { color: #E2E8F0; }
+    .text-slate-300 { color: #CBD5E1; }
+    .text-slate-400 { color: #94A3B8; }
+    .text-slate-500 { color: #64748B; }
+    .text-slate-600 { color: #475569; }
+    .text-slate-700 { color: #334155; }
+    .text-slate-800 { color: #1E293B; }
+    .text-slate-900 { color: #0F172A; }
+    .text-teal-200 { color: #99F6E4; }
+    .text-teal-300 { color: #5EEAD4; }
+    .text-teal-700 { color: #0F766E; }
+    .text-teal-800 { color: #115E59; }
+    .text-teal-900 { color: #134E4A; }
+    .text-sky-700 { color: #0369A1; }
+    .text-sky-800 { color: #075985; }
+    .text-amber-100 { color: #FEF3C7; }
+    .text-amber-300 { color: #FCD34D; }
+    .text-amber-800 { color: #92400E; }
+    .text-emerald-100 { color: #D1FAE5; }
+    .text-emerald-700 { color: #047857; }
+    .text-emerald-800 { color: #065F46; }
+    .text-rose-100 { color: #FFE4E6; }
+    .text-rose-700 { color: #BE123C; }
+    .border-slate-200 { border-color: #E2E8F0; }
+    .border-slate-300 { border-color: #CBD5E1; }
+    .border-slate-700 { border-color: #334155; }
+    .border-slate-700\/80 { border-color: rgba(51, 65, 85, 0.8); }
+    .border-slate-800 { border-color: #1E293B; }
+    .border-teal-200 { border-color: #99F6E4; }
+    .border-sky-200 { border-color: #BAE6FD; }
+    .border-amber-200 { border-color: #FDE68A; }
+    .border-amber-400\/50 { border-color: rgba(251, 191, 36, 0.5); }
+    .border-amber-700 { border-color: #B45309; }
+    .border-emerald-200 { border-color: #A7F3D0; }
+    .border-emerald-400\/45 { border-color: rgba(52, 211, 153, 0.45); }
+    .border-emerald-700 { border-color: #047857; }
+    .border-rose-700 { border-color: #BE123C; }
+    .hover\:bg-slate-700:hover { background-color: #334155; }
+
+    @media (min-width: 640px) {
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
+      .sm\:px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+      .sm\:p-4 { padding: 1rem; }
+      .sm\:p-5 { padding: 1.25rem; }
+      .sm\:p-7 { padding: 1.75rem; }
+    }
+    @media (min-width: 768px) {
+      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+      .lg\:col-span-5 { grid-column: span 5 / span 5; }
+      .lg\:col-span-6 { grid-column: span 6 / span 6; }
+      .lg\:col-span-7 { grid-column: span 7 / span 7; }
+      .lg\:sticky { position: sticky; }
+      .lg\:top-28 { top: 7rem; }
+    }
+
+    .lab-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 12px;
+      padding: 8px 12px;
+      min-height: 36px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      user-select: none;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: #0284C7; color: #FFFFFF; }
+    .btn-primary:hover:not(:disabled) { background: #0369A1; }
+    .btn-teal { background: #0F766E; color: #FFFFFF; }
+    .btn-teal:hover:not(:disabled) { background: #115E59; }
+    .btn-secondary { background: #1E293B; color: #FFFFFF; }
+    .btn-secondary:hover:not(:disabled) { background: #0F172A; }
+    .btn-amber { background: #D97706; color: #FFFFFF; }
+    .btn-amber:hover:not(:disabled) { background: #B45309; }
+    .btn-outline { background: #FFFFFF; color: #334155; border-color: #CBD5E1; }
+    .btn-outline:hover:not(:disabled) { background: #F8FAFC; border-color: #94A3B8; }
+    .btn-soft-amber { background: #FFFBEB; color: #92400E; border-color: #FDE68A; }
+    .btn-soft-teal { background: #F0FDFA; color: #0F766E; border-color: #99F6E4; }
+    .btn-soft-sky { background: #F0F9FF; color: #0369A1; border-color: #BAE6FD; }
+
+    .session-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 5px 4px 10px;
+      border-radius: 10px;
+      background: #0B1120;
+      border: 1px solid #334155;
+      font-size: 12px;
+    }
+    .session-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #38BDF8;
+      box-shadow: 0 0 6px rgba(56, 189, 248, 0.75);
+    }
+    .session-reset-btn {
+      padding: 5px 10px;
+      min-height: 28px;
+      border-radius: 7px;
+      background: #1E293B;
+      border: 1px solid #475569;
+      color: #E2E8F0;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .session-reset-btn:hover { background: #334155; border-color: #38BDF8; color: #FFFFFF; }
+
+    .mode-switch-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 10px;
+      background: #0B1120;
+      border: 1px solid #334155;
+    }
+    .mode-switch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      min-height: 30px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #94A3B8;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-switch-btn.active-guided {
+      background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%);
+      color: #FFFFFF;
+      border-color: rgba(125, 211, 252, 0.45);
+    }
+    .mode-switch-btn.active-graded {
+      background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
+      color: #FFFFFF;
+      border-color: rgba(253, 224, 71, 0.45);
+    }
+
+    .tab-btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #CBD5E1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: #0284C7;
+      color: #FFFFFF;
+      border-color: #38BDF8;
+    }
+    .tab-btn.tab-locked {
+      opacity: 0.48;
+      cursor: not-allowed;
+      background: rgba(15, 23, 42, 0.6);
+      color: #94A3B8;
+    }
+
+    .step-card {
+      border: 1px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #FFFFFF;
+      transition: all 0.2s ease;
+    }
+    .step-card.step-active { border-color: #0284C7; background: #F0F9FF; }
+    .step-card.step-done { border-color: #BBF7D0; background: #F8FAFC; }
+
+    .pill-dial {
+      padding: 5px 11px;
+      min-height: 30px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      color: #475569;
+      cursor: pointer;
+    }
+    .pill-dial.active-teal { background: #0284C7; color: #FFFFFF; border-color: #0284C7; }
+    .pill-dial.active-amber { background: #D97706; color: #FFFFFF; border-color: #D97706; }
+
+    .reagent-jar { cursor: pointer; transition: filter 0.16s ease; }
+    .reagent-jar:hover { filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.24)); }
+
+    @keyframes crystalPulse {
+      0%, 100% { opacity: 0.82; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+    .crystal-anim { animation: crystalPulse 1.6s infinite ease-in-out; transform-box: fill-box; transform-origin: center; }
+
+    .report-sheet {
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+    .report-title-box {
+      border: 1.5px solid #1E3A5F;
+      border-radius: 4px;
+      padding: 14px 16px;
+      text-align: center;
+      background: #FFFFFF;
+    }
+    .report-grid-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .report-grid-table th, .report-grid-table td {
+      border: 1px solid #CBD5E1;
+      padding: 7px 10px;
+      vertical-align: middle;
+    }
+    .report-grid-table th {
+      background: #F8FAFC;
+      font-weight: 700;
+      color: #0F172A;
+      text-align: left;
+    }
+    .report-cell-label {
+      font-weight: 700;
+      color: #0F172A;
+      background: #F8FAFC;
+      white-space: nowrap;
+      width: 19%;
+    }
+    .report-cell-input, .report-input {
+      width: 100%;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12.5px;
+      color: #0F172A;
+      background: #FFFFFF;
+    }
+    .report-cell-input[readonly], .report-input[readonly] {
+      background: #F1F5F9;
+      color: #334155;
+      cursor: default;
+    }
+    .report-section-heading {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0F172A;
+      padding-bottom: 5px;
+      border-bottom: 1.5px solid #1E3A5F;
+    }
+    .input-valid { border-color: #16A34A !important; background: #F0FDF4 !important; }
+    .input-invalid { border-color: #DC2626 !important; background: #FEF2F2 !important; }
+
+    @media print {
+      body { background: #FFFFFF !important; }
+      .no-print { display: none !important; }
+      #tab-panel-4 { display: block !important; }
+      .report-sheet { box-shadow: none !important; border: none !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HUD HEADER -->
+  <header class="no-print bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5">
+          <a href="index.html" class="w-9 h-9 rounded-xl bg-slate-950 border border-emerald-400/45 flex items-center justify-center p-1" title="Back to NU BS Pharmacy Virtual Lab Portal">
+            <svg viewBox="0 0 64 64" class="w-full h-full block" aria-label="Pharmacy Bowl of Hygieia Emblem">
+              <circle cx="32" cy="32" r="28" fill="#065F46" stroke="#EAB308" stroke-width="3.2"/>
+              <path d="M27,13 H37 V27 H51 V37 H37 V51 H27 V37 H13 V27 H27 Z" fill="#10B981" fill-opacity="0.18"/>
+              <path d="M20,21 H44 C44,30 37.5,34 32,34 C26.5,34 20,30 20,21 Z" fill="#FACC15"/>
+              <rect x="30" y="33" width="4" height="13" rx="1.5" fill="#FACC15"/>
+              <path d="M23,49 H41 L38.5,45.5 H25.5 Z" fill="#FACC15"/>
+              <path d="M26,45 C22,42 23,37 32,36 C41,35 42,29 36,27 C31,25.5 29,21 33,17 C35,15 38,15.5 39,17.5" fill="none" stroke="#FEF9C3" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+          </a>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-teal-300">Pharmaceutical Organic Medicinals Laboratory • Virtual Interactive Bench</span>
+              <span id="hud-guided-stamp" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-600 text-white">GUIDED MODE ACCESSED</span>
+              <span id="hud-locked-stamp" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-700 text-white">GRADED REPORT LOCKED ✓</span>
+            </div>
+            <h1 class="text-sm sm:text-base font-bold text-white leading-tight">Experiment 5: Benzoic Acid Synthesis (Cannizzaro Disproportionation)</h1>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div class="session-pill">
+            <span class="session-dot"></span>
+            <span class="text-slate-400">Session:</span>
+            <span id="hud-session-badge" class="mono font-bold text-teal-300">BENZ-2026-0000</span>
+            <button type="button" onclick="openModal('modal-new-dataset')" class="session-reset-btn">↻ Reset Lab</button>
+          </div>
+          <div class="mode-switch-group" role="group">
+            <button id="btn-mode-guided" type="button" onclick="requestModeSwitch('guided')" class="mode-switch-btn active-guided">🧭 Guided Pre-Lab</button>
+            <button id="btn-mode-graded" type="button" onclick="requestModeSwitch('graded')" class="mode-switch-btn">🎓 Graded Assessment</button>
+          </div>
+          <button type="button" onclick="openModal('modal-pathways')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-teal-200">🧬 Pathways</button>
+          <button type="button" onclick="toggleManualDrawer()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">📋 Outcomes &amp; Materials ▾</button>
+          <button id="btn-audio-toggle" type="button" onclick="toggleAudio()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-teal-200" title="Toggle Sound Effects">🔊</button>
+        </div>
+      </div>
+
+      <div id="manual-drawer" class="hidden mt-2.5 pt-2.5 border-t border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-300">
+        <div class="bg-slate-800/70 rounded-xl p-3 border border-slate-700/80">
+          <div class="font-bold text-teal-300 mb-1">Learning Outcomes</div>
+          <ul class="list-disc pl-4 space-y-1">
+            <li>Perform the synthesis of benzoic acid from benzaldehyde and potassium hydroxide (Cannizzaro reaction).</li>
+            <li>Purify benzoic acid using aqueous extraction, HCl acid precipitation, and hot-water washing.</li>
+            <li>Analyze physicochemical properties (MP, refractive index, solubility, Brady's, Chromic Acid, Bromine Water).</li>
+            <li>Discuss pharmaceutical/industrial uses and hepatic glycine conjugation metabolism of benzoic acid.</li>
+          </ul>
+        </div>
+        <div class="bg-slate-800/70 rounded-xl p-3 border border-slate-700/80">
+          <div class="font-bold text-teal-300 mb-1">Reagents, Glassware &amp; Equipment</div>
+          <p class="leading-relaxed">Conc. H<sub>2</sub>SO<sub>4</sub> (12 mL), KOH (9 g), benzaldehyde (10 g), HCl, glacial acetic acid, 2,4-DNPH, CH<sub>3</sub>COONa (0.1 g), K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub>, bromine water, methanol, hexane, distilled water, ice, corks; 50 mL &amp; reaction Erlenmeyer flasks, test tubes, thermometer, beaker, stirring rod, funnel; compound microscope, hot plate, 60 °C drying oven, MP apparatus, refractometer.</p>
+        </div>
+      </div>
+
+      <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 pb-1">
+        <div class="flex items-center gap-2 overflow-x-auto">
+          <button id="tab-btn-1" type="button" onclick="switchTab(1)" class="tab-btn active">I-A. Meeting 1: Cannizzaro <span id="tab-badge-1" class="mono text-[11px] px-1.5 py-0.5 rounded bg-black/25">0/6</span></button>
+          <button id="tab-btn-2" type="button" onclick="switchTab(2)" class="tab-btn"><span id="tab-lock-2" class="hidden">🔒</span> I-B. Meeting 2: Isolation &amp; Drying <span id="tab-badge-2" class="mono text-[11px] px-1.5 py-0.5 rounded bg-black/25">0/5</span></button>
+          <button id="tab-btn-3" type="button" onclick="switchTab(3)" class="tab-btn"><span id="tab-lock-3" class="hidden">🔒</span> II–III. Chemical &amp; Physical Tests <span id="tab-badge-3" class="mono text-[11px] px-1.5 py-0.5 rounded bg-black/25">0/6</span></button>
+          <button id="tab-btn-4" type="button" onclick="switchTab(4)" class="tab-btn"><span id="tab-lock-4" class="hidden">🔒</span> IV. Report Form &amp; Export <span id="tab-badge-4" class="mono text-[11px] px-1.5 py-0.5 rounded bg-black/25">0%</span></button>
+        </div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-950/80 border border-amber-400/50 text-[11px] font-semibold text-amber-100">
+          <span id="hud-mode-label" class="text-amber-300">Guided Pre-Lab</span>
+          <span id="hud-timer-wrap" class="hidden mono text-teal-300">• ⏱ <span id="hud-attempt-timer">15:00</span></span>
+          <span>•</span>
+          <span>Procedural: <strong id="hud-score-proc">100%</strong></span>
+          <span>•</span>
+          <span>Safety: <strong id="hud-score-safe">100%</strong></span>
+        </div>
+      </div>
+    </div>
+    <div class="w-full h-1 bg-slate-800">
+      <div id="global-progress-bar" class="h-full bg-teal-400 transition-all" style="width: 0%;"></div>
+    </div>
+  </header>
+
+  <div id="toast-container" class="no-print fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-3 pointer-events-none"></div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4">
+
+    <!-- =================================================================== -->
+    <!-- PART I-A: MEETING 1 — CANNIZZARO EMULSION & OVERNIGHT REACTION      -->
+    <!-- =================================================================== -->
+    <section id="tab-panel-1" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div class="lg:col-span-7 lg:sticky lg:top-28 space-y-3">
+        <div class="lab-card p-3.5 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Meeting 1 Bench — Cannizzaro Emulsion &amp; Ice-Bath H₂SO₄ Prep</h2>
+              <p class="text-xs text-slate-500">Chilled H₂SO₄ prep + 10 g Benzaldehyde + 9 g KOH / 6 mL H₂O permanent emulsion → corked overnight standing.</p>
+            </div>
+            <span id="m1-status-badge" class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">Ready to Weigh</span>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-2 overflow-hidden">
+            <svg id="ws1-svg" viewBox="0 0 720 340" class="w-full h-auto block select-none" aria-label="Cannizzaro Synthesis Wet Bench">
+              <defs>
+                <linearGradient id="ws1Bench" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#F8FAFC"/>
+                  <stop offset="100%" stop-color="#E2E8F0"/>
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="720" height="270" fill="url(#ws1Bench)"/>
+              <rect x="0" y="270" width="720" height="70" fill="#1E293B"/>
+              <line x1="0" y1="270" x2="720" y2="270" stroke="#475569" stroke-width="2"/>
+
+              <!-- Reagent Shelf -->
+              <rect x="18" y="14" width="684" height="58" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+              <g class="reagent-jar" onclick="addSulfuricAcid()">
+                <title>Conc. H₂SO₄ (12 mL) — Chill 50 mL flask in ice bath first!</title>
+                <rect x="32" y="22" width="118" height="42" rx="8" fill="#FFF1F2" stroke="#F43F5E" stroke-width="1.4"/>
+                <text x="91" y="40" text-anchor="middle" font-size="10.5" font-weight="800" fill="#9F1239">Conc. H₂SO₄</text>
+                <text x="91" y="54" text-anchor="middle" font-size="9.5" fill="#BE123C">12 mL (Ice Bath)</text>
+              </g>
+              <g class="reagent-jar" onclick="weighBenzaldehyde()">
+                <title>Benzaldehyde (~10.0 g) — Close draft shield before weighing</title>
+                <rect x="164" y="22" width="124" height="42" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
+                <text x="226" y="40" text-anchor="middle" font-size="10.5" font-weight="800" fill="#92400E">Benzaldehyde</text>
+                <text x="226" y="54" text-anchor="middle" font-size="9.5" fill="#B45309">~10.00 g (C₆H₅CHO)</text>
+              </g>
+              <g class="reagent-jar" onclick="addKohSolution()">
+                <title>KOH (9.0 g) + Distilled H₂O (6 mL) — Concentrated Alkali</title>
+                <rect x="302" y="22" width="132" height="42" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.4"/>
+                <text x="368" y="40" text-anchor="middle" font-size="10.5" font-weight="800" fill="#075985">KOH + 6 mL H₂O</text>
+                <text x="368" y="54" text-anchor="middle" font-size="9.5" fill="#0369A1">9.0 g KOH Pellets</text>
+              </g>
+              <g class="reagent-jar" onclick="stirEmulsion()">
+                <title>Glass Stirring Rod — Continuously stir until permanent emulsion</title>
+                <rect x="448" y="22" width="118" height="42" rx="8" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.4"/>
+                <text x="507" y="40" text-anchor="middle" font-size="10.5" font-weight="800" fill="#115E59">Stir Emulsion</text>
+                <text x="507" y="54" text-anchor="middle" font-size="9.5" fill="#0F766E">Glass Rod Mixing</text>
+              </g>
+              <g class="reagent-jar" onclick="fitCorkStopper()">
+                <title>Cork Stopper — Seal reaction flask before overnight standing</title>
+                <rect x="580" y="22" width="108" height="42" rx="8" fill="#F8FAFC" stroke="#64748B" stroke-width="1.4"/>
+                <text x="634" y="40" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">Cork Stopper</text>
+                <text x="634" y="54" text-anchor="middle" font-size="9.5" fill="#475569">Seal Overnight</text>
+              </g>
+
+              <!-- Station 1: Analytical Balance + Draft Shield -->
+              <g transform="translate(36,98)">
+                <rect x="0" y="110" width="166" height="58" rx="8" fill="#E2E8F0" stroke="#64748B" stroke-width="1.8"/>
+                <rect x="14" y="122" width="138" height="28" rx="4" fill="#0F172A"/>
+                <text id="ws1-bal-readout" x="83" y="141" text-anchor="middle" fill="#34D399" font-family="monospace" font-size="13.5" font-weight="700">0.00 g</text>
+                <rect x="12" y="16" width="142" height="92" rx="5" fill="#FFFFFF" fill-opacity="0.55" stroke="#94A3B8" stroke-width="1.5"/>
+                <rect id="ws1-bal-shield-l" x="14" y="18" width="69" height="88" rx="3" fill="#BAE6FD" fill-opacity="0.22" stroke="#0284C7" stroke-width="1"/>
+                <rect id="ws1-bal-shield-r" x="83" y="18" width="69" height="88" rx="3" fill="#BAE6FD" fill-opacity="0.22" stroke="#0284C7" stroke-width="1"/>
+                <g onclick="toggleDraftShield()" style="cursor:pointer;">
+                  <rect id="ws1-shield-bg" x="90" y="20" width="60" height="16" rx="4" fill="#0F766E"/>
+                  <text id="ws1-shield-txt" x="120" y="31" text-anchor="middle" font-size="8" font-weight="800" fill="#FFFFFF">SHIELD: ON</text>
+                </g>
+                <line x1="34" y1="100" x2="132" y2="100" stroke="#475569" stroke-width="4"/>
+                <path id="ws1-bal-flask" d="M68,46 L98,46 L98,64 L115,98 L51,98 L68,64 Z" fill="#FFFFFF" fill-opacity="0.85" stroke="#334155" stroke-width="1.6"/>
+                <path id="ws1-bal-liq" d="M56,88 L110,88 L113,97 L53,97 Z" fill="#FDE68A" opacity="0"/>
+                <text x="83" y="196" text-anchor="middle" fill="#F8FAFC" font-size="11" font-weight="700">1. Analytical Balance</text>
+              </g>
+
+              <!-- Station 2: 50 mL Ice-Bath Flask for H2SO4 -->
+              <g transform="translate(260,104)">
+                <rect x="16" y="88" width="150" height="74" rx="8" fill="#E0F2FE" fill-opacity="0.65" stroke="#0284C7" stroke-width="1.8"/>
+                <g id="ws1-ice-cubes" opacity="0">
+                  <rect x="24" y="108" width="22" height="16" rx="3" fill="#FFFFFF" stroke="#38BDF8"/>
+                  <rect x="134" y="110" width="22" height="16" rx="3" fill="#FFFFFF" stroke="#38BDF8"/>
+                  <rect x="30" y="136" width="20" height="15" rx="3" fill="#FFFFFF" stroke="#38BDF8"/>
+                  <rect x="130" y="136" width="20" height="15" rx="3" fill="#FFFFFF" stroke="#38BDF8"/>
+                </g>
+                <path d="M76,34 L106,34 L106,62 L128,150 Q130,156 122,156 L60,156 Q52,156 54,150 L76,62 Z" fill="#FFFFFF" fill-opacity="0.85" stroke="#334155" stroke-width="2"/>
+                <path id="ws1-h2so4-liq" d="M62,126 L120,126 L127,152 Q128,155 122,155 L60,155 Q54,155 55,152 Z" fill="#CBD5E1" opacity="0"/>
+                <text id="ws1-ice-lbl" x="91" y="190" text-anchor="middle" fill="#F8FAFC" font-size="11" font-weight="700">2. H₂SO₄ Ice Bath (OFF)</text>
+              </g>
+
+              <!-- Station 3: Cannizzaro Reaction Erlenmeyer Flask -->
+              <g transform="translate(485,88)">
+                <path d="M84,38 L116,38 L116,68 L148,168 Q152,178 138,178 L62,178 Q48,178 52,168 L84,68 Z" fill="#FFFFFF" fill-opacity="0.88" stroke="#334155" stroke-width="2.2"/>
+                <!-- Liquid / Emulsion / Crystalline Paste -->
+                <path id="ws1-rxn-liq" d="M65,134 L135,134 L147,170 Q149,176 138,176 L62,176 Q51,176 53,170 Z" fill="#FDE047" opacity="0"/>
+                <!-- Separated Benzyl Alcohol Layer after overnight reaction -->
+                <path id="ws1-rxn-paste" d="M58,154 L142,154 L147,171 Q148,176 138,176 L62,176 Q52,176 53,171 Z" fill="#F8FAFC" stroke="#CBD5E1" opacity="0"/>
+                <!-- Glass Stirring Rod -->
+                <line id="ws1-rod" x1="108" y1="16" x2="94" y2="168" stroke="#0284C7" stroke-width="3.2" stroke-linecap="round" opacity="0"/>
+                <!-- Cork Stopper -->
+                <polygon id="ws1-cork" points="82,24 118,24 114,44 86,44" fill="#B45309" stroke="#78350F" stroke-width="1.5" opacity="0"/>
+                <text id="ws1-rxn-lbl" x="100" y="206" text-anchor="middle" fill="#F8FAFC" font-size="11" font-weight="700">3. Cannizzaro Reactor</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3">
+            <button id="m1-btn-ice" type="button" onclick="toggleIceBath()" class="btn btn-soft-sky">1. Toggle Ice Bath</button>
+            <button id="m1-btn-h2so4" type="button" onclick="addSulfuricAcid()" class="btn btn-outline">2. Add 12 mL H₂SO₄</button>
+            <button id="m1-btn-benz" type="button" onclick="weighBenzaldehyde()" class="btn btn-primary">3. Weigh Benzaldehyde</button>
+            <button id="m1-btn-koh" type="button" onclick="addKohSolution()" class="btn btn-outline">4. Mix 9 g KOH + 6 mL H₂O</button>
+            <button id="m1-btn-stir" type="button" onclick="stirEmulsion()" class="btn btn-outline">5. Stir Permanent Emulsion</button>
+            <button id="m1-btn-cork" type="button" onclick="fitCorkStopper()" class="btn btn-outline">6. Fit Cork Stopper</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 mt-2">
+            <button id="m1-btn-overnight" type="button" onclick="runOvernightReaction()" class="btn btn-teal flex-1">🌙 7. Stand Overnight (24 h Cannizzaro Disproportionation)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-3">
+        <div class="lab-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-900">Meeting 1 Checklist &amp; Telemetry</h3>
+            <span id="m1-step-count" class="mono text-xs font-bold text-sky-700">0 / 6 steps</span>
+          </div>
+          <div id="m1-steps-box" class="space-y-2 text-xs"></div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-1 text-slate-700">
+            <div><strong>Assigned Benzaldehyde:</strong> <span id="m1-benz-val" class="mono font-bold text-slate-900">— g</span> (MW 106.12 g/mol)</div>
+            <div><strong>Alkali Ratio:</strong> 9.00 g KOH (160.4 mmol) in 6.0 mL H₂O</div>
+            <div><strong>Reaction State:</strong> <span id="m1-state-desc" class="font-semibold text-teal-800">Awaiting H₂SO₄ ice-bath setup</span></div>
+          </div>
+          <button id="btn-m1-next" type="button" onclick="switchTab(2)" class="btn btn-outline w-full">Proceed to Meeting 2: Isolation &amp; Drying →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PART I-B: MEETING 2 — EXTRACTION, ACIDIFICATION, FILTRATION, DRYING -->
+    <!-- =================================================================== -->
+    <section id="tab-panel-2" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div class="lg:col-span-7 lg:sticky lg:top-28 space-y-3">
+        <div class="lab-card p-3.5 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Meeting 2 Bench — Aqueous Wash, HCl Precipitation &amp; 60 °C Oven Drying</h2>
+              <p class="text-xs text-slate-500">Wash paste → separate benzyl alcohol → acidify with HCl → filter &amp; hot-wash → oven-dry at 60 °C &amp; weigh.</p>
+            </div>
+            <span id="m2-status-badge" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Paste Ready</span>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-2 overflow-hidden">
+            <svg id="ws2-svg" viewBox="0 0 760 330" class="w-full h-auto block select-none" aria-label="Meeting 2 Isolation and Oven Drying Bench">
+              <rect x="0" y="0" width="760" height="260" fill="#F8FAFC"/>
+              <rect x="0" y="260" width="760" height="70" fill="#1E293B"/>
+              <line x1="0" y1="260" x2="760" y2="260" stroke="#475569" stroke-width="2"/>
+
+              <!-- Station 1: Wash Paste with Distilled Water -->
+              <g transform="translate(30,75)">
+                <rect x="18" y="45" width="110" height="126" rx="8" fill="#FFFFFF" fill-opacity="0.88" stroke="#334155" stroke-width="2"/>
+                <rect id="ws2-wash-aq" x="21" y="102" width="104" height="66" rx="4" fill="#E0F2FE" opacity="0.25"/>
+                <!-- Benzyl Alcohol Oil Droplet Layer -->
+                <rect id="ws2-benzyl-oil" x="21" y="92" width="104" height="12" rx="3" fill="#FDE047" opacity="0.75"/>
+                <text x="73" y="34" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1E293B">Water Wash</text>
+                <text x="73" y="210" text-anchor="middle" font-size="10.5" font-weight="700" fill="#F8FAFC">1. Extract K⁺ Benzoate</text>
+              </g>
+
+              <!-- Station 2: HCl Acidification Beaker & pH Meter -->
+              <g transform="translate(205,75)">
+                <rect x="18" y="45" width="115" height="126" rx="8" fill="#FFFFFF" fill-opacity="0.88" stroke="#334155" stroke-width="2"/>
+                <rect id="ws2-acid-liq" x="21" y="102" width="109" height="66" rx="4" fill="#F0F9FF" opacity="0.1"/>
+                <g id="ws2-ppt-crystals" opacity="0" class="crystal-anim">
+                  <polygon points="34,166 56,144 76,166" fill="#FFFFFF" stroke="#94A3B8"/>
+                  <polygon points="64,166 86,140 108,166" fill="#FFFFFF" stroke="#94A3B8"/>
+                  <polygon points="88,166 108,148 124,166" fill="#FFFFFF" stroke="#94A3B8"/>
+                </g>
+                <rect x="34" y="12" width="84" height="22" rx="5" fill="#0F172A"/>
+                <text id="ws2-ph-badge" x="76" y="27" text-anchor="middle" font-size="10" font-weight="800" fill="#FDE047" class="mono">pH 12.4</text>
+                <text x="76" y="210" text-anchor="middle" font-size="10.5" font-weight="700" fill="#F8FAFC">2. HCl Precipitation</text>
+              </g>
+
+              <!-- Station 3: Funnel Filtration & Hot Water Wash -->
+              <g transform="translate(385,75)">
+                <path d="M52,96 L88,96 L88,116 L112,172 L28,172 L52,116 Z" fill="#FFFFFF" fill-opacity="0.85" stroke="#334155" stroke-width="2"/>
+                <polygon points="36,38 104,38 78,76 78,96 62,96 62,76" fill="#F8FAFC" stroke="#475569" stroke-width="1.8"/>
+                <polygon id="ws2-filter-paper" points="42,40 98,40 70,73" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.5"/>
+                <ellipse id="ws2-filter-cake" cx="70" cy="60" rx="18" ry="6" fill="#FFFFFF" stroke="#94A3B8" opacity="0"/>
+                <text x="70" y="28" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1E293B">Gravity Funnel</text>
+                <text x="70" y="210" text-anchor="middle" font-size="10.5" font-weight="700" fill="#F8FAFC">3. Filter &amp; Hot Wash</text>
+              </g>
+
+              <!-- Station 4: 60 °C Drying Oven & Balance -->
+              <g transform="translate(555,75)">
+                <rect x="14" y="38" width="146" height="132" rx="10" fill="#E2E8F0" stroke="#475569" stroke-width="2"/>
+                <rect x="28" y="54" width="118" height="72" rx="6" fill="#0F172A" stroke="#64748B"/>
+                <text id="ws2-oven-temp" x="87" y="84" text-anchor="middle" font-size="14" font-weight="800" fill="#38BDF8" class="mono">60 °C SET</text>
+                <text id="ws2-oven-sub" x="87" y="106" text-anchor="middle" font-size="10" font-weight="700" fill="#94A3B8">Optimal Drying</text>
+                <rect x="28" y="136" width="118" height="24" rx="4" fill="#1E293B"/>
+                <text id="ws2-mass-readout" x="87" y="152" text-anchor="middle" font-size="11" font-weight="800" fill="#34D399" class="mono">Mass: — g</text>
+                <text x="87" y="210" text-anchor="middle" font-size="10.5" font-weight="700" fill="#F8FAFC">4. Oven Dry &amp; Weigh</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 mt-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <span class="font-bold text-slate-700">Drying Oven Setpoint:</span>
+            <div class="flex gap-1.5">
+              <button id="oven-60" type="button" onclick="setOvenTemp(60)" class="pill-dial active-teal">60 °C (Optimal)</button>
+              <button id="oven-130" type="button" onclick="setOvenTemp(130)" class="pill-dial">130 °C (Sublimation Risk)</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2.5">
+            <button id="m2-btn-wash" type="button" onclick="washPasteWater()" class="btn btn-primary">1. Wash Paste w/ Dist. H₂O</button>
+            <button id="m2-btn-hcl" type="button" onclick="acidifyWithHCl()" class="btn btn-outline">2. Acidify w/ HCl (Ppt)</button>
+            <button id="m2-btn-prewet" type="button" onclick="prewetFilterPaper()" class="btn btn-outline">3. Pre-Wet Filter Paper</button>
+            <button id="m2-btn-filter" type="button" onclick="filterAndWashPrecipitate()" class="btn btn-outline">4. Filter &amp; Hot-H₂O Wash</button>
+            <button id="m2-btn-dry" type="button" onclick="ovenDryProduct()" class="btn btn-outline">5. Oven-Dry Product</button>
+            <button id="m2-btn-weigh" type="button" onclick="weighDriedProduct()" class="btn btn-teal">6. Weigh Dried Product</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-3">
+        <div class="lab-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-900">Meeting 2 Checklist &amp; Gravimetry</h3>
+            <span id="m2-step-count" class="mono text-xs font-bold text-sky-700">0 / 5 steps</span>
+          </div>
+          <div id="m2-steps-box" class="space-y-2 text-xs"></div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs space-y-1 text-slate-700">
+            <div><strong>pH Status:</strong> <span id="m2-ph-info" class="mono font-bold">12.4 (Alkaline Potassium Benzoate)</span></div>
+            <div><strong>Dried Benzoic Acid Mass:</strong> <span id="m2-actual-info" class="mono font-bold text-emerald-700">Pending Weighing</span></div>
+          </div>
+          <button id="btn-m2-next" type="button" onclick="switchTab(3)" class="btn btn-outline w-full">Proceed to Chemical &amp; Physical Tests →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PARTS II & III: CHEMICAL IDENTIFICATION & PHYSICAL CHARACTERIZATION -->
+    <!-- =================================================================== -->
+    <section id="tab-panel-3" class="hidden space-y-4">
+      <!-- PART II: CHEMICAL IDENTIFICATION TESTS -->
+      <div class="lab-card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Part II — Chemical Identification Tests (Purity &amp; Functional Group Verification)</h2>
+            <p class="text-xs text-slate-500">Pure benzoic acid gives negative tests with 2,4-DNPH, chromic acid, and bromine water — proving absence of unreacted benzaldehyde and benzyl alcohol.</p>
+          </div>
+          <span id="chem-count-badge" class="mono text-xs font-bold text-sky-700">0 / 3 chemical tests</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Test 1: Brady's Test (2,4-DNPH) + Microscope -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <strong class="text-xs text-slate-900">1. Brady's Test (2,4-DNPH)</strong>
+                <span id="c1-badge" class="text-[10.5px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">Pending</span>
+              </div>
+              <p class="text-[11.5px] text-slate-600 mb-2">Benzoic acid + 10 drops glacial acetic acid + 2,4-DNPH + 0.1 g NaOAc → boil 10 min, filter, warm 20 min &amp; inspect under microscope.</p>
+              <svg id="c1-svg" viewBox="0 0 280 185" class="w-full h-auto block rounded-lg border border-slate-200 bg-white">
+                <rect x="0" y="0" width="280" height="185" fill="#FFFFFF"/>
+                <!-- Reaction Tube -->
+                <rect x="34" y="34" width="36" height="106" rx="18" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+                <rect id="c1-tube-liq" x="37" y="78" width="30" height="58" rx="14" fill="#FDE047" opacity="0.15"/>
+                <text x="52" y="158" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Test Tube</text>
+                <!-- Microscope Field -->
+                <circle cx="190" cy="86" r="56" fill="#0F172A" stroke="#475569" stroke-width="3"/>
+                <circle cx="190" cy="86" r="50" fill="#FEFCE8"/>
+                <g id="c1-micro-neg" opacity="0">
+                  <polygon points="168,94 176,72 184,94" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+                  <polygon points="194,102 204,76 212,102" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+                  <text x="190" y="122" text-anchor="middle" font-size="8.5" font-weight="800" fill="#065F46">No Orange Hydrazone</text>
+                </g>
+                <g id="c1-micro-pos" opacity="0">
+                  <line x1="164" y1="68" x2="210" y2="104" stroke="#EA580C" stroke-width="3"/>
+                  <line x1="214" y1="66" x2="168" y2="106" stroke="#F97316" stroke-width="3"/>
+                  <text x="190" y="122" text-anchor="middle" font-size="8.5" font-weight="800" fill="#9A3412">Orange 2,4-DNP Ctrl</text>
+                </g>
+                <text x="190" y="160" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Compound Microscope (400×)</text>
+              </svg>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex gap-1.5">
+                <button type="button" onclick="setMicroscopeMode('sample')" id="btn-mic-sample" class="pill-dial active-teal flex-1">Sample (Benzoic Acid)</button>
+                <button type="button" onclick="setMicroscopeMode('control')" id="btn-mic-ctrl" class="pill-dial flex-1">Benzaldehyde Ctrl</button>
+              </div>
+              <button id="btn-c1-run" type="button" onclick="runBradysTest()" class="btn btn-primary w-full">Run Brady's 2,4-DNPH + Microscope</button>
+            </div>
+          </div>
+
+          <!-- Test 2: Chromic Acid Test -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <strong class="text-xs text-slate-900">2. Chromic Acid Test</strong>
+                <span id="c2-badge" class="text-[10.5px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">Pending</span>
+              </div>
+              <p class="text-[11.5px] text-slate-600 mb-2">Add 1 mL K₂Cr₂O₇ + 1 mL conc. H₂SO₄ to benzoic acid. Carboxylic acids resist oxidation (orange Cr(VI) persists).</p>
+              <svg id="c2-svg" viewBox="0 0 280 185" class="w-full h-auto block rounded-lg border border-slate-200 bg-white">
+                <rect x="0" y="0" width="280" height="185" fill="#FFFFFF"/>
+                <rect x="52" y="34" width="44" height="108" rx="22" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+                <rect id="c2-tube-sample" x="55" y="76" width="38" height="62" rx="18" fill="#F97316" opacity="0.15"/>
+                <text x="74" y="160" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Benzoic Acid</text>
+
+                <rect x="178" y="34" width="44" height="108" rx="22" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+                <rect id="c2-tube-ctrl" x="181" y="76" width="38" height="62" rx="18" fill="#15803D" opacity="0.82"/>
+                <text x="200" y="160" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Aldehyde Ref (Cr³⁺)</text>
+              </svg>
+            </div>
+            <button id="btn-c2-run" type="button" onclick="runChromicTest()" class="btn btn-primary w-full">Add 1 mL K₂Cr₂O₇ + 1 mL H₂SO₄</button>
+          </div>
+
+          <!-- Test 3: Bromine Water Test -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <strong class="text-xs text-slate-900">3. Bromine Water Test</strong>
+                <span id="c3-badge" class="text-[10.5px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">Pending</span>
+              </div>
+              <p class="text-[11.5px] text-slate-600 mb-2">Transfer 1 mL bromine water (Br₂ aq) onto benzoic acid. Deactivated –COOH aromatic ring does not decolorize Br₂.</p>
+              <svg id="c3-svg" viewBox="0 0 280 185" class="w-full h-auto block rounded-lg border border-slate-200 bg-white">
+                <rect x="0" y="0" width="280" height="185" fill="#FFFFFF"/>
+                <rect x="52" y="34" width="44" height="108" rx="22" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+                <rect id="c3-tube-sample" x="55" y="76" width="38" height="62" rx="18" fill="#B45309" opacity="0.15"/>
+                <text x="74" y="160" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Benzoic Acid + Br₂</text>
+
+                <rect x="178" y="34" width="44" height="108" rx="22" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+                <rect x="181" y="76" width="38" height="62" rx="18" fill="#E0F2FE" opacity="0.65"/>
+                <text x="200" y="160" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Alkene/Phenol Ctrl</text>
+              </svg>
+            </div>
+            <button id="btn-c3-run" type="button" onclick="runBromineTest()" class="btn btn-primary w-full">Add 1 mL Bromine Water</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PART III: PHYSICAL CHARACTERIZATION TESTS -->
+      <div class="lab-card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Part III — Physical Characterization (Melting Point, Refractive Index &amp; Solubility)</h2>
+            <p class="text-xs text-slate-500">Literature USP constants: MP = 122.4 °C, Molten Refractive Index n_D = 1.504 (132 °C), freely soluble in alcohol, sparingly soluble in cold water.</p>
+          </div>
+          <span id="phys-count-badge" class="mono text-xs font-bold text-teal-700">0 / 3 physical assays</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Physical 1: Melting Point Apparatus -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <strong class="text-xs text-slate-900">1. Capillary Melting Point</strong>
+                <span id="p1-badge" class="text-[10.5px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">Pending</span>
+              </div>
+              <svg id="p1-svg" viewBox="0 0 280 155" class="w-full h-auto block rounded-lg border border-slate-200 bg-white">
+                <rect x="0" y="0" width="280" height="155" fill="#0F172A"/>
+                <rect x="24" y="24" width="120" height="72" rx="8" fill="#1E293B" stroke="#475569"/>
+                <text id="p1-mp-readout" x="84" y="66" text-anchor="middle" font-size="16" font-weight="800" fill="#34D399" class="mono">25.0 °C</text>
+                <circle cx="212" cy="70" r="38" fill="#F8FAFC" stroke="#64748B" stroke-width="2"/>
+                <rect x="207" y="42" width="10" height="56" rx="3" fill="#E2E8F0" stroke="#94A3B8"/>
+                <rect id="p1-crystals" x="208" y="76" width="8" height="20" rx="2" fill="#FFFFFF"/>
+                <text x="140" y="132" text-anchor="middle" font-size="10" font-weight="700" fill="#CBD5E1">Lit. Benzoic Acid MP: 122.4 °C</text>
+              </svg>
+            </div>
+            <div class="space-y-1.5">
+              <div class="flex gap-1.5">
+                <button id="mp-rate-slow" type="button" onclick="setMpRate('slow')" class="pill-dial active-teal flex-1">Slow (1–2 °C/min)</button>
+                <button id="mp-rate-fast" type="button" onclick="setMpRate('fast')" class="pill-dial flex-1">Fast (&gt;5 °C/min)</button>
+              </div>
+              <button id="btn-p1-run" type="button" onclick="runMeltingPointAssay()" class="btn btn-primary w-full">Determine Capillary Melting Point</button>
+            </div>
+          </div>
+
+          <!-- Physical 2: Abbe Refractometer -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <strong class="text-xs text-slate-900">2. Abbe Refractometer (n_D)</strong>
+                <span id="p2-badge" class="text-[10.5px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">Pending</span>
+              </div>
+              <svg id="p2-svg" viewBox="0 0 280 155" class="w-full h-auto block rounded-lg border border-slate-200 bg-white">
+                <rect x="0" y="0" width="280" height="155" fill="#F1F5F9"/>
+                <circle cx="80" cy="76" r="46" fill="#0F172A" stroke="#334155" stroke-width="3"/>
+                <path d="M35,76 A45,45 0 0,1 125,76 Z" fill="#FDE68A" opacity="0.88"/>
+                <line x1="35" y1="76" x2="125" y2="76" stroke="#EF4444" stroke-width="1.5"/>
+                <rect x="144" y="42" width="118" height="62" rx="8" fill="#0F172A"/>
+                <text id="p2-ri-readout" x="203" y="72" text-anchor="middle" font-size="16" font-weight="800" fill="#38BDF8" class="mono">n_D: —</text>
+                <text x="203" y="92" text-anchor="middle" font-size="9.5" fill="#94A3B8">Ref: 1.504 (132 °C)</text>
+              </svg>
+            </div>
+            <button id="btn-p2-run" type="button" onclick="runRefractometer()" class="btn btn-primary w-full">Load Prism &amp; Read Refractive Index</button>
+          </div>
+
+          <!-- Physical 3: Solubility Profile -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <strong class="text-xs text-slate-900">3. Solubility Profile (3 Solvents)</strong>
+                <span id="p3-badge" class="text-[10.5px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">0/3</span>
+              </div>
+              <svg id="p3-svg" viewBox="0 0 280 155" class="w-full h-auto block rounded-lg border border-slate-200 bg-white">
+                <rect x="0" y="0" width="280" height="155" fill="#FFFFFF"/>
+                <!-- Hexane -->
+                <rect x="34" y="24" width="32" height="90" rx="16" fill="#F8FAFC" stroke="#475569" stroke-width="1.8"/>
+                <rect id="p3-hex-liq" x="37" y="58" width="26" height="53" rx="12" fill="#E0F2FE" opacity="0.25"/>
+                <circle id="p3-hex-solid" cx="50" cy="103" r="5" fill="#FFFFFF" stroke="#64748B" opacity="0"/>
+                <text x="50" y="135" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Hexane</text>
+                <!-- Alcohol -->
+                <rect x="124" y="24" width="32" height="90" rx="16" fill="#F8FAFC" stroke="#475569" stroke-width="1.8"/>
+                <rect id="p3-alc-liq" x="127" y="58" width="26" height="53" rx="12" fill="#BAE6FD" opacity="0.25"/>
+                <text x="140" y="135" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">MeOH / EtOH</text>
+                <!-- Water -->
+                <rect x="214" y="24" width="32" height="90" rx="16" fill="#F8FAFC" stroke="#475569" stroke-width="1.8"/>
+                <rect id="p3-h2o-liq" x="217" y="58" width="26" height="53" rx="12" fill="#E0F2FE" opacity="0.25"/>
+                <circle id="p3-h2o-solid" cx="230" cy="103" r="4.5" fill="#FFFFFF" stroke="#64748B" opacity="0"/>
+                <text id="p3-h2o-lbl" x="230" y="135" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Dist. H₂O</text>
+              </svg>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="btn-sol-hex" type="button" onclick="runSolubilityTest('hexane')" class="btn btn-outline">Hexane</button>
+              <button id="btn-sol-alc" type="button" onclick="runSolubilityTest('alcohol')" class="btn btn-outline">Alcohol</button>
+              <button id="btn-sol-h2o" type="button" onclick="runSolubilityTest('water')" class="btn btn-outline">Dist. H₂O</button>
+              <button id="btn-sol-heat" type="button" onclick="toggleHotWaterSolubility()" class="btn btn-soft-amber">🔥 Heat H₂O</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-p3-next" type="button" onclick="switchTab(4)" class="btn btn-outline w-full">Proceed to Part IV: Formal Report Form &amp; Export →</button>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PART IV: REPORT FORM — EXPERIMENT 5 & EXPORT                        -->
+    <!-- =================================================================== -->
+    <section id="tab-panel-4" class="hidden space-y-4">
+      <div class="no-print lab-card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="verifyStoichiometry()" class="btn btn-primary">✓ Verify 2:1 Stoichiometry &amp; Yield</button>
+          <button id="btn-tutor-toggle" type="button" onclick="toggleFormulaTutor()" class="btn btn-soft-sky">🧮 2:1 Formula Tutor</button>
+          <button id="btn-sync-bench" type="button" onclick="syncReportFromBench()" class="btn btn-outline">⇄ Auto-Fill from Bench</button>
+          <button id="btn-exp5-cloud-save" type="button" onclick="syncExp5ToCloud(false)" class="btn btn-outline">☁️ Save to Account</button>
+          <button id="btn-finalize-graded" type="button" onclick="openModal('modal-finalize')" class="btn btn-amber hidden">🔒 Finalize &amp; Lock Graded Report</button>
+          <button type="button" onclick="downloadJson()" class="btn btn-outline">⬇ Export .JSON</button>
+          <button type="button" onclick="downloadCsv()" class="btn btn-outline">⬇ Export .CSV</button>
+          <button type="button" onclick="window.print()" class="btn btn-secondary">🖨 Print / Save PDF</button>
+        </div>
+        <div class="text-xs font-semibold text-slate-600">
+          Procedural: <strong id="score-proc" class="text-sky-700">100%</strong> |
+          Safety: <strong id="score-safe" class="text-emerald-700">100%</strong>
+        </div>
+      </div>
+
+      <div id="graded-receipt-card" class="hidden lab-card p-4 sm:p-5 border-emerald-200 bg-emerald-50 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-extrabold text-slate-900">Official Graded Assessment Submission Receipt</h3>
+          <span id="receipt-timestamp" class="mono text-xs font-bold px-2.5 py-1 rounded bg-white border border-emerald-200 text-emerald-800">—</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <div class="p-2 rounded bg-white border border-emerald-200">Checksum: <strong id="receipt-checksum" class="mono">—</strong></div>
+          <div class="p-2 rounded bg-white border border-emerald-200">Time Remaining: <strong id="receipt-duration" class="mono">—</strong></div>
+          <div class="p-2 rounded bg-white border border-emerald-200">Integrity: <strong id="receipt-integrity" class="text-emerald-700">Clean Attempt</strong></div>
+        </div>
+      </div>
+
+      <div class="report-sheet p-5 sm:p-7 space-y-5">
+        <div class="report-title-box">
+          <div class="text-xs font-extrabold tracking-wider text-sky-700 uppercase">National University • College of Allied Health — Department of Pharmacy</div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">REPORT FORM — EXPERIMENT 5: Benzoic Acid Synthesis</h2>
+          <div class="mono text-xs text-slate-600 mt-1">Session: <strong id="rep-session-id">BENZ-2026-0000</strong> • Checksum: <strong id="rep-checksum">CHK-0000-0000</strong> • <span id="rep-mode-stamp" class="font-bold text-sky-700">Guided Pre-Lab</span></div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="report-grid-table">
+            <tbody>
+              <tr>
+                <td class="report-cell-label">Name:</td>
+                <td><input id="rep-name" type="text" oninput="saveState(); updateProgress()" placeholder="Surname, First Name M.I." class="report-cell-input"/></td>
+                <td class="report-cell-label">Group No.:</td>
+                <td><input id="rep-group" type="text" oninput="saveState()" placeholder="e.g., Group 5" class="report-cell-input"/></td>
+              </tr>
+              <tr>
+                <td class="report-cell-label">Course / Year / Section:</td>
+                <td><input id="rep-section" type="text" oninput="saveState()" placeholder="e.g., BSPH 2-A" class="report-cell-input"/></td>
+                <td class="report-cell-label">Date Started:</td>
+                <td><input id="rep-date-started" type="text" oninput="saveState()" class="report-cell-input mono"/></td>
+              </tr>
+              <tr>
+                <td class="report-cell-label">Instructor's Name:</td>
+                <td><input id="rep-instructor" type="text" oninput="saveState()" placeholder="e.g., Prof. E. Kamantigue, RPh, MSc" class="report-cell-input"/></td>
+                <td class="report-cell-label">Date Submitted / Score:</td>
+                <td><input id="rep-date-score" type="text" oninput="saveState()" class="report-cell-input mono"/></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="space-y-2">
+          <div class="report-section-heading">Chemical Reaction Equation &amp; 2:1 Cannizzaro Stoichiometry</div>
+          <input id="rep-eq" type="text" oninput="saveState()" placeholder="e.g., 2 C6H5CHO + KOH -> C6H5COOK + C6H5CH2OH ; C6H5COOK + HCl -> C6H5COOH + KCl" class="report-input mono text-xs"/>
+          <div id="stoich-tutor-box" class="hidden rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs space-y-1 text-slate-800">
+            <div class="font-bold text-sky-800">2:1 Cannizzaro Stoichiometry Formula Tutor</div>
+            <div id="stoich-tutor-steps" class="mono space-y-0.5"></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <div><label class="block font-bold text-slate-700 mb-1" for="calc-theo">1. Theoretical Yield of Benzoic Acid (g)</label><input id="calc-theo" type="number" step="0.01" oninput="saveState(); updateProgress()" placeholder="e.g., 5.75" class="report-input mono"/></div>
+            <div><label class="block font-bold text-slate-700 mb-1" for="calc-actual">2. Actual Dried Yield (g)</label><input id="calc-actual" type="number" step="0.01" oninput="saveState(); updateProgress()" placeholder="e.g., 4.48" class="report-input mono"/></div>
+            <div><label class="block font-bold text-slate-700 mb-1" for="calc-pct">3. Percentage Yield (%)</label><input id="calc-pct" type="number" step="0.1" oninput="saveState()" placeholder="e.g., 77.9" class="report-input mono"/></div>
+          </div>
+          <div id="stoich-feedback" class="text-xs font-semibold text-slate-600"></div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="report-section-heading">Observations: Physical Tests &amp; Solubility Profile</div>
+          <div class="overflow-x-auto">
+            <table class="report-grid-table">
+              <thead>
+                <tr><th style="width:26%;">Physical Test</th><th>Actual Result</th><th>Theoretical Result (Reference)</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="font-bold">Description (Appearance &amp; Odor)</td>
+                  <td><input id="phys-desc" type="text" oninput="saveState()" placeholder="Observed crystal color/habit..." class="report-cell-input"/></td>
+                  <td><input id="phys-desc-ref" type="text" oninput="saveState()" placeholder="White lustrous needles/scales, faint benzoin odor..." class="report-cell-input"/></td>
+                </tr>
+                <tr>
+                  <td class="font-bold">Melting Point (°C)</td>
+                  <td><input id="phys-mp" type="text" oninput="saveState()" placeholder="e.g., 122.1–123.0 °C" class="report-cell-input mono"/></td>
+                  <td><input id="phys-mp-ref" type="text" oninput="saveState()" placeholder="122.4 °C (USP sharp range 121–123 °C)" class="report-cell-input mono"/></td>
+                </tr>
+                <tr>
+                  <td class="font-bold">Refractive Index</td>
+                  <td><input id="phys-ri" type="text" oninput="saveState()" placeholder="e.g., 1.504 (at 132 °C)" class="report-cell-input mono"/></td>
+                  <td><input id="phys-ri-ref" type="text" oninput="saveState()" placeholder="1.504 (molten, 132 °C) / 1.5397 (solid)" class="report-cell-input mono"/></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="overflow-x-auto mt-2">
+            <table class="report-grid-table">
+              <thead>
+                <tr><th style="width:18%;">Compound</th><th>Hexane</th><th>Alcohol (Methanol / Ethanol)</th><th>Distilled Water</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="font-bold">Benzoic Acid</td>
+                  <td><input id="sol-hexane" type="text" oninput="saveState()" placeholder="Slightly / practically insoluble..." class="report-cell-input"/></td>
+                  <td><input id="sol-alcohol" type="text" oninput="saveState()" placeholder="Freely soluble..." class="report-cell-input"/></td>
+                  <td><input id="sol-water" type="text" oninput="saveState()" placeholder="Sparingly soluble cold; soluble hot..." class="report-cell-input"/></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="report-section-heading">Observations: Chemical Tests</div>
+          <div class="overflow-x-auto">
+            <table class="report-grid-table">
+              <thead>
+                <tr><th style="width:20%;">Chemical Test</th><th>Actual Result</th><th>Theoretical Result (Reference)</th><th>Chemical Reaction / Principle Involved</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="font-bold">1. Brady's Test</td>
+                  <td><input id="chem-1" type="text" oninput="saveState()" class="report-cell-input"/></td>
+                  <td><input id="chem-1-ref" type="text" oninput="saveState()" class="report-cell-input"/></td>
+                  <td><input id="chem-1-prin" type="text" oninput="saveState()" class="report-cell-input"/></td>
+                </tr>
+                <tr>
+                  <td class="font-bold">2. Chromic Acid Test</td>
+                  <td><input id="chem-2" type="text" oninput="saveState()" class="report-cell-input"/></td>
+                  <td><input id="chem-2-ref" type="text" oninput="saveState()" class="report-cell-input"/></td>
+                  <td><input id="chem-2-prin" type="text" oninput="saveState()" class="report-cell-input"/></td>
+                </tr>
+                <tr>
+                  <td class="font-bold">3. Bromine Water Test</td>
+                  <td><input id="chem-3" type="text" oninput="saveState()" class="report-cell-input"/></td>
+                  <td><input id="chem-3-ref" type="text" oninput="saveState()" class="report-cell-input"/></td>
+                  <td><input id="chem-3-prin" type="text" oninput="saveState()" class="report-cell-input"/></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="report-section-heading">Post-Laboratory Questions</div>
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-1" for="post-q1">1. Enumerate the industrial and pharmaceutical applications of benzoic acid.</label>
+            <textarea id="post-q1" rows="2" oninput="saveState(); updateProgress()" class="report-input" placeholder="e.g., Antimicrobial preservative (E210 / sodium benzoate at pH < 4.5), Whitfield's ointment (6% benzoic acid + 3% salicylic acid keratolytic/antifungal), precursor to phenol & benzoyl peroxide..."></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-1" for="post-q2">2. What is the by-product in the synthesis of benzoic acid? Discuss how to separate the benzoic acid from the impurity.</label>
+            <textarea id="post-q2" rows="2" oninput="saveState()" class="report-input" placeholder="e.g., Benzyl alcohol (C6H5CH2OH); dissolve reaction paste in water so potassium benzoate stays in the aqueous phase while neutral benzyl alcohol separates (or is removed by extraction/washing) before acidifying aqueous filtrate with HCl..."></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-1" for="post-q3">3. Discuss the metabolic pathway involved in the biotransformation of benzoic acid.</label>
+            <textarea id="post-q3" rows="2" oninput="saveState(); updateProgress()" class="report-input" placeholder="e.g., Hepatic/renal mitochondrial Phase II glycine conjugation: Benzoic acid + ATP/CoA-SH (benzoyl-CoA synthetase) → Benzoyl-CoA + Glycine (glycine N-acyltransferase) → Hippuric acid excreted in urine..."></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-800 mb-1" for="rep-refs">References</label>
+            <textarea id="rep-refs" rows="2" oninput="saveState()" class="report-input text-xs" placeholder="Cite USP-NF, Remington, organic chemistry textbook, or laboratory manual references..."></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: PATHWAYS (CANNIZZARO MECHANISM & GLYCINE CONJUGATION) -->
+  <div id="modal-pathways" class="no-print hidden fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-5 space-y-3 shadow-2xl max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+        <h3 class="text-base font-extrabold text-slate-900">Reaction Mechanism &amp; Metabolic Pathway</h3>
+        <button type="button" onclick="closeModal('modal-pathways')" class="btn btn-outline">✕ Close</button>
+      </div>
+      <div class="flex gap-2">
+        <button id="pw-tab-mech" type="button" onclick="setPathwayTab('mech')" class="pill-dial active-teal">Cannizzaro 2:1 Disproportionation</button>
+        <button id="pw-tab-metab" type="button" onclick="setPathwayTab('metab')" class="pill-dial">Hepatic Glycine Conjugation (Hippuric Acid)</button>
+      </div>
+      <div id="pw-panel-mech" class="space-y-2 text-xs text-slate-700">
+        <svg viewBox="0 0 680 230" class="w-full h-auto block rounded-xl border border-slate-200 bg-slate-50">
+          <rect x="0" y="0" width="680" height="230" fill="#F8FAFC"/>
+          <rect x="18" y="26" width="185" height="72" rx="10" fill="#EFF6FF" stroke="#3B82F6"/>
+          <text x="110" y="52" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1E3A8A">1. Nucleophilic OH⁻ Attack</text>
+          <text x="110" y="70" text-anchor="middle" font-size="10.5" fill="#334155">C₆H₅CHO + OH⁻ →</text>
+          <text x="110" y="85" text-anchor="middle" font-size="10.5" fill="#334155">Tetrahedral Alkoxide</text>
+
+          <line x1="205" y1="62" x2="245" y2="62" stroke="#0284C7" stroke-width="2.2"/>
+          <rect x="248" y="26" width="185" height="72" rx="10" fill="#FEF3C7" stroke="#D97706"/>
+          <text x="340" y="52" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400E">2. Hydride Transfer (RDS)</text>
+          <text x="340" y="70" text-anchor="middle" font-size="10.5" fill="#334155">H⁻ shifts to 2nd C₆H₅CHO</text>
+          <text x="340" y="85" text-anchor="middle" font-size="10.5" fill="#334155">(1 oxidized + 1 reduced)</text>
+
+          <line x1="435" y1="62" x2="475" y2="62" stroke="#0284C7" stroke-width="2.2"/>
+          <rect x="478" y="26" width="184" height="72" rx="10" fill="#ECFDF5" stroke="#10B981"/>
+          <text x="570" y="52" text-anchor="middle" font-size="11.5" font-weight="800" fill="#065F46">3. Proton Exchange &amp; HCl</text>
+          <text x="570" y="70" text-anchor="middle" font-size="10.5" fill="#334155">C₆H₅COO⁻K⁺ + C₆H₅CH₂OH</text>
+          <text x="570" y="85" text-anchor="middle" font-size="10.5" fill="#334155">+ HCl → C₆H₅COOH (s)</text>
+
+          <rect x="60" y="130" width="560" height="74" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+          <text x="340" y="156" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0F172A">Why Benzaldehyde Undergoes Cannizzaro (No α-Hydrogen)</text>
+          <text x="340" y="176" text-anchor="middle" font-size="10.5" fill="#475569">Aldehydes lacking α-hydrogens cannot undergo aldol condensation under strong base (conc. KOH),</text>
+          <text x="340" y="191" text-anchor="middle" font-size="10.5" fill="#475569">yielding a 50:50 redox disproportionation into Benzoic Acid + Benzyl Alcohol.</text>
+        </svg>
+      </div>
+      <div id="pw-panel-metab" class="hidden space-y-2 text-xs text-slate-700">
+        <svg viewBox="0 0 680 220" class="w-full h-auto block rounded-xl border border-slate-200 bg-slate-50">
+          <rect x="0" y="0" width="680" height="220" fill="#F8FAFC"/>
+          <rect x="24" y="34" width="185" height="72" rx="10" fill="#EFF6FF" stroke="#3B82F6"/>
+          <text x="116" y="60" text-anchor="middle" font-size="11" font-weight="800" fill="#1E3A8A">Benzoic Acid + ATP + CoA</text>
+          <text x="116" y="78" text-anchor="middle" font-size="10" fill="#334155">Benzoyl-CoA Synthetase</text>
+          <text x="116" y="92" text-anchor="middle" font-size="10" fill="#334155">(Mitochondrial Matrix)</text>
+
+          <line x1="212" y1="70" x2="250" y2="70" stroke="#0284C7" stroke-width="2.2"/>
+          <rect x="252" y="34" width="180" height="72" rx="10" fill="#F0FDFA" stroke="#0D9488"/>
+          <text x="342" y="60" text-anchor="middle" font-size="11" font-weight="800" fill="#115E59">Benzoyl-CoA + Glycine</text>
+          <text x="342" y="78" text-anchor="middle" font-size="10" fill="#334155">Glycine N-Acyltransferase</text>
+          <text x="342" y="92" text-anchor="middle" font-size="10" fill="#334155">(GLYAT Phase II)</text>
+
+          <line x1="435" y1="70" x2="472" y2="70" stroke="#0284C7" stroke-width="2.2"/>
+          <rect x="475" y="34" width="182" height="72" rx="10" fill="#ECFDF5" stroke="#10B981"/>
+          <text x="566" y="60" text-anchor="middle" font-size="11" font-weight="800" fill="#065F46">Hippuric Acid (Urine)</text>
+          <text x="566" y="78" text-anchor="middle" font-size="10" fill="#334155">N-Benzoylglycine (pKₐ 3.6)</text>
+          <text x="566" y="92" text-anchor="middle" font-size="10" fill="#334155">Rapid Renal Excretion</text>
+
+          <rect x="55" y="132" width="570" height="62" rx="10" fill="#FFFFFF" stroke="#CBD5E1"/>
+          <text x="340" y="156" text-anchor="middle" font-size="11" font-weight="800" fill="#0F172A">Clinical Note: Urea-Cycle Disorders &amp; Sodium Benzoate</text>
+          <text x="340" y="176" text-anchor="middle" font-size="10.5" fill="#475569">Sodium benzoate acts as an ammonia scavenger by conjugating glycine to hippurate, removing 1 mol nitrogen per mol drug.</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ASSESSMENT MODALS -->
+  <div id="modal-new-dataset" class="no-print hidden fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
+      <h3 class="text-base font-bold text-slate-900">Generate Fresh Benzoic Acid Dataset?</h3>
+      <p class="text-xs text-slate-600">Creates a new randomized benzaldehyde mass (~9.70–10.30 g) and clears current lab progress.</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-new-dataset')" class="btn btn-outline">Cancel</button>
+        <button type="button" onclick="resetSession(true)" class="btn btn-primary">↻ Reset Lab</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-start-graded" class="no-print hidden fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
+      <h3 class="text-base font-bold text-slate-900">Start Graded Assessment Mode?</h3>
+      <p class="text-xs text-slate-600">Starts a fresh 15-minute attempt with sequential locking, disabled Formula Tutor/Auto-Fill, and verifiable checksum generation.</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-start-graded')" class="btn btn-outline">Cancel</button>
+        <button type="button" onclick="closeModal('modal-start-graded'); resetSession(false, 'graded')" class="btn btn-amber">🎓 Start Graded Attempt</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-exit-graded" class="no-print hidden fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
+      <h3 class="text-base font-bold text-slate-900">Switch to Guided Pre-Lab Mode?</h3>
+      <p class="text-xs text-slate-600">Your report will carry a <strong class="text-amber-800">GUIDED MODE ACCESSED</strong> flag for instructor transparency.</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-exit-graded')" class="btn btn-outline">Stay in Graded Mode</button>
+        <button type="button" onclick="confirmExitGraded()" class="btn btn-amber">Switch to Guided</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-finalize" class="no-print hidden fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl">
+      <h3 class="text-base font-bold text-slate-900">Finalize &amp; Lock Graded Report?</h3>
+      <p class="text-xs text-slate-600">Locks all inputs, computes your official checksum (<span class="mono">CHK-XXXX-XXXX</span>), and syncs to your NU Pharmacy account.</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-finalize')" class="btn btn-outline">Cancel</button>
+        <button type="button" onclick="finalizeGradedReport()" class="btn btn-teal">🔒 Lock &amp; Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'nu_pharm_exp5_benzoic_v1';
+    const GRADED_LIMIT_SEC = 900;
+    const REPORT_IDS = [
+      'rep-name', 'rep-group', 'rep-section', 'rep-date-started', 'rep-instructor', 'rep-date-score',
+      'rep-eq', 'calc-theo', 'calc-actual', 'calc-pct',
+      'phys-desc', 'phys-desc-ref', 'phys-mp', 'phys-mp-ref', 'phys-ri', 'phys-ri-ref',
+      'sol-hexane', 'sol-alcohol', 'sol-water',
+      'chem-1', 'chem-1-ref', 'chem-1-prin',
+      'chem-2', 'chem-2-ref', 'chem-2-prin',
+      'chem-3', 'chem-3-ref', 'chem-3-prin',
+      'post-q1', 'post-q2', 'post-q3', 'rep-refs'
+    ];
+
+    let STATE = null;
+    let gradedTimerId = null;
+
+    function playTone(type) {
+      if (!STATE || STATE.muted) return;
+      if (window.NULabCore && window.NULabCore.playTone) {
+        window.NULabCore.playTone(type);
+      }
+    }
+
+    function toggleAudio() {
+      STATE.muted = !STATE.muted;
+      const btn = document.getElementById('btn-audio-toggle');
+      if (btn) btn.textContent = STATE.muted ? '🔇' : '🔊';
+      saveState();
+    }
+
+    function createFreshState(mode = 'guided') {
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      const benzMass = Number((9.75 + Math.random() * 0.50).toFixed(2));
+      const baseEff = Number((0.72 + Math.random() * 0.11).toFixed(3));
+      return {
+        mode,
+        activeTab: 1,
+        muted: false,
+        guidedAccessedInGraded: false,
+        gradedStartedAt: mode === 'graded' ? Date.now() : null,
+        gradedRemainingSec: GRADED_LIMIT_SEC,
+        gradedFinalized: false,
+        gradedFinalizedAt: null,
+        dateStarted: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }),
+        scores: { procedural: 100, safety: 100 },
+        deductions: [],
+        auditLog: [],
+        session: { id: `BENZ-2026-${rand}`, benzMass, baseEff },
+        m1: {
+          draftShieldOn: true,
+          iceBathOn: false,
+          h2so4Prep: false,
+          benzaldehydeAdded: false,
+          kohSolnAdded: false,
+          emulsionFormed: false,
+          corkFitted: false,
+          overnightDone: false,
+          emulsionPenalty: false
+        },
+        m2: {
+          washedClear: false,
+          acidified: false,
+          prewet: false,
+          filtered: false,
+          ovenTemp: 60,
+          ovenPenalty: false,
+          ovenDried: false,
+          weighed: false,
+          actualMass: null
+        },
+        tests: {
+          microscopeMode: 'sample',
+          bradyDone: false,
+          chromicDone: false,
+          bromineDone: false,
+          mpRate: 'slow',
+          mpDone: false,
+          mpRange: null,
+          riDone: false,
+          solHexane: false,
+          solAlcohol: false,
+          solWater: false,
+          solHotWater: false
+        }
+      };
+    }
+
+    function logAudit(msg) {
+      if (STATE) STATE.auditLog.push({ time: new Date().toLocaleTimeString(), event: msg });
+    }
+
+    function showToast(html, tone = 'info') {
+      const c = document.getElementById('toast-container');
+      if (!c) return;
+      const styles = {
+        info: 'bg-slate-900 text-slate-100 border-slate-700',
+        ok: 'bg-emerald-950 text-emerald-100 border-emerald-700',
+        warn: 'bg-amber-950 text-amber-100 border-amber-700',
+        error: 'bg-rose-950 text-rose-100 border-rose-700'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto rounded-xl border px-3.5 py-2.5 text-xs shadow-xl ${styles[tone] || styles.info}`;
+      el.innerHTML = html;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 3500);
+    }
+
+    function openModal(id) {
+      document.getElementById(id)?.classList.remove('hidden');
+      if (id === 'modal-pathways') setPathwayTab('mech');
+    }
+    function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+    function toggleManualDrawer() { document.getElementById('manual-drawer')?.classList.toggle('hidden'); }
+
+    function setPathwayTab(tab) {
+      const isMech = tab === 'mech';
+      document.getElementById('pw-panel-mech')?.classList.toggle('hidden', !isMech);
+      document.getElementById('pw-panel-metab')?.classList.toggle('hidden', isMech);
+      document.getElementById('pw-tab-mech').className = isMech ? 'pill-dial active-teal' : 'pill-dial';
+      document.getElementById('pw-tab-metab').className = !isMech ? 'pill-dial active-teal' : 'pill-dial';
+    }
+
+    function formatDuration(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function startGradedTimer() {
+      if (gradedTimerId) clearInterval(gradedTimerId);
+      const timerEl = document.getElementById('hud-attempt-timer');
+      if (timerEl) timerEl.textContent = formatDuration(STATE.gradedRemainingSec);
+      gradedTimerId = setInterval(() => {
+        if (!STATE || STATE.mode !== 'graded' || STATE.gradedFinalized) return;
+        if (!STATE.gradedStartedAt) STATE.gradedStartedAt = Date.now();
+        const elapsed = Math.floor((Date.now() - STATE.gradedStartedAt) / 1000);
+        STATE.gradedRemainingSec = Math.max(0, GRADED_LIMIT_SEC - elapsed);
+        if (timerEl) timerEl.textContent = formatDuration(STATE.gradedRemainingSec);
+        if (STATE.gradedRemainingSec === 0) {
+          clearInterval(gradedTimerId);
+          gradedTimerId = null;
+          showToast('⏰ <strong>Graded Time Expired!</strong> Locking report automatically.', 'warn');
+          finalizeGradedReport();
+        }
+      }, 1000);
+    }
+
+    function deductProcedural(pts, reason) {
+      STATE.scores.procedural = Math.max(0, STATE.scores.procedural - pts);
+      STATE.deductions = STATE.deductions || [];
+      if (STATE.deductions.length < 10) STATE.deductions.push(`[-${pts}% proc] ${reason}`);
+      logAudit(`Procedural (-${pts}%): ${reason}`);
+      updateProgress();
+    }
+
+    function deductSafety(pts, reason) {
+      STATE.scores.safety = Math.max(0, STATE.scores.safety - pts);
+      STATE.deductions = STATE.deductions || [];
+      if (STATE.deductions.length < 10) STATE.deductions.push(`[-${pts}% safety] ${reason}`);
+      logAudit(`Safety (-${pts}%): ${reason}`);
+      updateProgress();
+    }
+
+    function getSectionLocks() {
+      if (!STATE || STATE.mode !== 'graded') return { 1: false, 2: false, 3: false, 4: false, reasons: {} };
+      const p1 = [STATE.m1.h2so4Prep, STATE.m1.benzaldehydeAdded, STATE.m1.kohSolnAdded, STATE.m1.emulsionFormed, STATE.m1.corkFitted, STATE.m1.overnightDone].every(Boolean);
+      const p2 = [STATE.m2.washedClear, STATE.m2.acidified, STATE.m2.filtered, STATE.m2.ovenDried, STATE.m2.weighed].every(Boolean);
+      const p3 = [STATE.tests.bradyDone, STATE.tests.chromicDone, STATE.tests.bromineDone, STATE.tests.mpDone, STATE.tests.riDone, STATE.tests.solHexane && STATE.tests.solAlcohol && STATE.tests.solWater].every(Boolean);
+      return {
+        1: false,
+        2: !p1,
+        3: !p1 || !p2,
+        4: !p1 || !p2 || !p3,
+        reasons: {
+          2: 'Complete Meeting 1 (Cannizzaro emulsion & overnight standing) first.',
+          3: 'Complete Meeting 2 (extraction, HCl precipitation, 60 °C drying & weighing) first.',
+          4: 'Complete all 3 Chemical Tests and 3 Physical Tests in Tab 3 first.'
+        }
+      };
+    }
+
+    function switchTab(num) {
+      const locks = getSectionLocks();
+      if (locks[num]) {
+        showToast(`🔒 <strong>Section Locked (Graded Mode):</strong> ${locks.reasons[num]}`, 'warn');
+        return;
+      }
+      STATE.activeTab = num;
+      [1, 2, 3, 4].forEach(n => {
+        document.getElementById(`tab-panel-${n}`)?.classList.toggle('hidden', n !== num);
+        document.getElementById(`tab-btn-${n}`)?.classList.toggle('active', n === num);
+      });
+      if (num === 4) updateReportHeader();
+      saveState();
+    }
+
+    function requestModeSwitch(target) {
+      if (STATE.mode === target) return;
+      if (target === 'graded') openModal('modal-start-graded');
+      else if (target === 'guided' && STATE.mode === 'graded') openModal('modal-exit-graded');
+      else setLabMode(target);
+    }
+
+    function confirmExitGraded() {
+      closeModal('modal-exit-graded');
+      STATE.guidedAccessedInGraded = true;
+      logAudit('Switched to Guided Pre-Lab mid-attempt.');
+      setLabMode('guided');
+      showToast('Switched to <strong>Guided Pre-Lab</strong>. Report stamped with GUIDED MODE ACCESSED.', 'warn');
+    }
+
+    function setLabMode(mode) {
+      STATE.mode = mode;
+      const isGraded = mode === 'graded';
+      document.getElementById('btn-mode-guided').className = !isGraded ? 'mode-switch-btn active-guided' : 'mode-switch-btn';
+      document.getElementById('btn-mode-graded').className = isGraded ? 'mode-switch-btn active-graded' : 'mode-switch-btn';
+      document.getElementById('hud-mode-label').textContent = isGraded ? 'Graded Mode' : 'Guided Pre-Lab';
+      document.getElementById('hud-timer-wrap').classList.toggle('hidden', !isGraded);
+      document.getElementById('hud-guided-stamp').classList.toggle('hidden', !STATE.guidedAccessedInGraded);
+      document.getElementById('hud-locked-stamp').classList.toggle('hidden', !STATE.gradedFinalized);
+      document.getElementById('btn-tutor-toggle')?.classList.toggle('hidden', isGraded);
+      document.getElementById('btn-sync-bench')?.classList.toggle('hidden', isGraded);
+      document.getElementById('btn-finalize-graded')?.classList.toggle('hidden', !isGraded || STATE.gradedFinalized);
+      if (isGraded && !STATE.gradedFinalized) startGradedTimer();
+      renderAll();
+      saveState();
+    }
+
+    function resetSession(fromModal, mode = 'guided') {
+      if (fromModal) closeModal('modal-new-dataset');
+      if (gradedTimerId) { clearInterval(gradedTimerId); gradedTimerId = null; }
+      localStorage.removeItem(STORAGE_KEY);
+      STATE = createFreshState(mode);
+      REPORT_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.value = ''; el.removeAttribute('readonly'); }
+      });
+      document.getElementById('graded-receipt-card')?.classList.add('hidden');
+      document.getElementById('stoich-tutor-box')?.classList.add('hidden');
+      setLabMode(mode);
+      switchTab(1);
+      saveState();
+      if (fromModal) showToast(`Started fresh calibrated dataset <strong>${STATE.session.id}</strong>.`, 'ok');
+    }
+
+    // =====================================================================
+    // MEETING 1 ACTIONS
+    // =====================================================================
+    function toggleDraftShield() {
+      STATE.m1.draftShieldOn = !STATE.m1.draftShieldOn;
+      playTone('click');
+      renderMeeting1();
+      saveState();
+    }
+
+    function toggleIceBath() {
+      STATE.m1.iceBathOn = !STATE.m1.iceBathOn;
+      playTone('click');
+      showToast(STATE.m1.iceBathOn ? 'Ice bath placed under 50 mL Erlenmeyer flask.' : 'Ice bath removed.', 'info');
+      renderMeeting1();
+      saveState();
+    }
+
+    function addSulfuricAcid() {
+      if (STATE.m1.h2so4Prep) return;
+      if (!STATE.m1.iceBathOn) {
+        deductSafety(5, 'Added 12 mL conc. H₂SO₄ without submerging flask in ice bath.');
+        showToast('<strong>Safety (-5%):</strong> Always submerge flask in ice bath before handling 12 mL conc. H₂SO₄!', 'error');
+      } else {
+        showToast('Transferred 12 mL conc. H₂SO₄ safely into ice-cooled 50 mL Erlenmeyer flask.', 'ok');
+      }
+      STATE.m1.h2so4Prep = true;
+      playTone('ok');
+      renderMeeting1();
+      updateProgress();
+      saveState();
+    }
+
+    function weighBenzaldehyde() {
+      if (STATE.m1.benzaldehydeAdded) return;
+      if (!STATE.m1.draftShieldOn) {
+        deductProcedural(3, 'Weighed benzaldehyde with analytical balance draft shield open.');
+        showToast('<strong>Procedural (-3%):</strong> Close glass draft shield before recording mass!', 'warn');
+      } else {
+        showToast(`Weighed ${STATE.session.benzMass.toFixed(2)} g benzaldehyde and transferred to reaction flask.`, 'ok');
+      }
+      STATE.m1.benzaldehydeAdded = true;
+      playTone('ok');
+      renderMeeting1();
+      updateProgress();
+      saveState();
+    }
+
+    function addKohSolution() {
+      if (!STATE.m1.benzaldehydeAdded) { showToast('Weigh and transfer 10 g benzaldehyde into the reaction flask first.', 'warn'); return; }
+      if (STATE.m1.kohSolnAdded) return;
+      STATE.m1.kohSolnAdded = true;
+      playTone('ok');
+      showToast('Mixed 9.0 g KOH dissolved in 6.0 mL distilled H₂O with benzaldehyde.', 'ok');
+      renderMeeting1();
+      updateProgress();
+      saveState();
+    }
+
+    function stirEmulsion() {
+      if (!STATE.m1.kohSolnAdded) { showToast('Add the aqueous KOH solution first.', 'warn'); return; }
+      if (STATE.m1.emulsionFormed) return;
+      STATE.m1.emulsionFormed = true;
+      playTone('ok');
+      showToast('Continuous stirring formed a permanent creamy benzaldehyde–KOH emulsion!', 'ok');
+      renderMeeting1();
+      updateProgress();
+      saveState();
+    }
+
+    function fitCorkStopper() {
+      if (!STATE.m1.emulsionFormed) { showToast('Stir until a permanent emulsion forms before corking the flask.', 'warn'); return; }
+      if (STATE.m1.corkFitted) return;
+      STATE.m1.corkFitted = true;
+      playTone('click');
+      showToast('Flask sealed securely with cork stopper (prevents atmospheric CO₂ absorption / oxidation).', 'ok');
+      renderMeeting1();
+      updateProgress();
+      saveState();
+    }
+
+    function runOvernightReaction() {
+      if (!STATE.m1.kohSolnAdded) { showToast('Prepare benzaldehyde + aqueous KOH first.', 'warn'); return; }
+      if (STATE.m1.overnightDone) return;
+      if (!STATE.m1.emulsionFormed) {
+        STATE.m1.emulsionPenalty = true;
+        deductProcedural(4, 'Allowed Cannizzaro reaction to stand without forming a permanent emulsion.');
+        showToast('<strong>Procedural (-4%):</strong> Incomplete emulsion reduced Cannizzaro conversion!', 'warn');
+      }
+      if (!STATE.m1.corkFitted) {
+        deductProcedural(4, 'Left Cannizzaro flask uncorked overnight (CO₂ formed K₂CO₃ & air oxidation).');
+        showToast('<strong>Procedural (-4%):</strong> Always seal the container with a cork stopper overnight!', 'error');
+      }
+      STATE.m1.overnightDone = true;
+      playTone('ok');
+      logAudit('Overnight Cannizzaro disproportionation completed: crystalline potassium benzoate paste + benzyl alcohol formed.');
+      showToast('Overnight Cannizzaro reaction complete — crystalline potassium benzoate paste formed!', 'ok');
+      renderMeeting1();
+      updateProgress();
+      saveState();
+    }
+
+    function renderMeeting1() {
+      const m = STATE.m1;
+      document.getElementById('ws1-bal-shield-l')?.setAttribute('opacity', m.draftShieldOn ? '1' : '0.15');
+      document.getElementById('ws1-bal-shield-r')?.setAttribute('opacity', m.draftShieldOn ? '1' : '0.15');
+      const sBg = document.getElementById('ws1-shield-bg');
+      const sTxt = document.getElementById('ws1-shield-txt');
+      if (sBg && sTxt) {
+        sBg.setAttribute('fill', m.draftShieldOn ? '#0F766E' : '#D97706');
+        sTxt.textContent = m.draftShieldOn ? 'SHIELD: ON' : 'SHIELD: OFF';
+      }
+      document.getElementById('ws1-bal-readout').textContent = m.benzaldehydeAdded ? `${STATE.session.benzMass.toFixed(2)} g` : '0.00 g';
+      document.getElementById('ws1-bal-liq')?.setAttribute('opacity', m.benzaldehydeAdded ? '0.88' : '0');
+      document.getElementById('ws1-ice-cubes')?.setAttribute('opacity', m.iceBathOn ? '1' : '0');
+      document.getElementById('ws1-h2so4-liq')?.setAttribute('opacity', m.h2so4Prep ? '0.85' : '0');
+      document.getElementById('ws1-ice-lbl').textContent = m.iceBathOn ? '2. H₂SO₄ Ice Bath (ON ✓)' : '2. H₂SO₄ Ice Bath (OFF)';
+
+      const rxnLiq = document.getElementById('ws1-rxn-liq');
+      if (rxnLiq) {
+        rxnLiq.setAttribute('opacity', m.benzaldehydeAdded ? '0.88' : '0');
+        rxnLiq.setAttribute('fill', m.emulsionFormed ? '#FEF3C7' : (m.kohSolnAdded ? '#FDE68A' : '#FACC15'));
+      }
+      document.getElementById('ws1-rxn-paste')?.setAttribute('opacity', m.overnightDone ? '0.96' : '0');
+      document.getElementById('ws1-rod')?.setAttribute('opacity', m.emulsionFormed && !m.corkFitted ? '1' : '0');
+      document.getElementById('ws1-cork')?.setAttribute('opacity', m.corkFitted ? '1' : '0');
+
+      document.getElementById('m1-benz-val').textContent = m.benzaldehydeAdded ? `${STATE.session.benzMass.toFixed(2)} g` : '— g';
+      document.getElementById('m1-state-desc').textContent = m.overnightDone
+        ? 'Crystalline Potassium Benzoate Paste + Benzyl Alcohol Ready ✓'
+        : (m.corkFitted ? 'Corked — Ready for Overnight Standing'
+        : (m.emulsionFormed ? 'Permanent Emulsion Formed — Fit Cork'
+        : (m.kohSolnAdded ? 'Biphasic Benzaldehyde + KOH — Stir Emulsion'
+        : (m.benzaldehydeAdded ? 'Benzaldehyde Charged — Mix 9 g KOH + 6 mL H₂O'
+        : 'Awaiting H₂SO₄ Ice-Bath Prep & Weighing'))));
+
+      const steps = [
+        { done: m.h2so4Prep, label: '1. Chill 50 mL flask in ice bath & transfer 12 mL conc. H₂SO₄' },
+        { done: m.benzaldehydeAdded, label: '2. Weigh ~10.0 g benzaldehyde (shield closed)' },
+        { done: m.kohSolnAdded, label: '3. Mix 9.0 g KOH in 6 mL H₂O with benzaldehyde' },
+        { done: m.emulsionFormed, label: '4. Stir continuously until permanent creamy emulsion forms' },
+        { done: m.corkFitted, label: '5. Seal container with cork stopper' },
+        { done: m.overnightDone, label: '6. Stand overnight (24 h Cannizzaro disproportionation)' }
+      ];
+      const doneCnt = steps.filter(s => s.done).length;
+      document.getElementById('m1-step-count').textContent = `${doneCnt} / 6 steps`;
+      document.getElementById('m1-status-badge').textContent = doneCnt === 6 ? 'Meeting 1 Complete ✓' : `${doneCnt}/6 Steps`;
+      document.getElementById('m1-steps-box').innerHTML = steps.map(s => `
+        <div class="step-card ${s.done ? 'step-done' : ''}">
+          <span class="font-bold ${s.done ? 'text-emerald-700' : 'text-slate-700'}">${s.done ? '✓' : '○'} ${s.label}</span>
+        </div>
+      `).join('');
+    }
+
+    // =====================================================================
+    // MEETING 2 ACTIONS
+    // =====================================================================
+    function setOvenTemp(t) {
+      STATE.m2.ovenTemp = t;
+      document.getElementById('oven-60').className = t === 60 ? 'pill-dial active-teal' : 'pill-dial';
+      document.getElementById('oven-130').className = t === 130 ? 'pill-dial active-amber' : 'pill-dial';
+      renderMeeting2();
+      saveState();
+    }
+
+    function washPasteWater() {
+      if (!STATE.m1.overnightDone) { showToast('Complete Meeting 1 overnight Cannizzaro reaction first.', 'warn'); return; }
+      if (STATE.m2.washedClear) return;
+      STATE.m2.washedClear = true;
+      playTone('ok');
+      showToast('Dissolved potassium benzoate in distilled H₂O — separated insoluble benzyl alcohol by-product!', 'ok');
+      renderMeeting2();
+      updateProgress();
+      saveState();
+    }
+
+    function acidifyWithHCl() {
+      if (!STATE.m2.washedClear) { showToast('Wash paste with distilled H₂O to collect clear aqueous washings first.', 'warn'); return; }
+      if (STATE.m2.acidified) return;
+      STATE.m2.acidified = true;
+      playTone('ok');
+      showToast('Acidified aqueous layer with HCl (pH 1.8 < pKₐ 4.2) — dense white benzoic acid precipitated!', 'ok');
+      renderMeeting2();
+      updateProgress();
+      saveState();
+    }
+
+    function prewetFilterPaper() {
+      if (!STATE.m2.acidified) { showToast('Acidify with HCl to precipitate benzoic acid first.', 'warn'); return; }
+      if (STATE.m2.prewet) return;
+      STATE.m2.prewet = true;
+      playTone('click');
+      showToast('Pre-wetted filter paper cleanly in funnel.', 'info');
+      renderMeeting2();
+      saveState();
+    }
+
+    function filterAndWashPrecipitate() {
+      if (!STATE.m2.acidified) { showToast('Acidify with HCl first.', 'warn'); return; }
+      if (STATE.m2.filtered) return;
+      if (!STATE.m2.prewet) {
+        deductProcedural(3, 'Filtered benzoic acid without pre-wetting filter paper.');
+        showToast('<strong>Procedural (-3%):</strong> Pre-wet filter paper to prevent fine crystal bypass!', 'warn');
+      }
+      STATE.m2.filtered = true;
+      playTone('ok');
+      showToast('Filtered white benzoic acid precipitate and rinsed with hot water.', 'ok');
+      renderMeeting2();
+      updateProgress();
+      saveState();
+    }
+
+    function ovenDryProduct() {
+      if (!STATE.m2.filtered) { showToast('Filter and wash the benzoic acid precipitate first.', 'warn'); return; }
+      if (STATE.m2.ovenDried) return;
+      if (STATE.m2.ovenTemp > 100) {
+        STATE.m2.ovenPenalty = true;
+        deductSafety(5, 'Overheated benzoic acid oven at 130 °C — caused sublimation loss & molten hazard!');
+        showToast('<strong>Safety (-5%):</strong> 130 °C exceeded 122.4 °C melting point and caused sublimation loss! Set oven to 60 °C.', 'error');
+      } else {
+        showToast('Oven-dried benzoic acid cleanly at 60 °C until constant weight.', 'ok');
+      }
+      STATE.m2.ovenDried = true;
+      playTone('ok');
+      renderMeeting2();
+      updateProgress();
+      saveState();
+    }
+
+    function weighDriedProduct() {
+      if (!STATE.m2.ovenDried) { showToast('Oven-dry the benzoic acid crystals at 60 °C first.', 'warn'); return; }
+      if (STATE.m2.weighed) return;
+      const theo = (STATE.session.benzMass / 106.12) / 2 * 122.12;
+      let eff = STATE.session.baseEff;
+      if (STATE.m1.emulsionPenalty) eff *= 0.85;
+      if (STATE.m2.ovenPenalty) eff *= 0.82;
+      STATE.m2.actualMass = Number((theo * eff).toFixed(2));
+      STATE.m2.weighed = true;
+      playTone('ok');
+      logAudit(`Weighed dried Benzoic Acid = ${STATE.m2.actualMass.toFixed(2)} g (Theo = ${theo.toFixed(2)} g).`);
+      showToast(`Analytical balance mass: <strong>${STATE.m2.actualMass.toFixed(2)} g</strong> dried benzoic acid!`, 'ok');
+      renderMeeting2();
+      updateProgress();
+      saveState();
+    }
+
+    function renderMeeting2() {
+      const m = STATE.m2;
+      document.getElementById('ws2-benzyl-oil')?.setAttribute('opacity', m.washedClear ? '0.18' : '0.85');
+      document.getElementById('ws2-wash-aq')?.setAttribute('opacity', m.washedClear ? '0.9' : '0.25');
+      document.getElementById('ws2-acid-liq')?.setAttribute('opacity', m.acidified ? '0.92' : '0.1');
+      document.getElementById('ws2-ppt-crystals')?.setAttribute('opacity', m.acidified ? '1' : '0');
+      document.getElementById('ws2-ph-badge').textContent = m.acidified ? 'pH 1.8' : (m.washedClear ? 'pH 11.9' : 'pH 12.4');
+      document.getElementById('ws2-filter-paper')?.setAttribute('opacity', m.prewet || m.filtered ? '1' : '0.45');
+      document.getElementById('ws2-filter-cake')?.setAttribute('opacity', m.filtered ? '1' : '0');
+
+      const ot = document.getElementById('ws2-oven-temp');
+      const os = document.getElementById('ws2-oven-sub');
+      if (ot && os) {
+        ot.textContent = `${m.ovenTemp} °C ${m.ovenDried ? 'DONE' : 'SET'}`;
+        ot.setAttribute('fill', m.ovenTemp > 100 ? '#F87171' : '#38BDF8');
+        os.textContent = m.ovenTemp > 100 ? 'Sublimation Risk!' : 'Optimal 60 °C Drying';
+      }
+      document.getElementById('ws2-mass-readout').textContent = m.weighed ? `Mass: ${m.actualMass.toFixed(2)} g` : 'Mass: — g';
+      document.getElementById('m2-ph-info').textContent = m.acidified ? '1.8 (Acidic — C₆H₅COOH Precipitated ✓)' : '12.4 (Alkaline Potassium Benzoate)';
+      document.getElementById('m2-actual-info').textContent = m.weighed ? `${m.actualMass.toFixed(2)} g` : 'Pending Weighing';
+
+      const steps = [
+        { done: m.washedClear, label: '1. Wash crystalline paste w/ distilled H₂O (clear aq. extract)' },
+        { done: m.acidified, label: '2. Acidify washings with HCl → white benzoic acid ppt' },
+        { done: m.filtered, label: '3. Filter precipitate cleanly & wash with hot H₂O' },
+        { done: m.ovenDried, label: '4. Oven-dry product at 60 °C until completely dry' },
+        { done: m.weighed, label: '5. Weigh dried benzoic acid & record mass' }
+      ];
+      const doneCnt = steps.filter(s => s.done).length;
+      document.getElementById('m2-step-count').textContent = `${doneCnt} / 5 steps`;
+      document.getElementById('m2-status-badge').textContent = doneCnt === 5 ? 'Meeting 2 Complete ✓' : `${doneCnt}/5 Steps`;
+      document.getElementById('m2-steps-box').innerHTML = steps.map(s => `
+        <div class="step-card ${s.done ? 'step-done' : ''}">
+          <span class="font-bold ${s.done ? 'text-emerald-700' : 'text-slate-700'}">${s.done ? '✓' : '○'} ${s.label}</span>
+        </div>
+      `).join('');
+    }
+
+    // =====================================================================
+    // PARTS II & III: CHEMICAL & PHYSICAL TESTS
+    // =====================================================================
+    function setMicroscopeMode(mode) {
+      STATE.tests.microscopeMode = mode;
+      document.getElementById('btn-mic-sample').className = mode === 'sample' ? 'pill-dial active-teal flex-1' : 'pill-dial flex-1';
+      document.getElementById('btn-mic-ctrl').className = mode === 'control' ? 'pill-dial active-amber flex-1' : 'pill-dial flex-1';
+      renderTests();
+      saveState();
+    }
+
+    function runBradysTest() {
+      if (!STATE.m2.weighed) { showToast('Isolate and dry benzoic acid in Meeting 2 first.', 'warn'); return; }
+      STATE.tests.bradyDone = true;
+      playTone('ok');
+      showToast("Brady's 2,4-DNPH Test complete: Negative (no orange-red hydrazone ppt — pure benzoic acid free of benzaldehyde).", 'ok');
+      renderTests();
+      updateProgress();
+      saveState();
+    }
+
+    function runChromicTest() {
+      if (!STATE.m2.weighed) { showToast('Isolate and dry benzoic acid in Meeting 2 first.', 'warn'); return; }
+      STATE.tests.chromicDone = true;
+      playTone('ok');
+      showToast('Chromic Acid Test complete: Negative (orange Cr(VI) persists — no aldehyde or benzyl alcohol impurity).', 'ok');
+      renderTests();
+      updateProgress();
+      saveState();
+    }
+
+    function runBromineTest() {
+      if (!STATE.m2.weighed) { showToast('Isolate and dry benzoic acid in Meeting 2 first.', 'warn'); return; }
+      STATE.tests.bromineDone = true;
+      playTone('ok');
+      showToast('Bromine Water Test complete: Negative (orange-brown Br₂ persists — deactivated aromatic ring).', 'ok');
+      renderTests();
+      updateProgress();
+      saveState();
+    }
+
+    function setMpRate(rate) {
+      STATE.tests.mpRate = rate;
+      document.getElementById('mp-rate-slow').className = rate === 'slow' ? 'pill-dial active-teal flex-1' : 'pill-dial flex-1';
+      document.getElementById('mp-rate-fast').className = rate === 'fast' ? 'pill-dial active-amber flex-1' : 'pill-dial flex-1';
+      saveState();
+    }
+
+    function runMeltingPointAssay() {
+      if (!STATE.m2.weighed) { showToast('Isolate and dry benzoic acid first.', 'warn'); return; }
+      if (STATE.tests.mpRate === 'fast') {
+        deductProcedural(4, 'Heated MP block >5 °C/min near 122 °C (thermal lag broadened observed range).');
+        showToast('<strong>Procedural (-4%):</strong> Use slow ramp (1–2 °C/min) near 122 °C!', 'warn');
+        STATE.tests.mpRange = '121.8–126.2 °C';
+      } else if (STATE.m2.ovenPenalty || STATE.m1.emulsionPenalty) {
+        STATE.tests.mpRange = '120.4–122.0 °C';
+      } else {
+        STATE.tests.mpRange = '122.1–123.0 °C';
+      }
+      STATE.tests.mpDone = true;
+      playTone('ok');
+      showToast(`Capillary Melting Point observed: <strong>${STATE.tests.mpRange}</strong> (Lit. 122.4 °C).`, 'ok');
+      renderTests();
+      updateProgress();
+      saveState();
+    }
+
+    function runRefractometer() {
+      if (!STATE.m2.weighed) { showToast('Isolate and dry benzoic acid first.', 'warn'); return; }
+      STATE.tests.riDone = true;
+      playTone('ok');
+      showToast('Abbe Refractometer reading: <strong>n_D = 1.504</strong> (132 °C molten sample).', 'ok');
+      renderTests();
+      updateProgress();
+      saveState();
+    }
+
+    function runSolubilityTest(solvent) {
+      if (!STATE.m2.weighed) { showToast('Isolate and dry benzoic acid first.', 'warn'); return; }
+      if (solvent === 'hexane') STATE.tests.solHexane = true;
+      if (solvent === 'alcohol') STATE.tests.solAlcohol = true;
+      if (solvent === 'water') STATE.tests.solWater = true;
+      playTone('click');
+      const msgs = {
+        hexane: 'Hexane: Benzoic acid is practically insoluble / very slightly soluble at 25 °C (polar –COOH H-bonds).',
+        alcohol: 'Alcohol (MeOH/EtOH): Freely soluble! Clear homogeneous solution formed.',
+        water: 'Distilled H₂O: Sparingly soluble in cold water (~0.34 g/100 mL). Try heating H₂O!'
+      };
+      showToast(msgs[solvent], 'info');
+      renderTests();
+      updateProgress();
+      saveState();
+    }
+
+    function toggleHotWaterSolubility() {
+      if (!STATE.tests.solWater) { showToast('Test cold distilled water first.', 'warn'); return; }
+      STATE.tests.solHotWater = !STATE.tests.solHotWater;
+      playTone('click');
+      showToast(STATE.tests.solHotWater ? 'Heated H₂O (95 °C): Benzoic acid dissolves completely (6.8 g/100 mL — basis of hot-water recrystallization)!' : 'Cooled H₂O: White crystals re-precipitate.', 'ok');
+      renderTests();
+      saveState();
+    }
+
+    function renderTests() {
+      const t = STATE.tests;
+      document.getElementById('c1-tube-liq')?.setAttribute('opacity', t.bradyDone ? '0.85' : '0.15');
+      document.getElementById('c1-micro-neg')?.setAttribute('opacity', t.bradyDone && t.microscopeMode === 'sample' ? '1' : '0');
+      document.getElementById('c1-micro-pos')?.setAttribute('opacity', t.bradyDone && t.microscopeMode === 'control' ? '1' : '0');
+      document.getElementById('c1-badge').textContent = t.bradyDone ? 'Negative ✓' : 'Pending';
+
+      document.getElementById('c2-tube-sample')?.setAttribute('opacity', t.chromicDone ? '0.9' : '0.15');
+      document.getElementById('c2-badge').textContent = t.chromicDone ? 'Negative (Orange) ✓' : 'Pending';
+
+      document.getElementById('c3-tube-sample')?.setAttribute('opacity', t.bromineDone ? '0.9' : '0.15');
+      document.getElementById('c3-badge').textContent = t.bromineDone ? 'Negative (Orange) ✓' : 'Pending';
+
+      document.getElementById('p1-mp-readout').textContent = t.mpDone ? t.mpRange : '25.0 °C';
+      document.getElementById('p1-crystals')?.setAttribute('fill', t.mpDone ? '#BAE6FD' : '#FFFFFF');
+      document.getElementById('p1-badge').textContent = t.mpDone ? `${t.mpRange} ✓` : 'Pending';
+
+      document.getElementById('p2-ri-readout').textContent = t.riDone ? 'n_D: 1.504' : 'n_D: —';
+      document.getElementById('p2-badge').textContent = t.riDone ? '1.504 ✓' : 'Pending';
+
+      document.getElementById('p3-hex-liq')?.setAttribute('opacity', t.solHexane ? '0.85' : '0.25');
+      document.getElementById('p3-hex-solid')?.setAttribute('opacity', t.solHexane ? '1' : '0');
+      document.getElementById('p3-alc-liq')?.setAttribute('opacity', t.solAlcohol ? '0.9' : '0.25');
+      document.getElementById('p3-h2o-liq')?.setAttribute('opacity', t.solWater ? '0.85' : '0.25');
+      document.getElementById('p3-h2o-solid')?.setAttribute('opacity', t.solWater && !t.solHotWater ? '1' : '0');
+      document.getElementById('p3-h2o-lbl').textContent = t.solHotWater ? 'Hot H₂O (95 °C)' : 'Dist. H₂O';
+
+      const solCnt = [t.solHexane, t.solAlcohol, t.solWater].filter(Boolean).length;
+      document.getElementById('p3-badge').textContent = `${solCnt}/3`;
+
+      const chemCnt = [t.bradyDone, t.chromicDone, t.bromineDone].filter(Boolean).length;
+      const physCnt = [t.mpDone, t.riDone, solCnt === 3].filter(Boolean).length;
+      document.getElementById('chem-count-badge').textContent = `${chemCnt} / 3 chemical tests`;
+      document.getElementById('phys-count-badge').textContent = `${physCnt} / 3 physical assays`;
+    }
+
+    // =====================================================================
+    // REPORT, CHECKSUM & STOICHIOMETRY
+    // =====================================================================
+    function computeChecksum() {
+      const raw = `${STATE.session.id}|${STATE.session.benzMass}|${STATE.scores.procedural}|${STATE.scores.safety}|${STATE.mode}|${STATE.guidedAccessedInGraded ? 1 : 0}`;
+      let h = 0x811c9dc5;
+      for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+      const hex = (h >>> 0).toString(16).toUpperCase().padStart(8, '0');
+      return `CHK-${hex.slice(0, 4)}-${hex.slice(4, 8)}`;
+    }
+
+    function updateReportHeader() {
+      if (!STATE) return;
+      document.getElementById('rep-session-id').textContent = STATE.session.id;
+      document.getElementById('rep-checksum').textContent = computeChecksum();
+      document.getElementById('rep-mode-stamp').textContent = STATE.mode === 'graded' ? 'Graded Assessment' : 'Guided Pre-Lab';
+      const ds = document.getElementById('rep-date-started');
+      if (ds && !ds.value) ds.value = STATE.dateStarted;
+    }
+
+    function toggleFormulaTutor() {
+      if (STATE.mode === 'graded') return;
+      const box = document.getElementById('stoich-tutor-box');
+      if (!box) return;
+      box.classList.toggle('hidden');
+      const mBenz = STATE.session.benzMass;
+      const molBenz = mBenz / 106.12;
+      const molAcid = molBenz / 2;
+      const theoG = molAcid * 122.12;
+      const actG = STATE.m2.actualMass || Number((theoG * STATE.session.baseEff).toFixed(2));
+      const pct = (actG / theoG) * 100;
+      document.getElementById('stoich-tutor-steps').innerHTML = `
+        <div>1. mol Benzaldehyde = ${mBenz.toFixed(2)} g ÷ 106.12 g/mol = <strong>${molBenz.toFixed(4)} mol</strong></div>
+        <div>2. mol Benzoic Acid (2:1 Cannizzaro ratio) = ${molBenz.toFixed(4)} ÷ 2 = <strong>${molAcid.toFixed(4)} mol</strong></div>
+        <div>3. Theoretical Yield = ${molAcid.toFixed(4)} mol × 122.12 g/mol = <strong>${theoG.toFixed(2)} g</strong></div>
+        <div>4. % Yield = (${actG.toFixed(2)} g ÷ ${theoG.toFixed(2)} g) × 100% = <strong>${pct.toFixed(1)}%</strong></div>
+      `;
+    }
+
+    function verifyStoichiometry() {
+      const mBenz = STATE.session.benzMass;
+      const expTheo = ((mBenz / 106.12) / 2) * 122.12;
+      const expAct = STATE.m2.actualMass || Number((expTheo * STATE.session.baseEff).toFixed(2));
+      const expPct = (expAct / expTheo) * 100;
+      const uTheo = parseFloat(document.getElementById('calc-theo').value);
+      const uAct = parseFloat(document.getElementById('calc-actual').value);
+      const uPct = parseFloat(document.getElementById('calc-pct').value);
+      const fb = document.getElementById('stoich-feedback');
+      if (STATE.mode === 'graded') {
+        fb.textContent = (!isNaN(uTheo) && !isNaN(uAct) && !isNaN(uPct)) ? '✓ Stoichiometry values logged for Graded submission.' : 'Enter all 3 yield values before finalizing.';
+        return;
+      }
+      const checks = [
+        ['calc-theo', Math.abs(uTheo - expTheo) <= 0.15],
+        ['calc-actual', Math.abs(uAct - expAct) <= 0.15],
+        ['calc-pct', Math.abs(uPct - expPct) <= 2.0]
+      ];
+      let pass = 0;
+      checks.forEach(([id, ok]) => {
+        const el = document.getElementById(id);
+        el.classList.remove('input-valid', 'input-invalid');
+        el.classList.add(ok ? 'input-valid' : 'input-invalid');
+        if (ok) pass++;
+      });
+      fb.innerHTML = pass === 3
+        ? '<span class="text-emerald-700">✓ All 2:1 Cannizzaro stoichiometry &amp; yield calculations verified!</span>'
+        : `<span class="text-amber-800">${pass}/3 verified. Remember 2 mol benzaldehyde → 1 mol benzoic acid + 1 mol benzyl alcohol!</span>`;
+    }
+
+    function syncReportFromBench() {
+      if (STATE.mode === 'graded') return;
+      document.getElementById('rep-eq').value = '2 C6H5CHO + KOH -> C6H5COOK + C6H5CH2OH ; C6H5COOK + HCl -> C6H5COOH + KCl';
+      if (STATE.m2.actualMass) {
+        const theo = ((STATE.session.benzMass / 106.12) / 2) * 122.12;
+        document.getElementById('calc-theo').value = theo.toFixed(2);
+        document.getElementById('calc-actual').value = STATE.m2.actualMass.toFixed(2);
+        document.getElementById('calc-pct').value = ((STATE.m2.actualMass / theo) * 100).toFixed(1);
+      }
+      if (STATE.m2.weighed) {
+        document.getElementById('phys-desc').value = 'White lustrous crystalline needles/flakes, faint aromatic odor';
+        document.getElementById('phys-desc-ref').value = 'White crystalline needles/scales, slight benzaldehyde-like odor';
+      }
+      if (STATE.tests.mpDone) {
+        document.getElementById('phys-mp').value = STATE.tests.mpRange;
+        document.getElementById('phys-mp-ref').value = '122.4 °C (USP 121–123 °C)';
+      }
+      if (STATE.tests.riDone) {
+        document.getElementById('phys-ri').value = '1.504 (molten at 132 °C)';
+        document.getElementById('phys-ri-ref').value = '1.504 (132 °C) / 1.5397 (crystalline)';
+      }
+      if (STATE.tests.solHexane) document.getElementById('sol-hexane').value = 'Practically insoluble / very slightly soluble';
+      if (STATE.tests.solAlcohol) document.getElementById('sol-alcohol').value = 'Freely soluble';
+      if (STATE.tests.solWater) document.getElementById('sol-water').value = 'Sparingly soluble cold (0.34 g/100 mL); soluble hot (6.8 g/100 mL)';
+      if (STATE.tests.bradyDone) {
+        document.getElementById('chem-1').value = 'Negative — no orange-red hydrazone crystals under microscope';
+        document.getElementById('chem-1-ref').value = 'Negative for carboxylic acid (positive orange ppt for benzaldehyde)';
+        document.getElementById('chem-1-prin').value = '2,4-DNPH detects aldehyde/ketone C=O only; pure –COOH does not form hydrazones.';
+      }
+      if (STATE.tests.chromicDone) {
+        document.getElementById('chem-2').value = 'Negative — orange Cr(VI) color persisted';
+        document.getElementById('chem-2-ref').value = 'Negative (no green Cr(III) reduction)';
+        document.getElementById('chem-2-prin').value = 'Benzoic acid is fully oxidized; confirms absence of residual benzaldehyde/benzyl alcohol.';
+      }
+      if (STATE.tests.bromineDone) {
+        document.getElementById('chem-3').value = 'Negative — orange-brown Br2 color persisted';
+        document.getElementById('chem-3-ref').value = 'Negative (no rapid decolorization)';
+        document.getElementById('chem-3-prin').value = 'Electron-withdrawing –COOH group deactivates benzene ring against Br2 substitution.';
+      }
+      playTone('ok');
+      showToast('Auto-filled bench stoichiometry, chemical, and physical test results into Report Form.', 'ok');
+      updateProgress();
+      saveState();
+    }
+
+    function finalizeGradedReport() {
+      closeModal('modal-finalize');
+      STATE.gradedFinalized = true;
+      STATE.gradedFinalizedAt = new Date().toLocaleString();
+      if (gradedTimerId) { clearInterval(gradedTimerId); gradedTimerId = null; }
+      REPORT_IDS.forEach(id => document.getElementById(id)?.setAttribute('readonly', 'readonly'));
+      document.getElementById('graded-receipt-card')?.classList.remove('hidden');
+      document.getElementById('receipt-timestamp').textContent = STATE.gradedFinalizedAt;
+      document.getElementById('receipt-checksum').textContent = computeChecksum();
+      document.getElementById('receipt-duration').textContent = formatDuration(STATE.gradedRemainingSec);
+      document.getElementById('receipt-integrity').textContent = STATE.guidedAccessedInGraded ? 'Guided Mode Accessed Mid-Attempt' : 'Clean Independent Attempt ✓';
+      setLabMode('graded');
+      showToast('<strong>Graded Report Finalized &amp; Locked!</strong> Export your .JSON, .CSV, or PDF receipt.', 'ok');
+      saveState();
+      if (window.NULabSync) void syncExp5ToCloud(true);
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadJson() {
+      const inputs = {};
+      REPORT_IDS.forEach(id => { inputs[id] = document.getElementById(id)?.value || ''; });
+      const payload = {
+        experiment: 'Experiment 5: Benzoic Acid Synthesis (Cannizzaro Disproportionation)',
+        sessionId: STATE.session.id,
+        checksum: computeChecksum(),
+        mode: STATE.mode,
+        scores: STATE.scores,
+        sessionData: STATE.session,
+        actualMassG: STATE.m2.actualMass,
+        mpRange: STATE.tests.mpRange,
+        inputs,
+        auditLog: STATE.auditLog
+      };
+      downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), `${STATE.session.id}_submission.json`);
+    }
+
+    function downloadCsv() {
+      const headers = ['SessionID', 'Checksum', 'Mode', 'Name', 'Group', 'ProceduralScore', 'SafetyScore', 'ActualYieldG', 'PercentYield'];
+      const row = [
+        STATE.session.id, computeChecksum(), STATE.mode,
+        `"${(document.getElementById('rep-name')?.value || '').replace(/"/g, '""')}"`,
+        `"${(document.getElementById('rep-group')?.value || '').replace(/"/g, '""')}"`,
+        STATE.scores.procedural, STATE.scores.safety,
+        document.getElementById('calc-actual')?.value || '',
+        document.getElementById('calc-pct')?.value || ''
+      ];
+      downloadBlob(new Blob([headers.join(',') + '\n' + row.join(',')], { type: 'text/csv' }), `${STATE.session.id}_gradebook.csv`);
+    }
+
+    function updateProgress() {
+      const m1 = STATE.m1;
+      const p1 = [m1.h2so4Prep, m1.benzaldehydeAdded, m1.kohSolnAdded, m1.emulsionFormed, m1.corkFitted, m1.overnightDone].filter(Boolean).length;
+      const m2 = STATE.m2;
+      const p2 = [m2.washedClear, m2.acidified, m2.filtered, m2.ovenDried, m2.weighed].filter(Boolean).length;
+      const t = STATE.tests;
+      const p3 = [t.bradyDone, t.chromicDone, t.bromineDone, t.mpDone, t.riDone, t.solHexane && t.solAlcohol && t.solWater].filter(Boolean).length;
+      const repDone = ['rep-name', 'calc-theo', 'calc-actual', 'post-q1', 'post-q3'].filter(id => (document.getElementById(id)?.value || '').trim().length > 0).length;
+      const repPct = Math.round((repDone / 5) * 100);
+
+      document.getElementById('tab-badge-1').textContent = `${p1}/6`;
+      document.getElementById('tab-badge-2').textContent = `${p2}/5`;
+      document.getElementById('tab-badge-3').textContent = `${p3}/6`;
+      document.getElementById('tab-badge-4').textContent = `${repPct}%`;
+      const total = Math.round((p1 / 6) * 30 + (p2 / 5) * 30 + (p3 / 6) * 25 + (repDone / 5) * 15);
+      document.getElementById('global-progress-bar').style.width = `${total}%`;
+
+      document.getElementById('hud-session-badge').textContent = STATE.session.id;
+      document.getElementById('hud-score-proc').textContent = `${STATE.scores.procedural}%`;
+      document.getElementById('hud-score-safe').textContent = `${STATE.scores.safety}%`;
+      document.getElementById('score-proc').textContent = `${STATE.scores.procedural}%`;
+      document.getElementById('score-safe').textContent = `${STATE.scores.safety}%`;
+
+      const locks = getSectionLocks();
+      [2, 3, 4].forEach(n => {
+        document.getElementById(`tab-btn-${n}`)?.classList.toggle('tab-locked', locks[n]);
+        document.getElementById(`tab-lock-${n}`)?.classList.toggle('hidden', !locks[n]);
+      });
+
+      const b1 = document.getElementById('btn-m1-next');
+      if (b1) b1.className = p1 === 6 ? 'btn btn-primary w-full' : 'btn btn-outline w-full';
+      const b2 = document.getElementById('btn-m2-next');
+      if (b2) b2.className = p2 === 5 ? 'btn btn-primary w-full' : 'btn btn-outline w-full';
+      const b3 = document.getElementById('btn-p3-next');
+      if (b3) b3.className = p3 === 6 ? 'btn btn-primary w-full' : 'btn btn-outline w-full';
+    }
+
+    function saveState() {
+      try {
+        const inputs = {};
+        REPORT_IDS.forEach(id => { const el = document.getElementById(id); if (el) inputs[id] = el.value; });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: STATE, inputs }));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.state) return false;
+        const fresh = createFreshState(parsed.state.mode || 'guided');
+        STATE = {
+          ...fresh,
+          ...parsed.state,
+          deductions: Array.isArray(parsed.state.deductions) ? parsed.state.deductions : [],
+          scores: { ...fresh.scores, ...(parsed.state.scores || {}) },
+          session: { ...fresh.session, ...(parsed.state.session || {}) },
+          m1: { ...fresh.m1, ...(parsed.state.m1 || {}) },
+          m2: { ...fresh.m2, ...(parsed.state.m2 || {}) },
+          tests: { ...fresh.tests, ...(parsed.state.tests || {}) }
+        };
+        if (parsed.inputs) {
+          Object.entries(parsed.inputs).forEach(([id, val]) => {
+            const el = document.getElementById(id);
+            if (el) el.value = val;
+          });
+        }
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function renderAll() {
+      renderMeeting1();
+      renderMeeting2();
+      renderTests();
+      updateReportHeader();
+      updateProgress();
+    }
+
+    function computeExp5Metrics() {
+      const m1 = STATE.m1;
+      const p1 = [m1.h2so4Prep, m1.benzaldehydeAdded, m1.kohSolnAdded, m1.emulsionFormed, m1.corkFitted, m1.overnightDone].filter(Boolean).length;
+      const m2 = STATE.m2;
+      const p2 = [m2.washedClear, m2.acidified, m2.filtered, m2.ovenDried, m2.weighed].filter(Boolean).length;
+      const t = STATE.tests;
+      const p3 = [t.bradyDone, t.chromicDone, t.bromineDone, t.mpDone, t.riDone, t.solHexane && t.solAlcohol && t.solWater].filter(Boolean).length;
+      const repDone = ['rep-name', 'calc-theo', 'calc-actual', 'post-q1', 'post-q3'].filter(id => (document.getElementById(id)?.value || '').trim().length > 0).length;
+      const progressPercent = Math.round((p1 / 6) * 30 + (p2 / 5) * 30 + (p3 / 6) * 25 + (repDone / 5) * 15);
+      const proceduralScore = Math.max(0, Math.min(100, Math.round(STATE.scores?.procedural ?? 100)));
+      const safetyScore = Math.max(0, Math.min(100, Math.round(STATE.scores?.safety ?? 100)));
+      const overallScore = Math.round(proceduralScore * 0.6 + safetyScore * 0.2 + progressPercent * 0.2);
+      return { p1, p2, p3, repDone, progressPercent, proceduralScore, safetyScore, overallScore };
+    }
+
+    async function syncExp5ToCloud(lockAttempt) {
+      if (!window.NULabSync) {
+        showToast('Account sync module is still loading. Please wait a moment and try again.', 'warn');
+        return;
+      }
+      const m = computeExp5Metrics();
+      const datasetCode = (STATE.session && STATE.session.id) ? STATE.session.id : 'BENZ-2026-0000';
+      const checksum = computeChecksum();
+      const status = (lockAttempt || STATE.gradedFinalized)
+        ? 'locked'
+        : (m.progressPercent >= 95 ? 'completed' : 'in_progress');
+      const elapsedSeconds = Math.max(0, GRADED_LIMIT_SEC - Math.round(STATE.gradedRemainingSec ?? GRADED_LIMIT_SEC));
+      const btn = document.getElementById('btn-exp5-cloud-save');
+      if (btn) { btn.disabled = true; btn.textContent = '☁️ Saving...'; }
+      try {
+        const res = await window.NULabSync.saveLabProgress({
+          attemptId: datasetCode,
+          experimentId: 'exp5_benzoic_acid',
+          experimentTitle: 'Experiment 5: Benzoic Acid Synthesis (Cannizzaro Disproportionation)',
+          mode: STATE.mode === 'graded' ? 'graded' : 'guided',
+          status,
+          datasetCode,
+          checksum,
+          progressPercent: m.progressPercent,
+          proceduralScore: m.proceduralScore,
+          safetyScore: m.safetyScore,
+          overallScore: m.overallScore,
+          elapsedSeconds,
+          deductions: (STATE.deductions || []).slice(0, 10),
+          sectionSummary: {
+            meeting1Cannizzaro: `${m.p1}/6`,
+            meeting2Isolation: `${m.p2}/5`,
+            chemPhysTests: `${m.p3}/6`,
+            reportFields: `${m.repDone}/5`,
+            gradedFinalized: Boolean(STATE.gradedFinalized)
+          },
+          stateSnapshot: {
+            activeTab: STATE.activeTab,
+            mode: STATE.mode,
+            h2so4Prep: Boolean(STATE.m1.h2so4Prep),
+            benzaldehydeAdded: Boolean(STATE.m1.benzaldehydeAdded),
+            kohSolnAdded: Boolean(STATE.m1.kohSolnAdded),
+            emulsionFormed: Boolean(STATE.m1.emulsionFormed),
+            corkFitted: Boolean(STATE.m1.corkFitted),
+            overnightDone: Boolean(STATE.m1.overnightDone),
+            washedClear: Boolean(STATE.m2.washedClear),
+            acidified: Boolean(STATE.m2.acidified),
+            filtered: Boolean(STATE.m2.filtered),
+            ovenDried: Boolean(STATE.m2.ovenDried),
+            weighed: Boolean(STATE.m2.weighed),
+            bradyDone: Boolean(STATE.tests.bradyDone),
+            chromicDone: Boolean(STATE.tests.chromicDone),
+            bromineDone: Boolean(STATE.tests.bromineDone),
+            mpDone: Boolean(STATE.tests.mpDone),
+            riDone: Boolean(STATE.tests.riDone),
+            solCount: [STATE.tests.solHexane, STATE.tests.solAlcohol, STATE.tests.solWater].filter(Boolean).length,
+            proceduralScore: m.proceduralScore,
+            safetyScore: m.safetyScore
+          }
+        });
+        if (res.ok) {
+          showToast(res.message || 'Lab progress synced to your NU Firebase account.', 'ok');
+        } else {
+          showToast(res.message || 'Sign in on the NU Lab Portal to sync progress to your account.', 'warn');
+        }
+      } catch (err) {
+        console.error('Exp 5 cloud sync error:', err);
+        showToast('Could not sync to Firebase right now. Local progress remains saved.', 'warn');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '☁️ Save to Account'; }
+      }
+    }
+
+    let exp5OpenLogged = false;
+    function initExp5SuiteAndSync() {
+      const attach = () => {
+        if (!window.NULabSync) return false;
+        window.NULabSync.onAuthReady(({ user, profile }) => {
+          if (profile) {
+            const nameEl = document.getElementById('rep-name');
+            const secEl = document.getElementById('rep-section');
+            if (nameEl && !nameEl.value.trim() && profile.fullName) nameEl.value = profile.fullName;
+            if (secEl && !secEl.value.trim() && profile.courseSection) secEl.value = profile.courseSection;
+          }
+          if (user && !exp5OpenLogged) {
+            exp5OpenLogged = true;
+            const m = computeExp5Metrics();
+            const datasetCode = (STATE.session && STATE.session.id) ? STATE.session.id : 'BENZ-2026-0000';
+            void window.NULabSync.logSimulatorEvent({
+              experimentId: 'exp5_benzoic_acid',
+              experimentTitle: 'Experiment 5: Benzoic Acid Synthesis (Cannizzaro Disproportionation)',
+              eventType: 'opened',
+              mode: STATE.mode === 'graded' ? 'graded' : 'guided',
+              datasetCode,
+              progressPercent: m.progressPercent,
+              overallScore: m.overallScore
+            }).catch(() => {});
+          }
+        });
+        return true;
+      };
+      if (!attach()) {
+        let tries = 0;
+        const timer = setInterval(() => {
+          tries += 1;
+          if (attach() || tries > 30) clearInterval(timer);
+        }, 200);
+      }
+
+      if (window.NULabCore) {
+        STATE.deductions = STATE.deductions || [];
+        window.NULabCore.mountLabSuite({
+          experimentId: 'exp5_benzoic_acid',
+          shortTitle: 'Experiment 5 (Benzoic Acid)',
+          title: 'Experiment 5: Benzoic Acid Synthesis (Cannizzaro Disproportionation)',
+          benchSvgSelector: '#ws1-svg',
+          sdsSummary: 'Conc. H₂SO₄ & HCl (GHS05 corrosive — add slowly in ice bath). KOH (GHS05 caustic). Benzaldehyde (GHS07 irritant, air-sensitive). 2,4-DNPH & K₂Cr₂O₇ (GHS06/GHS08/GHS09 toxic/oxidizer). Bromine water (GHS05/GHS06 fume hood). Hexane & Methanol (GHS02/GHS08 flammable/neurotoxic).',
+          preQuiz: [
+            { q: 'Why does benzaldehyde undergo the Cannizzaro reaction rather than an aldol condensation with concentrated KOH?', options: ['Benzaldehyde lacks an α-hydrogen needed to form an enolate', 'Benzaldehyde is a carboxylic acid', 'KOH acts as a reducing acid', 'Aldehydes only react at pH 2'], answer: 0, rationale: 'Non-enolizable aldehydes without α-hydrogens undergo base-induced hydride transfer disproportionation (2:1 → benzoate + benzyl alcohol).' },
+            { q: 'In the Cannizzaro reaction (2 C₆H₅CHO + KOH → C₆H₅COOK + C₆H₅CH₂OH), what is the theoretical molar ratio of benzaldehyde to benzoic acid?', options: ['1 : 1', '2 : 1', '1 : 2', '4 : 1'], answer: 1, rationale: 'Two moles of benzaldehyde disproportionate into 1 mole of potassium benzoate (oxidized) and 1 mole of benzyl alcohol (reduced).' },
+            { q: 'Why is the aqueous potassium benzoate wash acidified with HCl during Meeting 2?', options: ['To protonate water-soluble benzoate anion (pKₐ 4.2) into insoluble benzoic acid precipitate', 'To oxidize benzyl alcohol to benzaldehyde', 'To dissolve hexane', 'To form potassium chloride crystals only'], answer: 0, rationale: 'Lowering pH well below pKₐ 4.2 converts ionic benzoate back into neutral crystalline benzoic acid.' },
+            { q: 'What result does pure synthesized benzoic acid give in Brady’s (2,4-DNPH) and Chromic Acid tests?', options: ['Negative in both (confirms absence of unreacted benzaldehyde and benzyl alcohol)', 'Bright orange hydrazone precipitate in both', 'Green Cr(III) color with benzoic acid', 'Violet FeCl₃ chelate'], answer: 0, rationale: 'Pure benzoic acid lacks an aldehyde carbonyl (2,4-DNPH negative) and is fully oxidized (K₂Cr₂O₇ stays orange).' }
+          ],
+          wasteItems: [
+            { id: 'bromine_aq', label: 'Bromine Water (Br₂ aq) Qualitative Test Waste', hint: 'Halogenated aqueous oxidizing reagent.', correctBin: 'halogenated' },
+            { id: 'hexane_meoh_benzyl', label: 'Hexane, Methanol & Separated Benzyl Alcohol Layer', hint: 'Flammable non-halogenated organic solvents/by-product.', correctBin: 'non_halogenated' },
+            { id: 'acid_base_chromic', label: 'H₂SO₄, HCl, KOH, K₂Cr₂O₇ & 2,4-DNPH Aqueous Filtrates', hint: 'Corrosive acidic/alkaline/chromium aqueous waste.', correctBin: 'aqueous_acid_base' },
+            { id: 'filter_paper_caps', label: 'Used Filter Papers, Melting Capillaries & Boiling Chips', hint: 'Solid chemical-contaminated disposables.', correctBin: 'solid_contaminated' }
+          ],
+          rubricPrompt: 'Explain the Cannizzaro 2:1 disproportionation mechanism, how benzyl alcohol impurity is separated from benzoic acid, why Brady’s/Chromic/Bromine tests are negative for pure benzoic acid, and how benzoic acid is metabolized in vivo.',
+          rubricKeywords: [
+            { label: 'Cannizzaro 2:1 hydride-transfer disproportionation & benzyl alcohol separation', terms: ['cannizzaro', '2:1', 'benzyl alcohol', 'hydride', 'hcl', 'benzoate'] },
+            { label: 'Negative Brady’s (2,4-DNPH), Chromic Acid, and Bromine Water purity confirmation', terms: ['brady', '2,4-dnph', 'chromic', 'bromine', 'negative'] },
+            { label: 'Phase II glycine conjugation to hippuric acid / Whitfield’s ointment', terms: ['glycine', 'hippuric', 'phase ii', 'conjugat', 'whitfield', 'preservative'] }
+          ],
+          phleQuestions: [
+            { q: 'What is the major Phase II metabolic pathway for benzoic acid in humans prior to urinary excretion?', options: ['Glycine conjugation forming hippuric acid (N-benzoylglycine)', 'Acetylation to acetanilide', 'CYP2E1 conversion to NAPQI', 'Oxidation to methanol'], answer: 0, rationale: 'Mitochondrial benzoyl-CoA synthetase and glycine N-acyltransferase convert benzoic acid into water-soluble hippuric acid.' },
+            { q: 'Whitfield’s Ointment combines 6% benzoic acid with 3% salicylic acid for which clinical indication?', options: ['Topical antifungal and keratolytic treatment of tinea (dermatophytosis)', 'IV hypertension crisis', 'Local nerve block', 'Ophthalmic pupil dilation'], answer: 0, rationale: 'Benzoic acid acts fungistatically while salicylic acid provides keratolytic penetration.' },
+            { q: 'What is the alcohol by-product formed alongside potassium benzoate in the Cannizzaro reaction of benzaldehyde?', options: ['Benzyl alcohol', 'Phenol', 'Methanol', 'Ethanol'], answer: 0, rationale: 'Hydride transfer reduces one equivalent of benzaldehyde to benzyl alcohol (C₆H₅CH₂OH).' },
+            { q: 'Why does benzoic acid fail to decolorize bromine water without a Lewis acid catalyst?', options: ['The –COOH group is strongly electron-withdrawing and deactivates the benzene ring', 'Benzoic acid is a gas at 25 °C', 'Bromine water converts benzoic acid into benzene', 'It contains an alkene double bond'], answer: 0, rationale: 'Deactivation by the meta-directing carboxyl group prevents spontaneous electrophilic aromatic bromination.' },
+            { q: 'What is the literature melting point of pure benzoic acid?', options: ['88–90 °C', '113–115 °C', '122.4 °C (121–123 °C)', '169–171 °C'], answer: 2, rationale: 'Pure crystalline benzoic acid melts sharply around 122.4 °C.' }
+          ],
+          getDeductions: () => STATE.deductions || [],
+          onSafetyDeduction: (pts, reason) => {
+            deductSafety(pts, reason);
+            saveState();
+          },
+          applyCloudSnapshot: (snap) => {
+            if (typeof snap.activeTab === 'number') STATE.activeTab = snap.activeTab;
+            if (typeof snap.h2so4Prep === 'boolean') STATE.m1.h2so4Prep = snap.h2so4Prep;
+            if (typeof snap.benzaldehydeAdded === 'boolean') STATE.m1.benzaldehydeAdded = snap.benzaldehydeAdded;
+            if (typeof snap.kohSolnAdded === 'boolean') STATE.m1.kohSolnAdded = snap.kohSolnAdded;
+            if (typeof snap.emulsionFormed === 'boolean') STATE.m1.emulsionFormed = snap.emulsionFormed;
+            if (typeof snap.corkFitted === 'boolean') STATE.m1.corkFitted = snap.corkFitted;
+            if (typeof snap.overnightDone === 'boolean') STATE.m1.overnightDone = snap.overnightDone;
+            if (typeof snap.washedClear === 'boolean') STATE.m2.washedClear = snap.washedClear;
+            if (typeof snap.acidified === 'boolean') STATE.m2.acidified = snap.acidified;
+            if (typeof snap.filtered === 'boolean') {
+              STATE.m2.filtered = snap.filtered;
+              if (snap.filtered) STATE.m2.prewet = true;
+            }
+            if (typeof snap.ovenDried === 'boolean') STATE.m2.ovenDried = snap.ovenDried;
+            if (typeof snap.weighed === 'boolean') {
+              STATE.m2.weighed = snap.weighed;
+              if (snap.weighed && STATE.m2.actualMass === null) {
+                const theo = ((STATE.session.benzMass / 106.12) / 2) * 122.12;
+                STATE.m2.actualMass = Number((theo * STATE.session.baseEff).toFixed(2));
+              }
+            }
+            if (typeof snap.bradyDone === 'boolean') STATE.tests.bradyDone = snap.bradyDone;
+            if (typeof snap.chromicDone === 'boolean') STATE.tests.chromicDone = snap.chromicDone;
+            if (typeof snap.bromineDone === 'boolean') STATE.tests.bromineDone = snap.bromineDone;
+            if (typeof snap.mpDone === 'boolean') {
+              STATE.tests.mpDone = snap.mpDone;
+              if (snap.mpDone && !STATE.tests.mpRange) STATE.tests.mpRange = '122.1–123.0 °C';
+            }
+            if (typeof snap.riDone === 'boolean') STATE.tests.riDone = snap.riDone;
+            if (typeof snap.solCount === 'number') {
+              if (snap.solCount >= 1) STATE.tests.solHexane = true;
+              if (snap.solCount >= 2) STATE.tests.solAlcohol = true;
+              if (snap.solCount >= 3) STATE.tests.solWater = true;
+            }
+            if (typeof snap.proceduralScore === 'number') STATE.scores.procedural = snap.proceduralScore;
+            if (typeof snap.safetyScore === 'number') STATE.scores.safety = snap.safetyScore;
+            renderAll();
+            switchTab(STATE.activeTab || 1);
+            saveState();
+          },
+          notify: (msg, tone) => showToast(msg, tone === 'warn' ? 'warn' : 'ok'),
+          getPrintMeta: () => ({
+            datasetCode: (STATE.session && STATE.session.id) ? STATE.session.id : 'BENZ-2026-0000',
+            checksum: computeChecksum(),
+            mode: STATE.mode,
+            proceduralScore: STATE.scores.procedural,
+            safetyScore: STATE.scores.safety,
+            studentName: (document.getElementById('rep-name')?.value || '').trim(),
+            courseSection: (document.getElementById('rep-section')?.value || '').trim()
+          })
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!loadState()) STATE = createFreshState('guided');
+      setLabMode(STATE.mode || 'guided');
+      if (STATE.gradedFinalized) {
+        REPORT_IDS.forEach(id => document.getElementById(id)?.setAttribute('readonly', 'readonly'));
+        document.getElementById('graded-receipt-card')?.classList.remove('hidden');
+        document.getElementById('receipt-timestamp').textContent = STATE.gradedFinalizedAt || '—';
+        document.getElementById('receipt-checksum').textContent = computeChecksum();
+        document.getElementById('receipt-duration').textContent = formatDuration(STATE.gradedRemainingSec);
+      }
+      renderAll();
+      switchTab(STATE.activeTab || 1);
+      initExp5SuiteAndSync();
+    });
+  </script>
+  <script src="/lab-core.js" defer></script>
+  <script type="module" src="/account-client.js"></script>
+</body>
+</html>

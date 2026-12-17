@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nu-pharmlab-v5';
+const CACHE_NAME = 'nu-pharmlab-v6';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
@@ -6,8 +6,9 @@ const PRECACHE_ASSETS = [
   '/experiment2_aspirin_virtual_lab.html',
   '/experiment3_acetanilide_virtual_lab.html',
   '/experiment4_ethanol_virtual_lab.html',
-  '/experiment5_benzocaine_virtual_lab.html',
-  '/experiment6_paracetamol_virtual_lab.html',
+  '/experiment5_benzoic_acid_virtual_lab.html',
+  '/experiment6_benzocaine_virtual_lab.html',
+  '/experiment7_paracetamol_virtual_lab.html',
   '/lab-core.css',
   '/lab-core.js',
   '/account-client.js',
