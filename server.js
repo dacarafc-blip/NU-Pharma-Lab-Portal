@@ -25,11 +25,20 @@ const BLOCKED_FILES = new Set([
   '/bun.lock',
 ]);
 
+app.disable('x-powered-by');
+
 app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+
   if (
     BLOCKED_FILES.has(req.path) ||
     req.path.startsWith('/node_modules') ||
     req.path.startsWith('/src') ||
+    req.path.startsWith('/scripts') ||
+    req.path.startsWith('/.agents') ||
     req.path.startsWith('/.')
   ) {
     return res.status(404).send('Not Found');
@@ -37,8 +46,30 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.static(path.join(__dirname, 'public')));
-app.use(express.static(__dirname, { index: 'index.html' }));
+app.get('/healthz', (_req, res) => {
+  res.status(200).json({ ok: true, service: 'nu-pharmacy-virtual-lab' });
+});
+
+app.use(
+  express.static(path.join(__dirname, 'public'), {
+    maxAge: '1h',
+    setHeaders(res, filePath) {
+      if (filePath.endsWith('sw.js')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+    },
+  })
+);
+app.use(
+  express.static(__dirname, {
+    index: 'index.html',
+    setHeaders(res, filePath) {
+      if (filePath.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+    },
+  })
+);
 
 app.listen(PORT, HOST, () => {
   console.log(`Server running on http://${HOST}:${PORT}`);

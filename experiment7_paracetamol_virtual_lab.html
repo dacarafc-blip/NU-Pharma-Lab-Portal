@@ -298,6 +298,14 @@
           <div class="field"><label for="inp-theo6">Your Theoretical Yield (g)</label><input id="inp-theo6" type="number" step="0.01" placeholder="e.g. 2.08" /></div>
           <div class="field"><label for="inp-pct6">Your Percent Yield (%)</label><input id="inp-pct6" type="number" step="0.1" placeholder="e.g. 79.2" /></div>
         </div>
+        <div class="input-row">
+          <div class="field"><label for="rep-name">Student Name</label><input id="rep-name" type="text" placeholder="Dela Cruz, Juan" /></div>
+          <div class="field"><label for="rep-student-number">Student No.</label><input id="rep-student-number" type="text" placeholder="2026-104281" /></div>
+        </div>
+        <div class="input-row">
+          <div class="field"><label for="rep-section">Course &amp; Section</label><input id="rep-section" type="text" placeholder="BSPH 2-A" /></div>
+          <div class="field"><label>Exports</label><div style="display:flex;gap:0.4rem;"><button type="button" class="btn" onclick="exportExp7Json()">⬇ .JSON</button><button type="button" class="btn" onclick="exportExp7Csv()">⬇ .CSV</button></div></div>
+        </div>
         <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
           <button id="btn-verify6" type="button" class="btn btn-primary">Verify Calculations</button>
           <button id="btn-lock6" type="button" class="btn btn-navy">Lock Graded Submission &amp; Sync</button>
@@ -315,6 +323,22 @@
         <h2>Lab Submission Summary</h2>
         <div id="summary-list" style="font-size:12.5px;line-height:1.8;color:#334155;"></div>
       </aside>
+    </div>
+  </section>
+  <section class="panel no-print" style="margin-top:1rem;">
+    <h2 style="margin-bottom:0.45rem;">Interactive NAPQI Hepatotoxicity Kinetics, Rumack–Matthew Nomogram &amp; Spectral Check</h2>
+    <div class="layout-2" style="font-size:12px;line-height:1.55;">
+      <div style="background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;padding:0.75rem;">
+        <div style="font-weight:800;margin-bottom:4px;">Adult Acute Dose Simulator (Single Dose): <span id="napqi-dose-lbl" class="mono">1.0 g</span></div>
+        <input type="range" min="0.5" max="20" step="0.5" value="1.0" style="width:100%;" oninput="const d=Number(this.value);document.getElementById('napqi-dose-lbl').textContent=d.toFixed(1)+' g';const gsh=Math.max(0,Math.min(100,100-(Math.max(0,d-4)/11)*100));const status=d<=4?'Therapeutic — Glucuronidation (~60%) & Sulfation (~30%) safely clear drug.':(d<=7.5?'Borderline — Phase II saturating; monitor 4 h plasma acetaminophen level.':'🚨 HIGH HEPATOTOXICITY RISK — GSH depleted to '+gsh.toFixed(0)+'%! Plot on Rumack–Matthew Nomogram (4 h line ≥150 μg/mL) & give IV N-Acetylcysteine (NAC) ideally within 8 h!');document.getElementById('napqi-dose-out').textContent=status;" />
+        <div id="napqi-dose-out" style="margin-top:5px;font-weight:700;color:#7f1d1d;">Therapeutic — Glucuronidation (~60%) &amp; Sulfation (~30%) safely clear drug.</div>
+      </div>
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.75rem;">
+        <div><strong>Chemoselectivity &amp; USP Assay:</strong></div>
+        <div>• The amine <strong>–NH₂</strong> of <em>p</em>-aminophenol is far more nucleophilic than phenolic <strong>–OH</strong>, yielding selective N-acetylation with stoichiometric Ac₂O.</div>
+        <div>• <strong>USP UV-Vis λmax:</strong> 244 nm (in 0.1 M HCl / MeOH).</div>
+        <div>• <strong>FTIR:</strong> Free phenolic O–H ~3325 cm⁻¹, Amide I C=O <strong>1655 cm⁻¹</strong>.</div>
+      </div>
     </div>
   </section>
 </main>
@@ -423,32 +447,24 @@
   function syncCloud(ev) {
     if (!window.NULabSync) return;
     const pct = computeProgress();
-    window.NULabSync.saveLabProgress({
+    void window.NULabSync.saveLabProgress({
       experimentId: 'exp7_paracetamol',
       experimentTitle: 'Experiment 7 — Paracetamol Synthesis & NAPQI Explorer',
       mode: state.mode,
+      status: state.locked ? 'locked' : (pct >= 95 ? 'completed' : 'in_progress'),
       datasetCode: state.datasetCode,
       progressPercent: pct,
       proceduralScore: state.proceduralScore,
       safetyScore: state.safetyScore,
       yieldPercent: getActual() ? Number(((getActual() / getTheo()) * 100).toFixed(1)) : 0,
+      checksum: state.locked ? state.checksum : '',
       locked: state.locked,
+      elapsedSeconds: state.elapsedSeconds,
+      deductions: state.deductions.slice(0, 10),
       stateSnapshot: buildSnapshot()
     });
-    if (ev) {
-      window.NULabSync.logSimulatorEvent({
-        experimentId: 'exp7_paracetamol',
-        experimentTitle: 'Experiment 7 — Paracetamol Synthesis & NAPQI Explorer',
-        eventType: ev,
-        mode: state.mode,
-        datasetCode: state.datasetCode,
-        progressPercent: pct,
-        proceduralScore: state.proceduralScore,
-        safetyScore: state.safetyScore,
-        checksum: state.checksum,
-        elapsedSeconds: state.elapsedSeconds,
-        deductions: state.deductions.slice(0, 10)
-      });
+    if (ev && !state.locked) {
+      // saveLabProgress already records progress_saved in simulatorLogs
     }
   }
   function setToast(id, msg, tone) {
@@ -466,7 +482,9 @@
     document.getElementById('hud-scores').textContent = `${state.proceduralScore}% / ${state.safetyScore}%`;
     document.getElementById('hud-deduct-count').textContent = `${state.deductions.length} deduction${state.deductions.length === 1 ? '' : 's'}`;
     document.getElementById('hud-selectivity').textContent = state.steps.acetylated ? (state.diacetylError ? 'Mixed Diacetyl' : 'N-Selective ✓') : 'Pending';
-    document.getElementById('hud-norit').textContent = state.steps.hotFiltered ? 'Color: Crystal Clear ✓' : state.steps.norit ? 'Norit Adsorbing' : state.steps.weighed ? 'Color: Brownish-Tan' : 'Color: Unprocessed';
+    document.getElementById('hud-norit').textContent = state.steps.hotFiltered
+      ? (state.steps.norit ? 'Color: Crystal Clear ✓' : 'Color: Amber-Brown (Skipped Norit ⚠)')
+      : state.steps.norit ? 'Norit Adsorbing' : state.steps.weighed ? 'Color: Brownish-Tan' : 'Color: Unprocessed';
 
     document.getElementById('btn-mode-guided').classList.toggle('active-mode', state.mode === 'guided');
     document.getElementById('btn-mode-graded').classList.toggle('active-mode', state.mode === 'graded');
@@ -477,7 +495,7 @@
     document.getElementById('svg6-rxn-liq').setAttribute('opacity', state.steps.weighed ? '0.88' : '0.12');
     document.getElementById('svg6-rxn-liq').setAttribute('fill', state.steps.norit ? '#334155' : '#92400E');
     document.getElementById('svg6-norit-dots').setAttribute('opacity', state.steps.norit ? '1' : '0');
-    document.getElementById('svg6-fluted-norit').setAttribute('opacity', state.steps.hotFiltered ? '1' : '0');
+    document.getElementById('svg6-fluted-norit').setAttribute('opacity', (state.steps.hotFiltered && state.steps.norit) ? '1' : '0');
     document.getElementById('svg6-clear-filtrate').setAttribute('opacity', state.steps.hotFiltered ? '0.9' : '0.1');
     document.getElementById('svg6-clear-filtrate').setAttribute('fill', state.steps.norit ? '#E0F2FE' : '#D97706');
     document.getElementById('svg6-crystals').setAttribute('opacity', state.steps.cooled ? '1' : '0');
@@ -489,7 +507,7 @@
       const b = document.getElementById(id);
       if (b) { b.className = state.steps[k] ? 'btn btn-done' : 'btn'; b.disabled = state.locked; }
     });
-    document.getElementById('p-ac2o-excess').disabled = state.locked;
+    document.getElementById('p-ac2o-excess').disabled = state.locked || state.steps.isolated;
 
     const firstOpen = STEPS.findIndex((x) => !state.steps[x.key]);
     document.getElementById('sop-list').innerHTML = STEPS.map((x, i) => {
@@ -503,9 +521,21 @@
 
     const ds = DATASETS[state.datasetIndex] || DATASETS[0];
     if (state.charDone) {
-      document.getElementById('char6-val').textContent = `FeCl₃: Violet (+) · MP: ${ds.mp[0]}–${ds.mp[1]} °C`;
-      document.getElementById('char6-note').textContent = 'Intact phenolic –OH confirmed by FeCl₃ chelation; sharp MP matches USP Paracetamol (169–171 °C) ✓';
-      document.getElementById('hud-mp').textContent = `${ds.mp[0]}–${ds.mp[1]} °C ✓`;
+      if (state.diacetylError) {
+        const lo = (ds.mp[0] - 8.5).toFixed(1);
+        const hi = (ds.mp[1] - 4.0).toFixed(1);
+        document.getElementById('char6-val').textContent = `FeCl₃: Faint Tint (Mixed) · MP: ${lo}–${hi} °C`;
+        document.getElementById('char6-note').textContent = 'Depressed & broadened melting range indicates O,N-diacetyl byproduct from excess Ac₂O error!';
+        document.getElementById('hud-mp').textContent = `${lo}–${hi} °C ⚠`;
+      } else {
+        document.getElementById('char6-val').textContent = `FeCl₃: Violet (+) · MP: ${ds.mp[0]}–${ds.mp[1]} °C`;
+        document.getElementById('char6-note').textContent = 'Intact phenolic –OH confirmed by FeCl₃ chelation; sharp MP matches USP Paracetamol (169–171 °C) ✓';
+        document.getElementById('hud-mp').textContent = `${ds.mp[0]}–${ds.mp[1]} °C ✓`;
+      }
+    } else {
+      document.getElementById('char6-val').textContent = '—';
+      document.getElementById('char6-note').textContent = 'Isolate Paracetamol to run FeCl₃ & MP characterization.';
+      document.getElementById('hud-mp').textContent = 'Pending';
     }
 
     document.getElementById('inp-pap').value = state.steps.weighed ? `${state.papMass.toFixed(2)} g` : 'Weigh p-Aminophenol first';
@@ -516,7 +546,7 @@
       <div><strong>Dataset:</strong> ${state.datasetCode} (${state.papMass.toFixed(2)} g p-Aminophenol)</div>
       <div><strong>Synthesis &amp; Norit:</strong> ${STEPS.filter((x) => state.steps[x.key]).length}/${STEPS.length} complete</div>
       <div><strong>Metabolic Pathways Reviewed:</strong> ${Object.values(state.toxViewed).filter(Boolean).length}/3</div>
-      <div><strong>Characterization (FeCl₃ + MP):</strong> ${state.charDone ? 'Verified ✓' : 'Pending'}</div>
+      <div><strong>Characterization (FeCl₃ + MP):</strong> ${state.charDone ? (state.diacetylError ? 'Impure ⚠' : 'Verified ✓') : 'Pending'}</div>
       <div><strong>Stoichiometry:</strong> ${state.calcVerified ? 'Verified ✓' : 'Pending'}</div>
       <div><strong>Status:</strong> ${state.locked ? 'LOCKED & SYNCED ✓' : 'Editable'}</div>
     `;
@@ -533,6 +563,7 @@
   });
 
   document.getElementById('p-weigh').onclick = () => {
+    if (state.steps.weighed || state.locked) return;
     if (suiteApi && !suiteApi.isPpeDone()) { addDeduction('safety', 4, 'Handled p-aminophenol/Ac₂O before PPE verification.'); }
     state.steps.weighed = true;
     setToast('bench-toast', `Suspended ${state.papMass.toFixed(2)} g p-aminophenol in 15 mL distilled water.`, 'ok');
@@ -540,6 +571,7 @@
     renderAll(); syncCloud('weigh_pap');
   };
   document.getElementById('p-ac2o-stoich').onclick = () => {
+    if (state.steps.acetylated || state.locked) return;
     if (!state.steps.weighed) { setToast('bench-toast', 'Weigh p-aminophenol first.', 'warn'); return; }
     state.steps.acetylated = true;
     setToast('bench-toast', 'Added stoichiometric Ac₂O — rapid chemoselective N-acetylation favored over phenolic O-acetylation!', 'ok');
@@ -547,15 +579,19 @@
     renderAll(); syncCloud('n_acetylation');
   };
   document.getElementById('p-ac2o-excess').onclick = () => {
+    if (state.locked || state.steps.isolated) return;
     if (!state.steps.weighed) { setToast('bench-toast', 'Weigh p-aminophenol first.', 'warn'); return; }
-    state.diacetylError = true;
-    state.yieldPenalty += 9;
-    addDeduction('procedural', 6, 'Added excess Ac₂O with base causing unwanted O,N-diacetylation.');
+    if (!state.diacetylError) {
+      state.diacetylError = true;
+      state.yieldPenalty += 9;
+      addDeduction('procedural', 6, 'Added excess Ac₂O with base causing unwanted O,N-diacetylation.');
+    }
     setToast('bench-toast', 'Chemoselectivity Error (-6%): Excess Ac₂O + base acetylates both –NH₂ and –OH into diacetyl impurity! Switch to Stoichiometric Ac₂O.', 'err');
     if (window.NULabCore) window.NULabCore.playTone('warn');
     renderAll();
   };
   document.getElementById('p-heat').onclick = () => {
+    if (state.steps.heated || state.locked) return;
     if (!state.steps.acetylated) { setToast('bench-toast', 'Add stoichiometric Ac₂O first.', 'warn'); return; }
     state.steps.heated = true;
     setToast('bench-toast', 'Heated at 80 °C for 15 minutes — complete dissolution into dark brownish crude Paracetamol solution.', 'ok');
@@ -563,6 +599,7 @@
     renderAll();
   };
   document.getElementById('p-norit').onclick = () => {
+    if (state.steps.norit || state.locked) return;
     if (!state.steps.heated) { setToast('bench-toast', 'Dissolve reaction mixture at 80 °C before adding Norit charcoal.', 'warn'); return; }
     state.steps.norit = true;
     setToast('bench-toast', 'Added Norit Activated Charcoal — high-surface-area carbon adsorbed colored quinoneimine oxidation impurities.', 'ok');
@@ -570,6 +607,7 @@
     renderAll();
   };
   document.getElementById('p-hotfilt').onclick = () => {
+    if (state.steps.hotFiltered || state.locked) return;
     if (!state.steps.heated) { setToast('bench-toast', 'Heat the solution before hot gravity filtration.', 'warn'); return; }
     if (!state.steps.norit) { addDeduction('procedural', 5, 'Skipped Norit decolorization — isolated tan/brownish Paracetamol crystals.'); }
     state.steps.hotFiltered = true;
@@ -578,6 +616,7 @@
     renderAll(); syncCloud('hot_filtration');
   };
   document.getElementById('p-cool').onclick = () => {
+    if (state.steps.cooled || state.locked) return;
     if (!state.steps.hotFiltered) { setToast('bench-toast', 'Perform hot gravity filtration before cooling.', 'warn'); return; }
     state.steps.cooled = true;
     setToast('bench-toast', 'Slow cooling to room temperature followed by ice-bath chilling produced glistening white Paracetamol prisms.', 'ok');
@@ -585,6 +624,7 @@
     renderAll();
   };
   document.getElementById('p-vac').onclick = () => {
+    if (state.steps.isolated || state.locked) return;
     if (!state.steps.cooled) { setToast('bench-toast', 'Crystallize in the ice bath before vacuum filtration.', 'warn'); return; }
     state.steps.isolated = true;
     setToast('bench-toast', `Isolated ${getActual().toFixed(3)} g dry Paracetamol crystals via Büchner vacuum filtration.`, 'ok');
@@ -603,16 +643,30 @@
     });
   });
   document.getElementById('btn-char6').onclick = () => {
-    if (!state.steps.isolated) { setToast('bench-toast', 'Isolate Paracetamol on the bench first.', 'warn'); return; }
+    const td = document.getElementById('tox-detail');
+    if (!state.steps.isolated) {
+      if (td) { td.textContent = 'Isolate Paracetamol on the Wet Bench tab first before running FeCl₃ & MP.'; td.className = 'toast warn'; }
+      setToast('bench-toast', 'Isolate Paracetamol on the bench first.', 'warn');
+      return;
+    }
     state.charDone = true;
+    if (td) {
+      td.textContent = state.diacetylError
+        ? 'FeCl₃/MP Warning: Depressed MP & faint phenolic response due to O,N-diacetyl byproduct.'
+        : 'Characterization Verified ✓ Violet FeCl₃ (+) confirms free phenolic –OH; sharp MP 169–171 °C.';
+      td.className = state.diacetylError ? 'toast warn' : 'toast ok';
+    }
     if (window.NULabCore) window.NULabCore.playTone('ok');
     renderAll(); syncCloud('characterized');
   };
 
   document.getElementById('btn-verify6').onclick = () => {
     if (!state.steps.isolated) { setToast('report-toast', 'Isolate Paracetamol before verifying stoichiometry.', 'warn'); return; }
-    const uTheo = parseFloat(document.getElementById('inp-theo6').value);
-    const uPct = parseFloat(document.getElementById('inp-pct6').value);
+    const rawTheo = (document.getElementById('inp-theo6').value || '').trim();
+    const rawPct = (document.getElementById('inp-pct6').value || '').trim();
+    if (!rawTheo || !rawPct) { setToast('report-toast', 'Enter both Theoretical Yield (g) and Percent Yield (%) before verifying.', 'warn'); return; }
+    const uTheo = parseFloat(rawTheo);
+    const uPct = parseFloat(rawPct);
     const tTheo = getTheo();
     const tPct = (getActual() / tTheo) * 100;
     if (Math.abs(uTheo - tTheo) <= 0.08 && Math.abs(uPct - tPct) <= 1.6) {
@@ -628,11 +682,8 @@
   };
   document.getElementById('btn-lock6').onclick = async () => {
     if (computeProgress() < 75) { setToast('report-toast', 'Reach at least 75% progress before locking.', 'warn'); return; }
-    state.mode = 'graded';
-    state.locked = true;
-    renderAll();
     if (window.NULabSync && window.NULabSync.lockGradedAttempt) {
-      await window.NULabSync.lockGradedAttempt({
+      const res = await window.NULabSync.lockGradedAttempt({
         experimentId: 'exp7_paracetamol',
         experimentTitle: 'Experiment 7 — Paracetamol Synthesis & NAPQI Explorer',
         mode: 'graded',
@@ -646,13 +697,20 @@
         deductions: state.deductions.slice(0, 10),
         stateSnapshot: buildSnapshot()
       });
+      if (res && res.ok === false && res.reason !== 'not_signed_in' && res.reason !== 'offline_queued') {
+        setToast('report-toast', res.message || 'Could not lock graded attempt on server. Please retry.', 'err');
+        return;
+      }
     }
+    state.mode = 'graded';
+    state.locked = true;
+    renderAll();
     setToast('report-toast', `Graded submission locked! Official Verification Checksum: ${state.checksum}`, 'ok');
   };
 
   document.getElementById('btn-mode-guided').onclick = () => { if (!state.locked) { state.mode = 'guided'; renderAll(); } };
   document.getElementById('btn-mode-graded').onclick = () => { if (!state.locked && (!labPolicy || labPolicy.gradedEnabled !== false)) { state.mode = 'graded'; renderAll(); } };
-  document.getElementById('btn-new-dataset').onclick = () => { state = makeDefault(state.datasetIndex + 1); renderAll(); };
+  document.getElementById('btn-new-dataset').onclick = () => { if (state.steps.weighed && !confirm('Start a new dataset? Current progress will reset.')) return; state = makeDefault(state.datasetIndex + 1); renderAll(); };
   document.getElementById('btn-reset-lab').onclick = () => { state = makeDefault(state.datasetIndex); renderAll(); };
   document.getElementById('btn-print-inline').onclick = () => { if (suiteApi) suiteApi.printReport(); else window.print(); };
 
@@ -717,14 +775,68 @@
         getPrintMeta: () => ({ datasetCode: state.datasetCode, checksum: state.checksum, mode: state.mode, proceduralScore: state.proceduralScore, safetyScore: state.safetyScore })
       });
     }
+    let exp7OpenLogged = false;
     const bindAuth = () => {
       if (!window.NULabSync || !window.NULabSync.onAuthReady) return false;
-      window.NULabSync.onAuthReady(({ profile }) => {
+      window.NULabSync.onAuthReady(({ user, profile }) => {
         if (profile) document.getElementById('hud-student').textContent = `${profile.fullName} · ${profile.courseSection}`;
+        if (user && !exp7OpenLogged) {
+          exp7OpenLogged = true;
+          void window.NULabSync.logSimulatorEvent({
+            experimentId: 'exp7_paracetamol',
+            experimentTitle: 'Experiment 7 — Paracetamol Synthesis & NAPQI Explorer',
+            eventType: 'opened',
+            mode: state.mode,
+            datasetCode: state.datasetCode,
+            progressPercent: computeProgress(),
+            overallScore: Math.round(state.proceduralScore * 0.6 + state.safetyScore * 0.2 + computeProgress() * 0.2)
+          }).catch(() => {});
+        }
       });
       return true;
     };
-    if (!bindAuth()) setTimeout(bindAuth, 600);
+    if (!bindAuth()) {
+      let tries = 0;
+      const poll = setInterval(() => {
+        tries += 1;
+        if (bindAuth() || tries > 30) clearInterval(poll);
+      }, 200);
+    }
+    window.exportExp7Json = () => {
+      const payload = {
+        experiment: 'exp7_paracetamol',
+        student: document.getElementById('rep-name')?.value || '',
+        studentNumber: document.getElementById('rep-student-number')?.value || '',
+        section: document.getElementById('rep-section')?.value || '',
+        datasetCode: state.datasetCode,
+        checksum: state.checksum,
+        papMass: state.papMass,
+        actualMass: getActual(),
+        theoreticalYield: getTheo(),
+        proceduralScore: state.proceduralScore,
+        safetyScore: state.safetyScore
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${state.datasetCode}-paracetamol-report.json`; a.click();
+    };
+    window.exportExp7Csv = () => {
+      const rows = [
+        ['Field', 'Value'],
+        ['Student', document.getElementById('rep-name')?.value || ''],
+        ['Student No.', document.getElementById('rep-student-number')?.value || ''],
+        ['Section', document.getElementById('rep-section')?.value || ''],
+        ['Dataset', state.datasetCode],
+        ['Checksum', state.checksum],
+        ['p-Aminophenol Mass (g)', state.papMass.toFixed(3)],
+        ['Actual Yield (g)', getActual().toFixed(3)],
+        ['Theoretical Yield (g)', getTheo().toFixed(3)],
+        ['Procedural Score', state.proceduralScore],
+        ['Safety Score', state.safetyScore]
+      ];
+      const csv = '\uFEFF' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${state.datasetCode}-paracetamol-report.csv`; a.click();
+    };
     renderAll();
   });
 })();

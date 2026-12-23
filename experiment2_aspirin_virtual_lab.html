@@ -542,9 +542,20 @@
             <input id="inp-pct-yield" type="number" step="0.1" placeholder="e.g. 82.4" />
           </div>
         </div>
+        <div class="input-row">
+          <div class="field"><label for="rep-name">Student Name</label><input id="rep-name" type="text" placeholder="Dela Cruz, Juan" /></div>
+          <div class="field"><label for="rep-student-number">Student No.</label><input id="rep-student-number" type="text" placeholder="2026-104281" /></div>
+        </div>
+        <div class="input-row">
+          <div class="field"><label for="rep-section">Course &amp; Section</label><input id="rep-section" type="text" placeholder="BSPH 2-A" /></div>
+          <div class="field"><label for="exp2-rinse-temp">Filter Cake Rinse Temp</label><select id="exp2-rinse-temp" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;" onchange="const warm=this.value==='warm';document.getElementById('exp2-rinse-note').textContent=warm?'⚠ Warm H₂O (45 °C) dissolves Aspirin crystals & speeds hydrolysis (-yield!). Switch to Ice-Cold 4 °C!':'✓ Ice-Cold Dist. H₂O (4 °C) minimizes dissolution & ester hydrolysis.';"><option value="cold">Ice-Cold Distilled H₂O (4 °C) — Recommended</option><option value="warm">Warm Distilled H₂O (45 °C) — Loss Hazard</option></select></div>
+        </div>
+        <div id="exp2-rinse-note" style="font-size:11.5px;font-weight:700;color:#065f46;margin-bottom:0.65rem;">✓ Ice-Cold Distilled H₂O (4 °C) minimizes dissolution &amp; ester hydrolysis.</div>
         <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
           <button id="btn-verify-calc" type="button" class="btn btn-primary">Verify Calculations</button>
           <button id="btn-lock-graded" type="button" class="btn btn-navy">Lock Graded Submission &amp; Sync</button>
+          <button type="button" class="btn" onclick="exportExp2Json()">⬇ Export .JSON</button>
+          <button type="button" class="btn" onclick="exportExp2Csv()">⬇ Export .CSV</button>
         </div>
         <div id="report-toast" class="toast" role="status">Complete synthesis, FeCl₃ assay, melting point, and calculations before locking.</div>
 
@@ -560,7 +571,30 @@
       <aside class="panel">
         <h2>Lab Submission Summary</h2>
         <div id="summary-list" style="font-size:12.5px;line-height:1.8;color:#334155;"></div>
+        <hr style="border:none;border-top:1px solid #e2e8f0;margin:0.85rem 0;" />
+        <div style="font-size:12px;line-height:1.55;">
+          <div style="font-weight:800;color:#0f172a;margin-bottom:4px;">Interactive Water Bath Stability Check</div>
+          <label>Bath Temp: <span id="exp2-bath-sim-lbl" class="mono">80 °C</span></label>
+          <input type="range" min="25" max="100" value="80" style="width:100%;" oninput="const t=Number(this.value);document.getElementById('exp2-bath-sim-lbl').textContent=t+' °C';document.getElementById('exp2-bath-sim-out').textContent=t>90?'⚠ >90 °C: Hydrolysis to salicylic + acetic acid!':(t>=75?'✓ Optimal 75–85 °C O-acetylation window.':'Too cool — slow conversion.');" />
+          <div id="exp2-bath-sim-out" style="color:#065f46;font-weight:700;">✓ Optimal 75–85 °C O-acetylation window.</div>
+        </div>
       </aside>
+    </div>
+  </section>
+  <section class="panel no-print" style="margin-top:1rem;">
+    <h2 style="margin-bottom:0.45rem;">Spectroscopic Verification (FTIR &amp; ¹H NMR) &amp; Clinical Salicylism Pearls</h2>
+    <div class="layout-2" style="font-size:12px;line-height:1.55;">
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.75rem;">
+        <div><strong>Salicylic Acid → Aspirin Spectral Shift:</strong></div>
+        <div>• <strong>FTIR:</strong> Broad phenolic O–H (~3230 cm⁻¹) disappears; dual C=O appears at <strong>1755 cm⁻¹ (ester)</strong> &amp; <strong>1690 cm⁻¹ (acid)</strong>.</div>
+        <div>• <strong>¹H NMR:</strong> New acetyl <strong>–CH₃ singlet at δ 2.35 ppm (3H)</strong> confirms O-acetylation.</div>
+      </div>
+      <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:0.75rem;">
+        <div><strong>Clinical Pharmacy &amp; Toxicology:</strong></div>
+        <div>• Irreversibly acetylates <strong>COX-1/COX-2 Ser-530</strong> (antiplatelet 7–10 days).</div>
+        <div>• Overdose shifts to saturable <strong>zero-order elimination</strong> (salicylism, tinnitus, mixed respiratory alkalosis + metabolic acidosis).</div>
+        <div>• Contraindicated in children with viral illness (<strong>Reye syndrome</strong>).</div>
+      </div>
     </div>
   </section>
 </main>
@@ -752,7 +786,9 @@
     document.getElementById('hud-deduct-count').textContent = `${state.deductions.length} deduction${state.deductions.length === 1 ? '' : 's'}`;
     document.getElementById('hud-temp').textContent = `${state.tempC.toFixed(1)} °C`;
     document.getElementById('hud-bath').textContent = state.steps.quenched ? 'Ice-Water Bath (2 °C)' : state.steps.heated ? '80 °C Water Bath' : 'Bench Ambient';
-    document.getElementById('hud-purity').textContent = state.fecl3.pure && state.mpEnd ? 'USP Verified ✓' : (state.steps.recryst ? 'Ready for Assay' : 'Pending');
+    document.getElementById('hud-purity').textContent = (state.fecl3.pure && state.mpEnd)
+      ? (state.purityPenalty > 0 ? 'Impurities Detected ⚠' : 'USP Verified ✓')
+      : (state.steps.recryst ? 'Ready for Assay' : 'Pending');
 
     // Mode buttons
     document.getElementById('btn-mode-guided').classList.toggle('active-mode', state.mode === 'guided');
@@ -795,16 +831,24 @@
       return `<div class="${cls}"><span class="step-num">${state.steps[s.key] ? '✓' : i + 1}</span><span>${s.label}</span></div>`;
     }).join('');
 
-    // FeCl3 tubes
+    // FeCl3 tubes (with else resets for Reset/New Dataset)
     if (state.fecl3.sa) {
       document.getElementById('tube-sa-fill').setAttribute('fill', '#5B21B6');
       document.getElementById('abs-sa').style.width = '96%';
       document.getElementById('tube-sa-text').textContent = 'Deep Violet Complex (Abs 0.94 — Strong Positive Free Phenol).';
+    } else {
+      document.getElementById('tube-sa-fill').setAttribute('fill', '#E2E8F0');
+      document.getElementById('abs-sa').style.width = '0%';
+      document.getElementById('tube-sa-text').textContent = 'Awaiting 1% FeCl₃ addition.';
     }
     if (state.fecl3.crude) {
       document.getElementById('tube-crude-fill').setAttribute('fill', '#A78BFA');
       document.getElementById('abs-crude').style.width = '38%';
       document.getElementById('tube-crude-text').textContent = 'Light Lavender Tint (Abs 0.34 — Trace unreacted Salicylic Acid).';
+    } else {
+      document.getElementById('tube-crude-fill').setAttribute('fill', '#E2E8F0');
+      document.getElementById('abs-crude').style.width = '0%';
+      document.getElementById('tube-crude-text').textContent = 'Awaiting crude isolation & 1% FeCl₃.';
     }
     if (state.fecl3.pure) {
       const impure = state.purityPenalty > 0;
@@ -813,11 +857,19 @@
       document.getElementById('tube-pure-text').textContent = impure
         ? 'Faint Violet Tint — Residual free salicylic acid detected.'
         : 'Pale Yellow / Negative (Abs 0.03 — PASSES USP Limit Test).';
+    } else {
+      document.getElementById('tube-pure-fill').setAttribute('fill', '#E2E8F0');
+      document.getElementById('abs-pure').style.width = '0%';
+      document.getElementById('tube-pure-text').textContent = 'Awaiting recrystallization & 1% FeCl₃.';
     }
     if (state.fecl3.usp) {
       document.getElementById('tube-usp-fill').setAttribute('fill', '#FEF08A');
       document.getElementById('abs-usp').style.width = '3%';
       document.getElementById('tube-usp-text').textContent = 'Pale Yellow Reference Standard (Abs 0.02 — Free Phenol ≤ 0.1%).';
+    } else {
+      document.getElementById('tube-usp-fill').setAttribute('fill', '#E2E8F0');
+      document.getElementById('abs-usp').style.width = '0%';
+      document.getElementById('tube-usp-text').textContent = 'Awaiting USP reference comparison.';
     }
 
     // Melting point display
@@ -854,6 +906,8 @@
         span <= 2.2 && state.mpStart >= 133.5
           ? 'Sharp melting range consistent with pure USP Acetylsalicylic Acid (135–136 °C).'
           : 'Broadened or shifted melting range indicates trace impurity or rapid thermal lag.';
+    } else {
+      document.getElementById('mp-interp').textContent = 'Record Onset (T₁) and Clear Meniscus (T₂) to evaluate purity.';
     }
 
     // Report fields
@@ -942,6 +996,7 @@
     renderAll();
   };
   document.getElementById('act-recryst').onclick = () => {
+    if (!state.steps.filtered) { setToast('bench-toast', 'Vacuum-filter the crude Aspirin crystals before recrystallizing.', 'warn'); return; }
     if (!state.steps.rinsed) { addDeduction('procedural', 4, 'Recrystallized without rinsing residual acid.'); state.purityPenalty += 1; }
     state.steps.recryst = true;
     setToast('bench-toast', 'Recrystallized from warm 95% ethanol + distilled water — needle-like USP-grade Aspirin dried!', 'ok');
@@ -957,7 +1012,15 @@
   };
   document.getElementById('btn-test-pure').onclick = () => {
     if (!state.steps.recryst) { setToast('fecl3-toast', 'Recrystallize your Aspirin on the bench first.', 'warn'); return; }
-    state.fecl3.pure = true; setToast('fecl3-toast', 'Tube C (Recrystallized ASA): Pale yellow — passes USP 1% FeCl₃ free salicylic acid limit!', 'ok'); if (window.NULabCore) window.NULabCore.playTone('ok'); renderAll(); syncCloud('fecl3_verified');
+    state.fecl3.pure = true;
+    if (state.purityPenalty > 0) {
+      setToast('fecl3-toast', 'Tube C (Recrystallized ASA): Faint violet tint detected — free salicylic acid impurity exceeds USP limit due to skipped acid rinse!', 'warn');
+      if (window.NULabCore) window.NULabCore.playTone('warn');
+    } else {
+      setToast('fecl3-toast', 'Tube C (Recrystallized ASA): Pale yellow — passes USP 1% FeCl₃ free salicylic acid limit!', 'ok');
+      if (window.NULabCore) window.NULabCore.playTone('ok');
+    }
+    renderAll(); syncCloud('fecl3_verified');
   };
   document.getElementById('btn-test-usp').onclick = () => { state.fecl3.usp = true; setToast('fecl3-toast', 'Tube D (USP Reference): Pale yellow baseline matches recrystallized Aspirin.', 'ok'); if (window.NULabCore) window.NULabCore.playTone('ok'); renderAll(); };
 
@@ -987,6 +1050,7 @@
   };
   document.getElementById('mp-record-end').onclick = () => {
     if (state.mpStart === null) { setToast('mp-toast', 'Mark Onset T₁ before marking Clear T₂.', 'warn'); return; }
+    if (state.mpTemp <= state.mpStart) { setToast('mp-toast', `Clear meniscus T₂ (${state.mpTemp.toFixed(1)} °C) must be greater than Onset T₁ (${state.mpStart.toFixed(1)} °C).`, 'warn'); return; }
     state.mpEnd = state.mpTemp;
     setToast('mp-toast', `Recorded Clear Meniscus T₂ = ${state.mpEnd.toFixed(1)} °C.`, 'ok');
     if (window.NULabCore) window.NULabCore.playTone('ok');
@@ -1047,8 +1111,17 @@
     if (labPolicy && labPolicy.gradedEnabled === false) { setToast('bench-toast', 'Graded Mode is currently paused by your instructor.', 'warn'); return; }
     if (!state.locked) { state.mode = 'graded'; renderAll(); }
   };
-  document.getElementById('btn-new-dataset').onclick = () => { state = makeDefaultState(state.datasetIndex + 1); renderAll(); syncCloud('new_dataset'); };
-  document.getElementById('btn-reset-lab').onclick = () => { state = makeDefaultState(state.datasetIndex); renderAll(); };
+  document.getElementById('btn-new-dataset').onclick = () => {
+    if (state.steps.weighed && !confirm('Start a new dataset? Current progress for this dataset will be reset.')) return;
+    state = makeDefaultState(state.datasetIndex + 1);
+    renderAll();
+    syncCloud('new_dataset');
+  };
+  document.getElementById('btn-reset-lab').onclick = () => {
+    if (!confirm('Reset Experiment 2 back to the beginning?')) return;
+    state = makeDefaultState(state.datasetIndex);
+    renderAll();
+  };
   document.getElementById('btn-print-inline').onclick = () => { if (suiteApi) suiteApi.printReport(); else window.print(); };
 
   // Timer
@@ -1107,6 +1180,13 @@
           state.fecl3 = { sa: !!snap.fe_sa, crude: !!snap.fe_crude, pure: !!snap.fe_pure, usp: !!snap.fe_usp };
           state.mpStart = snap.mpStart > 0 ? snap.mpStart : null;
           state.mpEnd = snap.mpEnd > 0 ? snap.mpEnd : null;
+          if (typeof snap.mpTemp === 'number') state.mpTemp = snap.mpTemp;
+          if (typeof snap.tempC === 'number') state.tempC = snap.tempC;
+          if (typeof snap.yieldPenaltyPct === 'number') state.yieldPenaltyPct = snap.yieldPenaltyPct;
+          if (typeof snap.purityPenalty === 'number') state.purityPenalty = snap.purityPenalty;
+          if (typeof snap.mpFastUsedNearMelt === 'boolean') state.mpFastUsedNearMelt = snap.mpFastUsedNearMelt;
+          if (typeof snap.elapsedSeconds === 'number') state.elapsedSeconds = snap.elapsedSeconds;
+          if (typeof snap.locked === 'boolean') state.locked = snap.locked;
           state.calcVerified = !!snap.calcVerified;
           if (typeof snap.proceduralScore === 'number') state.proceduralScore = snap.proceduralScore;
           if (typeof snap.safetyScore === 'number') state.safetyScore = snap.safetyScore;
@@ -1124,17 +1204,72 @@
       });
     }
 
+    let exp2OpenLogged = false;
     const bindAuth = () => {
       if (!window.NULabSync || !window.NULabSync.onAuthReady) return false;
-      window.NULabSync.onAuthReady(({ profile }) => {
+      window.NULabSync.onAuthReady(({ user, profile }) => {
         if (profile) {
           document.getElementById('hud-student').textContent = `${profile.fullName} · ${profile.courseSection}`;
+        }
+        if (user && !exp2OpenLogged) {
+          exp2OpenLogged = true;
+          void window.NULabSync.logSimulatorEvent({
+            experimentId: 'exp2_aspirin',
+            experimentTitle: 'Experiment 2: Synthesis of Acetylsalicylic Acid & 1% FeCl₃ Limit Assay',
+            eventType: 'opened',
+            mode: state.mode === 'graded' ? 'graded' : 'guided',
+            datasetCode: state.datasetCode,
+            progressPercent: computeProgress(),
+            overallScore: Math.round(state.proceduralScore * 0.6 + state.safetyScore * 0.2 + computeProgress() * 0.2)
+          }).catch(() => {});
         }
       });
       return true;
     };
-    if (!bindAuth()) setTimeout(bindAuth, 600);
+    if (!bindAuth()) {
+      let tries = 0;
+      const poll = setInterval(() => {
+        tries += 1;
+        if (bindAuth() || tries > 30) clearInterval(poll);
+      }, 200);
+    }
 
+    window.exportExp2Json = () => {
+      const payload = {
+        experiment: 'exp2_aspirin',
+        student: document.getElementById('rep-name')?.value || '',
+        studentNumber: document.getElementById('rep-student-number')?.value || '',
+        section: document.getElementById('rep-section')?.value || '',
+        datasetCode: state.datasetCode,
+        checksum: state.checksum,
+        saMass: state.saMass,
+        actualMass: getActualMass(),
+        theoreticalYield: getTheoreticalYield(),
+        mpRange: [state.mpStart, state.mpEnd],
+        proceduralScore: state.proceduralScore,
+        safetyScore: state.safetyScore
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${state.datasetCode}-aspirin-report.json`; a.click();
+    };
+    window.exportExp2Csv = () => {
+      const rows = [
+        ['Field', 'Value'],
+        ['Student', document.getElementById('rep-name')?.value || ''],
+        ['Student No.', document.getElementById('rep-student-number')?.value || ''],
+        ['Section', document.getElementById('rep-section')?.value || ''],
+        ['Dataset', state.datasetCode],
+        ['Checksum', state.checksum],
+        ['SA Mass (g)', state.saMass.toFixed(3)],
+        ['Actual Yield (g)', getActualMass().toFixed(3)],
+        ['Theoretical Yield (g)', getTheoreticalYield().toFixed(3)],
+        ['Procedural Score', state.proceduralScore],
+        ['Safety Score', state.safetyScore]
+      ];
+      const csv = '\uFEFF' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${state.datasetCode}-aspirin-report.csv`; a.click();
+    };
     renderAll();
   });
 })();

@@ -796,7 +796,7 @@
 
           <!-- Responsive Bench SVG -->
           <div class="w-full rounded-xl overflow-hidden border border-slate-300 bg-slate-100">
-            <svg id="bench-svg" viewBox="0 0 980 410" style="min-height: 455px;" class="w-full h-auto block select-none">
+            <svg id="bench-svg" viewBox="0 0 980 410" style="aspect-ratio: 980 / 410;" class="w-full h-auto block select-none">
               <defs>
                 <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#F8FAFC"/>
@@ -2121,6 +2121,21 @@
         </div>
       </div>
     </section>
+    <section class="no-print" style="margin-top:1rem;background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:1rem;">
+      <h3 style="margin:0 0 0.45rem;font-size:0.95rem;font-weight:800;color:#0f172a;">PhLE Analytical &amp; Clinical Companion — FTIR, TLC &amp; Methemoglobinemia</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0.85rem;font-size:12px;line-height:1.55;">
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.75rem;">
+          <div><strong>FTIR Overlay (Aniline → Acetanilide):</strong></div>
+          <div>• <strong>Aniline:</strong> N–H doublet 3360 / 3440 cm⁻¹ (1° amine)</div>
+          <div>• <strong>Acetanilide:</strong> Single N–H 3295 cm⁻¹, <strong>Amide I C=O 1665 cm⁻¹</strong>, Amide II 1555 cm⁻¹</div>
+          <div>• <strong>Silica TLC (1:1 EtOAc:Hex):</strong> Aniline R_f ≈ 0.58 vs. Acetanilide R_f ≈ 0.34</div>
+        </div>
+        <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:0.75rem;">
+          <div><strong>Clinical Toxicology Pearl (Antifebrin Withdrawal):</strong></div>
+          <div>In vivo deacetylation of acetanilide releases <strong>aniline</strong>, oxidizing hemoglobin Fe²⁺ → Fe³⁺ (<strong>methemoglobinemia</strong>; chocolate-brown blood). Antidote: <strong>IV Methylene Blue</strong> (1–2 mg/kg). Safer active metabolite: <strong>Paracetamol</strong> (Exp. 7).</div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- INTERACTIVE 4-STEP CURVED-ARROW MECHANISM MODAL -->
@@ -2448,6 +2463,9 @@
     function closeModal(id) {
       const el = document.getElementById(id);
       if (el) el.classList.add('hidden');
+      if (id === 'modal-mechanism' && typeof stopMechanismAutoPlay === 'function') {
+        stopMechanismAutoPlay();
+      }
     }
 
     function toggleManualDrawer() {
@@ -2669,6 +2687,8 @@
 
     function deductProcedural(pts, reason) {
       STATE.scores.procedural = Math.max(0, STATE.scores.procedural - pts);
+      STATE.deductions = STATE.deductions || [];
+      if (STATE.deductions.length < 10) STATE.deductions.push(`[-${pts}% proc] ${reason}`);
       logAuditEvent(`Procedural (-${pts}%): ${reason}`);
       updateScoreDisplay();
       saveSessionToStorage();
@@ -2676,6 +2696,8 @@
 
     function deductSafety(pts, reason) {
       STATE.scores.safety = Math.max(0, STATE.scores.safety - pts);
+      STATE.deductions = STATE.deductions || [];
+      if (STATE.deductions.length < 10) STATE.deductions.push(`[-${pts}% safety] ${reason}`);
       logAuditEvent(`Safety (-${pts}%): ${reason}`);
       updateScoreDisplay();
       saveSessionToStorage();
@@ -4734,6 +4756,18 @@
       STATE.ws3.heating = false;
       STATE.ws3.currentTemp = 25.0;
       STATE.ws3.history.push(25.0);
+      const crys = document.getElementById('mp-crystals');
+      const liq = document.getElementById('mp-liquid');
+      const sweat = document.getElementById('mp-sweat-drops');
+      const men = document.getElementById('mp-meniscus-curve');
+      const pBar = document.getElementById('mp-phase-bar');
+      const pLbl = document.getElementById('mp-phase-label');
+      if (crys) crys.setAttribute('opacity', STATE.ws3.inserted ? '1' : '0');
+      if (liq) liq.setAttribute('opacity', '0');
+      if (sweat) sweat.setAttribute('opacity', '0');
+      if (men) men.setAttribute('opacity', '0');
+      if (pBar) pBar.style.width = '0%';
+      if (pLbl) pLbl.textContent = 'Stage 1: Dry Crystalline Solid';
       updateMpTempDisplay(25.0);
       renderMpCurve();
       document.getElementById('btn-mp-power').textContent = '▶ Ramp';
@@ -4813,6 +4847,10 @@
     function recordMpStart() {
       const m = STATE.ws3;
       if (!m.inserted) return;
+      if (m.currentTemp < 40) {
+        showToast('Heat the block before marking melting onset (solid crystals do not melt at room temperature!).', 'warn');
+        return;
+      }
       m.loggedStart = m.currentTemp;
       const dot = document.getElementById('mp-dot-start');
       if (dot && m.history) {
@@ -4827,7 +4865,8 @@
         STATE.consequences.rapidMpOvershoot = true;
         deductProcedural(5, `Logged melting point while heating rapidly at ${m.rate.toFixed(1)} °C/min (thermal lag overshoot).`);
       }
-      if (m.packMode === 'loose') {
+      if (m.packMode === 'loose' && !STATE.consequences.loosePackPenalty) {
+        STATE.consequences.loosePackPenalty = true;
         deductProcedural(3, 'Measured melting point using an overpacked 8 mm capillary (broadened range).');
       }
       playSound('place');
@@ -4841,6 +4880,14 @@
     function recordMpEnd() {
       const m = STATE.ws3;
       if (!m.inserted) return;
+      if (!m.loggedStart || m.loggedStart <= 0) {
+        showToast('Record melting onset (S) before marking complete liquefaction (C).', 'warn');
+        return;
+      }
+      if (m.currentTemp <= m.loggedStart) {
+        showToast(`Complete melting temperature (${m.currentTemp.toFixed(1)} °C) must be higher than onset (${m.loggedStart.toFixed(1)} °C).`, 'warn');
+        return;
+      }
       m.loggedEnd = m.currentTemp;
       const dot = document.getElementById('mp-dot-end');
       if (dot && m.history) {
@@ -5703,13 +5750,13 @@
           overallScore: m.overallScore,
           elapsedSeconds: Math.round(STATE.gradedElapsedSec || 0),
           deductions: (STATE.deductions || []).slice(0, 10),
-          sectionSummary: {
+          sectionSummary: Object.assign({
             ws1Steps: `${m.ws1Count}/7`,
             ws2Tests: `${m.ws2Count}/4`,
             meltingPointLogged: m.mpDone,
             reportFields: `${m.repFields}/6`,
             gradedFinalized: Boolean(STATE.gradedFinalized)
-          },
+          }, window.exp3SuiteApi && window.exp3SuiteApi.getSuiteSummary ? window.exp3SuiteApi.getSuiteSummary() : {}),
           stateSnapshot: {
             activeTab: STATE.activeTab,
             mode: STATE.mode,
@@ -5748,7 +5795,13 @@
     function initExp3FirebaseSync() {
       const attach = () => {
         if (!window.NULabSync) return false;
-        window.NULabSync.onAuthReady(({ user }) => {
+        window.NULabSync.onAuthReady(({ user, profile }) => {
+          if (profile) {
+            const nameEl = document.getElementById('rep-name');
+            const secEl = document.getElementById('rep-section');
+            if (nameEl && !nameEl.value.trim() && profile.fullName) nameEl.value = profile.fullName;
+            if (secEl && !secEl.value.trim() && profile.courseSection) secEl.value = profile.courseSection;
+          }
           if (user && !exp3OpenLogged) {
             exp3OpenLogged = true;
             const m = computeExp3Metrics();
@@ -5776,11 +5829,18 @@
 
       if (window.NULabCore) {
         STATE.deductions = STATE.deductions || [];
-        window.NULabCore.mountLabSuite({
+        window.exp3SuiteApi = window.NULabCore.mountLabSuite({
           experimentId: 'exp3_acetanilide',
           shortTitle: 'Experiment 3 (Acetanilide)',
           title: 'Experiment 3: Synthesis, Recrystallization & Characterization of Acetanilide',
-          benchSvgSelector: '#ws1-bench-svg',
+          benchSvgSelector: '#bench-svg, #t1-svg, #t2-svg, #t3-svg, #t4-svg',
+          onPolicyLoaded: (cfg) => {
+            window.exp3Policy = cfg;
+            if (cfg && cfg.gradedEnabled === false) {
+              const gBtn = document.getElementById('btn-mode-graded');
+              if (gBtn) gBtn.setAttribute('title', 'Graded Mode is currently paused by instructor.');
+            }
+          },
           sdsSummary: 'Aniline (toxic aromatic amine, skin/inhalation methemoglobinemia hazard). Acetic Anhydride (PDEA controlled precursor). Chloroform & conc. HNO₃/H₂SO₄ (Fume Hood mandatory).',
           preQuiz: [
             { q: 'Why does aniline react rapidly with acetic anhydride in aqueous medium without a strong acid catalyst?', options: ['Aniline’s lone pair on –NH₂ is strongly nucleophilic toward the activated anhydride carbonyl', 'Water catalyzes amide hydrolysis immediately', 'Acetic anhydride is unreactive toward water', 'Aniline is insoluble in acids'], answer: 0, rationale: 'Aniline acts as a much stronger nucleophile than water, rapidly forming the amide bond.' },
@@ -5809,13 +5869,13 @@
           ],
           getDeductions: () => STATE.deductions || [],
           onSafetyDeduction: (pts, reason) => {
-            STATE.scores.safety = Math.max(0, STATE.scores.safety - pts);
-            STATE.deductions = STATE.deductions || [];
-            if (STATE.deductions.length < 10) STATE.deductions.push(`[-${pts}% safety] ${reason}`);
-            saveState();
+            deductSafety(pts, reason);
+            updateScoreDisplay();
+            saveSessionToStorage();
           },
           applyCloudSnapshot: (snap) => {
             if (typeof snap.activeTab === 'number') STATE.activeTab = snap.activeTab;
+            if (snap.mode === 'guided' || snap.mode === 'graded') STATE.mode = snap.mode;
             if (typeof snap.anilineWeighed === 'boolean') STATE.ws1.anilineWeighed = snap.anilineWeighed;
             if (typeof snap.water1Added === 'boolean') STATE.ws1.water1Added = snap.water1Added;
             if (typeof snap.anhydrideDrops === 'number') STATE.ws1.anhydrideDrops = snap.anhydrideDrops;
@@ -5832,10 +5892,13 @@
             if (typeof snap.mpEnd === 'number' && snap.mpEnd > 0) STATE.ws3.loggedEnd = snap.mpEnd;
             if (typeof snap.proceduralScore === 'number') STATE.scores.procedural = snap.proceduralScore;
             if (typeof snap.safetyScore === 'number') STATE.scores.safety = snap.safetyScore;
+            updateScoreDisplay();
             renderWS1();
+            renderMpCurve();
+            updateMpSummary();
             updateGlobalProgress();
             switchTab(STATE.activeTab || 1);
-            saveState();
+            saveSessionToStorage();
           },
           notify: (msg, tone) => showToast(msg, tone === 'warn' ? 'warn' : 'ok'),
           getPrintMeta: () => ({
@@ -5843,7 +5906,9 @@
             checksum: computeChecksum(),
             mode: STATE.mode,
             proceduralScore: STATE.scores.procedural,
-            safetyScore: STATE.scores.safety
+            safetyScore: STATE.scores.safety,
+            studentName: (document.getElementById('rep-name')?.value || '').trim(),
+            courseSection: (document.getElementById('rep-section')?.value || '').trim()
           })
         });
       }

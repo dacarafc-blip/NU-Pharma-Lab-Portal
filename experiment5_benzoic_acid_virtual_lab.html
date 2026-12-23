@@ -1869,7 +1869,7 @@
           <button id="btn-finalize-graded" type="button" onclick="openModal('modal-finalize')" class="btn btn-amber hidden">🔒 Finalize &amp; Lock Graded Report</button>
           <button type="button" onclick="downloadJson()" class="btn btn-outline">⬇ Export .JSON</button>
           <button type="button" onclick="downloadCsv()" class="btn btn-outline">⬇ Export .CSV</button>
-          <button type="button" onclick="window.print()" class="btn btn-secondary">🖨 Print / Save PDF</button>
+          <button type="button" onclick="window.exp5SuiteApi ? window.exp5SuiteApi.printReport() : window.print()" class="btn btn-secondary">🖨 Print / Save PDF</button>
         </div>
         <div class="text-xs font-semibold text-slate-600">
           Procedural: <strong id="score-proc" class="text-sky-700">100%</strong> |
@@ -2032,6 +2032,21 @@
       </div>
     </section>
 
+    <section class="no-print" style="margin-top:1rem;background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:1rem;">
+      <h3 style="margin:0 0 0.45rem;font-size:0.95rem;font-weight:800;color:#0f172a;">PhLE Analytical &amp; Pharmaceutics Companion — FTIR &amp; pKₐ = 4.20 Speciation (Whitfield’s Ointment)</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0.85rem;font-size:12px;">
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.75rem;">
+          <label style="font-weight:700;">Medium pH (pKₐ = 4.20): <span id="ba-ph-val" class="mono" style="color:#0f766e;">2.0</span></label>
+          <input id="ba-ph-slider" type="range" min="1.0" max="8.0" step="0.1" value="2.0" style="width:100%;margin:5px 0;" oninput="const ph=Number(this.value);const neut=(1/(1+Math.pow(10,ph-4.20))*100);document.getElementById('ba-ph-val').textContent=ph.toFixed(1);document.getElementById('ba-hh-out').innerHTML='Neutral Benzoic Acid (C₆H₅COOH): <strong>'+neut.toFixed(1)+'%</strong> • Ionized Benzoate (C₆H₅COO⁻): <strong>'+(100-neut).toFixed(1)+'%</strong> — '+(ph<=2.2?'Quantitative precipitation!':(ph<=5.0?'Active antifungal preservative range (Whitfield’s ointment).':'Mostly soluble salt.'));">
+          <div id="ba-hh-out" style="color:#334155;line-height:1.5;">Neutral Benzoic Acid (C₆H₅COOH): <strong>99.4%</strong> • Ionized Benzoate (C₆H₅COO⁻): <strong>0.6%</strong> — Quantitative precipitation!</div>
+        </div>
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.75rem;line-height:1.55;">
+          <div><strong>FTIR Verification (Benzaldehyde → Benzoic Acid):</strong></div>
+          <div>• <strong>Benzaldehyde:</strong> Aldehyde C–H Fermi doublet <strong>2730 / 2820 cm⁻¹</strong>, C=O 1700 cm⁻¹</div>
+          <div>• <strong>Benzoic Acid:</strong> Broad H-bonded carboxylic O–H <strong>2500–3300 cm⁻¹</strong>, dimer C=O <strong>1685 cm⁻¹</strong></div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- MODAL: PATHWAYS -->
@@ -2583,6 +2598,10 @@
     }
 
     function requestModeSwitch(target) {
+      if (STATE.gradedFinalized) {
+        showToast('Graded attempt is permanently locked and cannot switch modes.', 'warn');
+        return;
+      }
       if (STATE.mode === target) return;
       if (target === 'graded') openModal('modal-start-graded');
       else if (target === 'guided' && STATE.mode === 'graded') openModal('modal-exit-graded');
@@ -2792,6 +2811,10 @@
         return;
       }
       if (m.cylContent === 'h2so4') {
+        if (targetKey && targetKey !== 'ice' && targetKey !== 'h2so4') {
+          showToast('Pour measured <strong>12.0 mL conc. H₂SO₄</strong> into the <strong>ice-cooled 50 mL flask</strong> (Station 1), not the KOH beaker!', 'warn');
+          return;
+        }
         if (m.h2so4Prep) {
           m.cylContent = null; m.cylVol = 0;
           renderMeeting1();
@@ -2823,6 +2846,12 @@
           saveState();
         });
       } else if (m.cylContent === 'water') {
+        if (targetKey === 'ice' || targetKey === 'h2so4') {
+          deductSafety(5, 'Attempted to pour water directly into concentrated H₂SO₄ (exothermic splash hazard — always add Acid to Water or chill acid separately).');
+          showToast('<strong>SAFETY VIOLATION (-5%):</strong> Never pour water into concentrated H₂SO₄! Pour the 6.0 mL H₂O into the <strong>50 mL KOH beaker</strong>.', 'error');
+          playTone('warn');
+          return;
+        }
         activeAnimBusy = true;
         playTone('pour');
         animatePourStream('ws1', 402, 194, 414, 46, '#38BDF8', 580, e => {
@@ -2907,7 +2936,8 @@
       activeAnimBusy = true;
       playTone('pour');
       const startM = STATE.m1.weighedMass;
-      const nextM = amount <= 0.6 ? target : Math.min(target, Number((startM + amount).toFixed(2)));
+      const stepDelta = amount <= 0.6 ? Math.min(amount, Number((target - startM).toFixed(2))) : amount;
+      const nextM = Math.min(target, Number((startM + stepDelta).toFixed(2)));
       const onFinish = () => {
         activeAnimBusy = false;
         STATE.m1.weighedMass = nextM;
@@ -3338,7 +3368,7 @@
         STATE.m2.hotWashCount = 1;
         STATE.m2.filtered = true;
         playTone('ok');
-        showToast('Hot distilled H₂O rinse dissolved trace KCl impurities from white filter cake!', 'ok');
+        showToast('Ice-cold distilled H₂O (4 °C) rinse removed soluble KCl impurities while keeping benzoic acid crystals insoluble (0.34 g/100 mL)!', 'ok');
         renderMeeting2();
         updateProgress();
         saveState();
@@ -3371,7 +3401,10 @@
         }, () => {
           if (dropEl) dropEl.setAttribute('opacity', '0');
           activeAnimBusy = false;
-          hotWaterWashCake();
+          playTone('ok');
+          showToast('Benzoic acid slurry filtered! Now perform the <strong>Ice-Cold H₂O (4 °C) Rinse</strong> to wash out KCl without dissolving crystals.', 'info');
+          renderMeeting2();
+          saveState();
         });
       });
     }
@@ -3814,6 +3847,10 @@
 
     function markMpOnset() {
       if (!STATE.tests.mpPacked) { showToast('Pack capillary first.', 'warn'); return; }
+      if (STATE.tests.mpCurrentTemp < 40) {
+        showToast('Heat the melting block before marking onset (solid crystals do not melt at room temperature!).', 'warn');
+        return;
+      }
       STATE.tests.mpOnsetMarked = STATE.tests.mpCurrentTemp;
       playTone('beep');
       showToast(`Marked First Sweat Onset at <strong>${STATE.tests.mpOnsetMarked.toFixed(1)} °C</strong>.`, 'info');
@@ -4375,13 +4412,13 @@
           overallScore: m.overallScore,
           elapsedSeconds,
           deductions: (STATE.deductions || []).slice(0, 10),
-          sectionSummary: {
+          sectionSummary: Object.assign({
             meeting1Cannizzaro: `${m.p1}/6`,
             meeting2Isolation: `${m.p2}/5`,
             chemPhysTests: `${m.p3}/6`,
             reportFields: `${m.repDone}/5`,
             gradedFinalized: Boolean(STATE.gradedFinalized)
-          },
+          }, window.exp5SuiteApi && window.exp5SuiteApi.getSuiteSummary ? window.exp5SuiteApi.getSuiteSummary() : {}),
           stateSnapshot: {
             activeTab: STATE.activeTab,
             mode: STATE.mode,
@@ -4605,11 +4642,18 @@
 
       if (window.NULabCore) {
         STATE.deductions = STATE.deductions || [];
-        window.NULabCore.mountLabSuite({
+        window.exp5SuiteApi = window.NULabCore.mountLabSuite({
           experimentId: 'exp5_benzoic_acid',
           shortTitle: 'Experiment 5 (Benzoic Acid)',
           title: 'Experiment 5: Benzoic Acid Synthesis (Cannizzaro Disproportionation)',
-          benchSvgSelector: '#ws1-svg',
+          benchSvgSelector: '#ws1-svg, #ws2-svg',
+          onPolicyLoaded: (cfg) => {
+            window.exp5Policy = cfg;
+            if (cfg && cfg.gradedEnabled === false) {
+              const gBtn = document.getElementById('btn-mode-graded');
+              if (gBtn) gBtn.setAttribute('title', 'Graded Mode is currently paused by instructor.');
+            }
+          },
           sdsSummary: 'Conc. H₂SO₄ & HCl (GHS05 corrosive — chill flask in ice bath before handling H₂SO₄). KOH (GHS05 caustic). Benzaldehyde (GHS07 irritant, air-sensitive). 2,4-DNPH & K₂Cr₂O₇ (GHS06/GHS08/GHS09 toxic/oxidizer). Bromine water (GHS05/GHS06 — use lowered fume hood sash!). Hexane & Methanol (GHS02/GHS08 flammable/neurotoxic).',
           preQuiz: [
             { q: 'Why does benzaldehyde undergo the Cannizzaro reaction rather than an aldol condensation with concentrated KOH?', options: ['Benzaldehyde lacks an α-hydrogen needed to form an enolate', 'Benzaldehyde is a carboxylic acid', 'KOH acts as a reducing acid', 'Aldehydes only react at pH 2'], answer: 0, rationale: 'Non-enolizable aldehydes without α-hydrogens undergo base-induced hydride transfer disproportionation (2:1 → benzoate + benzyl alcohol).' },
@@ -4643,6 +4687,7 @@
           },
           applyCloudSnapshot: (snap) => {
             if (typeof snap.activeTab === 'number') STATE.activeTab = snap.activeTab;
+            if (snap.mode === 'guided' || snap.mode === 'graded') STATE.mode = snap.mode;
             if (typeof snap.h2so4Prep === 'boolean') {
               STATE.m1.h2so4Prep = snap.h2so4Prep;
               if (snap.h2so4Prep) { STATE.m1.h2so4Vol = 12; STATE.m1.iceBathOn = true; STATE.m1.iceTemp = 6.2; }
@@ -4750,6 +4795,8 @@
         document.getElementById('receipt-timestamp').textContent = STATE.gradedFinalizedAt || '—';
         document.getElementById('receipt-checksum').textContent = computeChecksum();
         document.getElementById('receipt-duration').textContent = formatDuration(STATE.gradedRemainingSec);
+        const riEl = document.getElementById('receipt-integrity');
+        if (riEl) riEl.textContent = `${STATE.scores.procedural}% Procedural • ${STATE.scores.safety}% Safety • Locked`;
       }
       renderAll();
       switchTab(STATE.activeTab || 1);

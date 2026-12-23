@@ -177,29 +177,168 @@
   }
 
   // -------------------------------------------------------------------------
-  // 3. GLOBAL WCAG KEYBOARD ESCAPE-TO-CLOSE FOR ALL MODALS (#17)
+  // 2b. SERVICE WORKER UPDATE BANNER (#20)
   // -------------------------------------------------------------------------
+  function initSwUpdateListener() {
+    if (!('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.addEventListener('message', (ev) => {
+      if (!ev.data || ev.data.type !== 'SW_UPDATED') return;
+      let banner = document.getElementById('nulab-update-banner');
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'nulab-update-banner';
+        banner.className = 'nulab-update-banner no-print';
+        banner.setAttribute('role', 'status');
+        banner.innerHTML = `<span>New lab update ready</span><button type="button" class="nulab-btn nulab-btn-primary" style="min-height:28px;padding:3px 9px;font-size:11px;" id="nulab-sw-reload-btn">Reload</button>`;
+        document.body.appendChild(banner);
+        document.getElementById('nulab-sw-reload-btn')?.addEventListener('click', () => {
+          global.location.reload();
+        });
+      }
+      banner.classList.remove('hidden');
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // 3. UNIFIED SVG POINTER DRAG + TAP-ASSIST & A11Y HELPERS (#12, #13)
+  // -------------------------------------------------------------------------
+  function enhanceSvgA11y(svgEl) {
+    if (!svgEl || !svgEl.querySelectorAll) return;
+    svgEl.querySelectorAll('.svg-draggable, [data-svg-action], [data-drag-item]').forEach((el) => {
+      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+      if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+      if (!el.dataset.nuA11yBound) {
+        el.dataset.nuA11yBound = '1';
+        el.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+          }
+        });
+      }
+    });
+  }
+
+  function attachSvgDrag(opts) {
+    const el = typeof opts.element === 'string' ? document.querySelector(opts.element) : opts.element;
+    const svg = typeof opts.svg === 'string' ? document.querySelector(opts.svg) : opts.svg;
+    if (!el || !svg) return;
+    el.style.touchAction = 'none';
+    el.style.cursor = 'grab';
+    enhanceSvgA11y(svg);
+
+    let dragging = false;
+    let startPt = { x: 0, y: 0 };
+    let grabOffset = { x: 0, y: 0 };
+
+    const clientToSvg = (cx, cy) => {
+      const pt = svg.createSVGPoint();
+      pt.x = cx;
+      pt.y = cy;
+      const ctm = svg.getScreenCTM();
+      return ctm ? pt.matrixTransform(ctm.inverse()) : { x: cx, y: cy };
+    };
+
+    const snapBack = () => {
+      if (typeof opts.onReset === 'function') opts.onReset();
+      else el.setAttribute('transform', opts.homeTransform || '');
+    };
+
+    el.addEventListener('pointerdown', (ev) => {
+      dragging = true;
+      el.style.cursor = 'grabbing';
+      startPt = clientToSvg(ev.clientX, ev.clientY);
+      grabOffset = { x: opts.offsetX || 0, y: opts.offsetY || 0 };
+      if (el.setPointerCapture) {
+        try { el.setPointerCapture(ev.pointerId); } catch (_) {}
+      }
+      if (typeof opts.onStart === 'function') opts.onStart(startPt, ev);
+    });
+
+    el.addEventListener('pointermove', (ev) => {
+      if (!dragging) return;
+      const cur = clientToSvg(ev.clientX, ev.clientY);
+      const dx = cur.x - startPt.x + grabOffset.x;
+      const dy = cur.y - startPt.y + grabOffset.y;
+      if (typeof opts.onMove === 'function') opts.onMove(dx, dy, cur, ev);
+      else el.setAttribute('transform', `translate(${dx.toFixed(1)}, ${dy.toFixed(1)})`);
+    });
+
+    const endDrag = (ev, cancelled) => {
+      if (!dragging) return;
+      dragging = false;
+      el.style.cursor = 'grab';
+      if (cancelled) {
+        snapBack();
+        return;
+      }
+      const cur = clientToSvg(ev.clientX, ev.clientY);
+      let handled = false;
+      if (typeof opts.onDrop === 'function') handled = Boolean(opts.onDrop(cur, ev));
+      if (!handled) snapBack();
+    };
+
+    el.addEventListener('pointerup', (ev) => endDrag(ev, false));
+    el.addEventListener('pointercancel', (ev) => endDrag(ev, true));
+  }
+
+  // -------------------------------------------------------------------------
+  // 4. GLOBAL WCAG KEYBOARD ESCAPE, FOCUS TRAP & ARIA-LIVE TOASTS (#13)
+  // -------------------------------------------------------------------------
+  let lastModalOpener = null;
   function initKeyboardAccessibility() {
+    const tc = document.getElementById('toast-container');
+    if (tc && !tc.getAttribute('aria-live')) tc.setAttribute('aria-live', 'polite');
+
+    document.addEventListener('focusin', (ev) => {
+      const target = ev.target;
+      if (!target || !target.closest) return;
+      if (!target.closest('.modal-backdrop, .nulab-modal-backdrop, [role="dialog"]')) {
+        lastModalOpener = target;
+      }
+    });
+
     document.addEventListener('keydown', (ev) => {
-      if (ev.key !== 'Escape') return;
       const openModals = document.querySelectorAll(
         '.modal-backdrop:not(.hidden), .nulab-modal-backdrop:not(.hidden), [role="dialog"]:not(.hidden)'
       );
-      if (openModals.length > 0) {
-        const top = openModals[openModals.length - 1];
+      if (openModals.length === 0) return;
+      const top = openModals[openModals.length - 1];
+
+      if (ev.key === 'Escape') {
         top.classList.add('hidden');
+        if (lastModalOpener && typeof lastModalOpener.focus === 'function') {
+          try { lastModalOpener.focus(); } catch (_) {}
+        }
+        return;
+      }
+
+      if (ev.key === 'Tab') {
+        const focusables = [...top.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((el) => el.offsetParent !== null);
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (ev.shiftKey && document.activeElement === first) {
+          ev.preventDefault();
+          last.focus();
+        } else if (!ev.shiftKey && document.activeElement === last) {
+          ev.preventDefault();
+          first.focus();
+        }
       }
     });
   }
 
   // -------------------------------------------------------------------------
-  // 4. UNIFIED LAB SUITE (PPE, PRE-LAB QUIZ, WASTE, AUDIT, PhLE, ZOOM, PRINT)
+  // 5. UNIFIED LAB SUITE (PPE, QUIZ, WASTE, AUDIT, PhLE, CALC, ZOOM, PRINT)
   // -------------------------------------------------------------------------
   function mountLabSuite(config) {
     if (!config || !config.experimentId) return null;
     const storageKey = `nu_lab_suite_${config.experimentId}_v1`;
     let suiteState = {
       ppe: { gown: false, goggles: false, gloves: false, sds: false },
+      ppeWarnedInGraded: false,
+      wasteWarnedInGraded: false,
       preQuizScore: null,
       preQuizAnswers: {},
       wasteSorted: {},
@@ -230,15 +369,49 @@
     const preQuiz = config.preQuiz || [];
     const phleItems = config.phleQuestions || [];
 
-    // Apply persisted Color-Blind mode
-    if (suiteState.cbSafe) document.body.classList.add('cb-safe');
+    // Soft-gate helpers (#15): one-time -5% safety deduction + warning in Graded Mode
+    const requirePpe = (onWarn) => {
+      if (isPpeDone()) return true;
+      const msg = 'PPE & Safety Gate incomplete! Complete gown, goggles, gloves, and GHS brief.';
+      if (!suiteState.ppeWarnedInGraded) {
+        suiteState.ppeWarnedInGraded = true;
+        saveSuite();
+        if (typeof config.onSafetyDeduction === 'function') {
+          config.onSafetyDeduction(5, 'Initiated wet-bench step before completing PPE & GHS Safety Gate.');
+        }
+      }
+      if (typeof onWarn === 'function') onWarn(msg);
+      else if (typeof config.notify === 'function') config.notify(`${msg} (-5% safety soft-gate applied once).`, 'warn');
+      return false;
+    };
 
-    // Mount Policy Notice Bar (Instructor Deadline / Attempt Caps #14)
+    const requireWaste = (onWarn) => {
+      if (isWasteDone()) return true;
+      const msg = 'DENR DAO 2013-22 Waste Segregation incomplete!';
+      if (!suiteState.wasteWarnedInGraded) {
+        suiteState.wasteWarnedInGraded = true;
+        saveSuite();
+        if (typeof config.onSafetyDeduction === 'function') {
+          config.onSafetyDeduction(5, 'Finalized submission before completing DENR waste segregation.');
+        }
+      }
+      if (typeof onWarn === 'function') onWarn(msg);
+      else if (typeof config.notify === 'function') config.notify(`${msg} (-5% safety soft-gate applied once).`, 'warn');
+      return false;
+    };
+
+    // Apply persisted Color-Blind & High-Contrast mode
+    if (suiteState.cbSafe) document.body.classList.add('cb-safe');
+    try {
+      if (localStorage.getItem('nu_high_contrast_v1') === '1') document.body.classList.add('nu-high-contrast');
+    } catch (_) {}
+
+    // Mount Policy Notice Bar (#14)
     const policyBar = document.createElement('div');
     policyBar.id = 'nulab-policy-bar';
     policyBar.className = 'nulab-policy-bar hidden no-print';
 
-    // Mount Suite Toolbar right below header (or inside mountTarget)
+    // Mount Suite Toolbar right below header
     const bar = document.createElement('div');
     bar.id = 'nulab-suite-bar';
     bar.className = 'nulab-suite-bar no-print';
@@ -249,6 +422,7 @@
         <button id="nulab-btn-prequiz" type="button" class="nulab-btn">Pre-Lab Quiz</button>
         <button id="nulab-btn-waste" type="button" class="nulab-btn">DENR Waste Station</button>
         <button id="nulab-btn-audit" type="button" class="nulab-btn">Technique Audit &amp; PhLE</button>
+        <button id="nulab-btn-calc" type="button" class="nulab-btn" title="Open Molarity, % Yield, H-H pH & Reagent MW Reference">🧮 Lab Calc &amp; MW</button>
       </div>
       <div class="nulab-suite-group">
         <button id="nulab-btn-resume" type="button" class="nulab-btn" title="Restore saved cloud bench snapshot from another device">Resume Cloud State</button>
@@ -627,6 +801,87 @@
       }
     };
 
+    // --- Modal 5: Floating Lab Calculator & Reagent MW Reference (#19) ---
+    const renderCalcModal = () => {
+      const reagents = [
+        ['Salicylic Acid', '138.12', '1.44 g/cm³', '159 °C (m.p.)'],
+        ['Acetic Anhydride', '102.09', '1.082 g/mL', '140 °C (b.p.)'],
+        ['Aspirin (ASA)', '180.16', '1.40 g/cm³', '135–136 °C (m.p.)'],
+        ['Aniline', '93.13', '1.022 g/mL', '184 °C (b.p.)'],
+        ['Acetanilide', '135.17', '1.219 g/cm³', '113–115 °C (m.p.)'],
+        ['Sucrose', '342.30', '1.587 g/cm³', '186 °C (dec.)'],
+        ['Ethanol', '46.07', '0.789 g/mL', '78.4 °C (b.p.)'],
+        ['Benzaldehyde', '106.12', '1.044 g/mL', '178 °C (b.p.)'],
+        ['Benzoic Acid', '122.12', '1.27 g/cm³', '122.4 °C (m.p.)'],
+        ['PABA', '137.14', '1.374 g/cm³', '187–189 °C (m.p.)'],
+        ['Benzocaine', '165.19', '1.17 g/cm³', '88–90 °C (m.p.)'],
+        ['p-Aminophenol', '109.13', '1.21 g/cm³', '187 °C (m.p.)'],
+        ['Paracetamol', '151.16', '1.263 g/cm³', '169–171 °C (m.p.)'],
+        ['DCM (CH₂Cl₂)', '84.93', '1.33 g/mL', '40.0 °C (b.p.)']
+      ];
+      const body = `
+        <div style="margin-bottom:0.9rem;">
+          <div style="font-size:12px;font-weight:800;margin-bottom:0.35rem;">1. Stoichiometry, Mass ↔ Moles &amp; % Yield</div>
+          <div class="nulab-calc-row">
+            <div><label>Mass (g)</label><input id="nc-mass" type="number" step="0.01" value="2.00"></div>
+            <div><label>MW (g/mol)</label><input id="nc-mw" type="number" step="0.01" value="138.12"></div>
+            <div><label>Actual Yield (g)</label><input id="nc-act" type="number" step="0.01" value="2.10"></div>
+            <div><label>Product MW (g/mol)</label><input id="nc-pmw" type="number" step="0.01" value="180.16"></div>
+          </div>
+          <div id="nc-stoich-out" style="font-size:12px;font-weight:700;color:#0F766E;"></div>
+        </div>
+        <div style="border-top:1px solid #E2E8F0;padding-top:0.75rem;margin-bottom:0.9rem;">
+          <div style="font-size:12px;font-weight:800;margin-bottom:0.35rem;">2. Dilution (C₁V₁ = C₂V₂) &amp; Henderson–Hasselbalch</div>
+          <div class="nulab-calc-row">
+            <div><label>C₁ (M)</label><input id="nc-c1" type="number" step="0.1" value="6.0"></div>
+            <div><label>C₂ (M)</label><input id="nc-c2" type="number" step="0.1" value="0.5"></div>
+            <div><label>V₂ (mL)</label><input id="nc-v2" type="number" step="1" value="50"></div>
+            <div><label>pKₐ / pH</label><input id="nc-pka" type="number" step="0.1" value="4.2"></div>
+          </div>
+          <div class="nulab-calc-row" style="grid-template-columns:1fr 2fr;">
+            <div><label>Solution pH</label><input id="nc-ph" type="number" step="0.1" value="5.2"></div>
+            <div id="nc-hh-out" style="display:flex;align-items:center;font-size:12px;font-weight:700;color:#1E3A8A;"></div>
+          </div>
+        </div>
+        <div style="border-top:1px solid #E2E8F0;padding-top:0.75rem;">
+          <div style="font-size:12px;font-weight:800;margin-bottom:0.35rem;">3. NU Pharmacy Reagent Reference Table</div>
+          <div style="max-height:190px;overflow-y:auto;">
+            <table class="nulab-mw-table">
+              <thead><tr><th>Reagent</th><th>MW (g/mol)</th><th>Density</th><th>m.p. / b.p.</th></tr></thead>
+              <tbody>${reagents.map((r) => `<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      openSuiteModal('Offline Chemistry Utility', 'Lab Calculator & Reagent MW Reference', body);
+      const recompute = () => {
+        const mass = parseFloat(document.getElementById('nc-mass')?.value) || 0;
+        const mw = parseFloat(document.getElementById('nc-mw')?.value) || 1;
+        const act = parseFloat(document.getElementById('nc-act')?.value) || 0;
+        const pmw = parseFloat(document.getElementById('nc-pmw')?.value) || 1;
+        const moles = mass / mw;
+        const theo = moles * pmw;
+        const pct = theo > 0 ? (act / theo) * 100 : 0;
+        const sOut = document.getElementById('nc-stoich-out');
+        if (sOut) sOut.textContent = `Moles = ${moles.toFixed(4)} mol • Theoretical = ${theo.toFixed(3)} g • % Yield = ${pct.toFixed(1)}%`;
+
+        const c1 = parseFloat(document.getElementById('nc-c1')?.value) || 1;
+        const c2 = parseFloat(document.getElementById('nc-c2')?.value) || 0;
+        const v2 = parseFloat(document.getElementById('nc-v2')?.value) || 0;
+        const v1 = (c2 * v2) / c1;
+        const pka = parseFloat(document.getElementById('nc-pka')?.value) || 4.2;
+        const ph = parseFloat(document.getElementById('nc-ph')?.value) || 5.2;
+        const ratio = Math.pow(10, ph - pka);
+        const pctIonAcid = (ratio / (1 + ratio)) * 100;
+        const hOut = document.getElementById('nc-hh-out');
+        if (hOut) hOut.textContent = `Dilution V₁ = ${v1.toFixed(2)} mL • [A⁻]/[HA] = ${ratio.toFixed(2)} (${pctIonAcid.toFixed(1)}% ionized acid)`;
+      };
+      ['nc-mass', 'nc-mw', 'nc-act', 'nc-pmw', 'nc-c1', 'nc-c2', 'nc-v2', 'nc-pka', 'nc-ph'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('input', recompute);
+      });
+      recompute();
+    };
+
     // --- Formal Print / PDF Report (#18) ---
     const triggerFormalPrint = () => {
       const meta = typeof config.getPrintMeta === 'function' ? config.getPrintMeta() : {};
@@ -665,17 +920,18 @@
       global.print();
     };
 
-    // --- Bench Zoom Cycle (#16) ---
+    // --- Bench Zoom Cycle (#11) ---
     const applyZoom = () => {
-      const target = config.benchSvgSelector ? document.querySelector(config.benchSvgSelector) : document.querySelector('svg[id*="bench"]');
-      if (target) {
+      const sel = config.benchSvgSelector || 'svg[id*="bench"]';
+      const targets = document.querySelectorAll(sel);
+      targets.forEach((target) => {
         const wrap = target.parentElement;
         if (wrap) wrap.classList.add('bench-zoom-wrap');
         target.classList.add('bench-zoom-target');
-        const scale = suiteState.benchZoom / 100;
-        target.style.transform = scale === 1 ? '' : `scale(${scale})`;
-        target.style.width = scale === 1 ? '100%' : `${suiteState.benchZoom}%`;
-      }
+        target.style.transform = '';
+        target.style.width = suiteState.benchZoom === 100 ? '100%' : `${suiteState.benchZoom}%`;
+        target.style.maxWidth = suiteState.benchZoom === 100 ? '100%' : 'none';
+      });
       updateToolbarLabels();
     };
 
@@ -684,6 +940,7 @@
     document.getElementById('nulab-btn-prequiz').onclick = renderPreQuizModal;
     document.getElementById('nulab-btn-waste').onclick = renderWasteModal;
     document.getElementById('nulab-btn-audit').onclick = renderAuditAndPhleModal;
+    document.getElementById('nulab-btn-calc').onclick = renderCalcModal;
     document.getElementById('nulab-btn-print').onclick = triggerFormalPrint;
 
     document.getElementById('nulab-btn-zoom').onclick = () => {
@@ -729,7 +986,7 @@
       };
     }
 
-    // Load Instructor Policy / Deadlines (#14) when Firebase Auth is ready
+    // Load Instructor Policy / Deadlines (#14) normalized
     const loadPolicy = () => {
       if (!global.NULabSync || typeof global.NULabSync.onAuthReady !== 'function') return false;
       global.NULabSync.onAuthReady(async ({ user }) => {
@@ -737,19 +994,27 @@
         try {
           const cfg = await global.NULabSync.getLabConfig(config.experimentId);
           if (!cfg) return;
+          const isPastDue = Boolean(cfg.deadlineIso && Date.now() > new Date(cfg.deadlineIso).getTime());
+          const normalized = {
+            gradedEnabled: cfg.gradedEnabled !== false,
+            deadlineIso: cfg.deadlineIso || '',
+            isPastDue,
+            maxGradedAttempts: Number(cfg.maxGradedAttempts || 0),
+            timeLimitMinutes: Number(cfg.timeLimitMinutes || 0)
+          };
           const parts = [];
-          if (cfg.deadlineIso) {
-            const dt = new Date(cfg.deadlineIso);
-            const past = Date.now() > dt.getTime();
-            parts.push(`Deadline: ${dt.toLocaleString()}${past ? ' (Past Due — Late Flag Active)' : ''}`);
+          if (normalized.deadlineIso) {
+            const dt = new Date(normalized.deadlineIso);
+            parts.push(`Deadline: ${dt.toLocaleString()}${isPastDue ? ' (Past Due — Late Flag Active)' : ''}`);
           }
-          if (cfg.maxGradedAttempts > 0) parts.push(`Max Graded Attempts: ${cfg.maxGradedAttempts}`);
-          if (cfg.gradedEnabled === false) parts.push('Graded Mode Currently Paused by Instructor');
+          if (normalized.maxGradedAttempts > 0) parts.push(`Max Graded Attempts: ${normalized.maxGradedAttempts}`);
+          if (normalized.timeLimitMinutes > 0) parts.push(`Time Limit: ${normalized.timeLimitMinutes} min`);
+          if (!normalized.gradedEnabled) parts.push('Graded Mode Currently Paused by Instructor');
           if (parts.length > 0) {
             policyBar.innerHTML = `<span><strong>Instructor Policy:</strong> ${escapeHtml(parts.join(' · '))}</span>`;
             policyBar.classList.remove('hidden');
           }
-          if (typeof config.onPolicyLoaded === 'function') config.onPolicyLoaded(cfg);
+          if (typeof config.onPolicyLoaded === 'function') config.onPolicyLoaded(normalized);
         } catch (_) {}
       });
       return true;
@@ -764,10 +1029,13 @@
 
     updateToolbarLabels();
     applyZoom();
+    document.querySelectorAll(config.benchSvgSelector || 'svg[id*="bench"]').forEach(enhanceSvgA11y);
 
     return {
       isPpeDone,
       isWasteDone,
+      requirePpe,
+      requireWaste,
       getSuiteSummary: () => ({
         ppeVerified: isPpeDone(),
         wasteSegregated: isWasteDone(),
@@ -777,12 +1045,14 @@
       openPpeModal: renderPpeModal,
       openWasteModal: renderWasteModal,
       openAuditModal: renderAuditAndPhleModal,
+      openCalcModal: renderCalcModal,
       printReport: triggerFormalPrint
     };
   }
 
   function bootstrap() {
     initPWA();
+    initSwUpdateListener();
     initKeyboardAccessibility();
   }
 
@@ -795,6 +1065,8 @@
   global.NULabCore = {
     playTone,
     mountLabSuite,
-    escapeHtml
+    escapeHtml,
+    attachSvgDrag,
+    enhanceSvgA11y
   };
 })(window);
