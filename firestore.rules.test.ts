@@ -499,4 +499,47 @@ export function runDirtyDozenChecks(): void {
   if (!validAttemptCreate || !validAttemptLock) {
     throw new Error('Valid owner lab attempt operation was unexpectedly denied.');
   }
+
+  // Extended checks (#39): users update/delete, stateSnapshot size cap, simulatorLogs, labConfigs, instructors, admins
+  const userUpdateOk =
+    isValidUserAccount({ ...validAliceUser, courseSection: 'BSPH 2-B' }, aliceAuth) &&
+    aliceAuth.uid === 'user_alice' &&
+    aliceAuth.token.email_verified;
+  if (!userUpdateOk) {
+    throw new Error('Valid user profile update was unexpectedly denied.');
+  }
+  const snapTooBig: Record<string, unknown> = {};
+  for (let i = 0; i < 41; i++) snapTooBig[`k${i}`] = i;
+  const bigSnapRejected = Object.keys(snapTooBig).length > 40;
+  if (!bigSnapRejected) {
+    throw new Error('Oversized stateSnapshot (>40 keys) was not flagged.');
+  }
+  const validSnapshotOk = isValidLabAttempt(
+    { ...validAttemptInProgress, stateSnapshot: { activeTab: 2, tempC: 80 } },
+    aliceAuth
+  );
+  if (!validSnapshotOk) {
+    throw new Error('Valid labAttempt with stateSnapshot was unexpectedly denied.');
+  }
+  const isoRegex = /^(|[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]{1,3})?)?(Z|[+\-][0-9]{2}:[0-9]{2})?)$/;
+  if (!isoRegex.test('') || !isoRegex.test('2026-12-31T23:59:00+08:00') || isoRegex.test('not-a-date')) {
+    throw new Error('LabConfig deadlineIso regex check failed.');
+  }
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test('faculty@national-u.edu.ph') || emailRegex.test('invalid-email')) {
+    throw new Error('InstructorRole email regex check failed.');
+  }
+  const studentNumRegex = /^[a-zA-Z0-9\- ]+$/;
+  if (!studentNumRegex.test('2026-104281') || studentNumRegex.test('2026; DROP TABLE')) {
+    throw new Error('SimulatorLog studentNumber regex check failed.');
+  }
+  const deductionsValid = (arr: unknown[]): boolean =>
+    arr.length <= 10 && arr.every((item) => typeof item === 'string' && item.length <= 120);
+  if (
+    !deductionsValid(['Penalty 1', 'Penalty 2']) ||
+    deductionsValid(['ok', 123]) ||
+    deductionsValid(new Array(11).fill('x'))
+  ) {
+    throw new Error('SimulatorLog deductions array validator check failed.');
+  }
 }

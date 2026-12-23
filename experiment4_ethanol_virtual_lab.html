@@ -578,7 +578,7 @@
         </div>
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-950/80 border border-amber-400/50 text-[11px] font-semibold text-amber-100">
           <span id="hud-mode-label" class="text-amber-300">Guided Pre-Lab</span>
-          <span id="hud-timer-wrap" class="hidden mono text-teal-300">• ⏱ <span id="hud-attempt-timer">05:00</span></span>
+          <span id="hud-timer-wrap" class="hidden mono text-teal-300">• ⏱ <span id="hud-attempt-timer">15:00</span></span>
           <span>•</span>
           <span>Procedural: <strong id="hud-score-proc">100%</strong></span>
           <span>•</span>
@@ -2099,7 +2099,7 @@
         </div>
 
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 leading-relaxed">
-          <strong>Clinical Pharmacy Summary (Post-Lab Q3):</strong> Hepatic <strong>Alcohol Dehydrogenase (ADH)</strong> oxidizes ethanol to toxic <strong>acetaldehyde</strong>, which mitochondrial <strong>Aldehyde Dehydrogenase 2 (ALDH2)</strong> rapidly converts into harmless <strong>acetate</strong> $\rightarrow$ <strong>Acetyl-CoA</strong> $\rightarrow$ $\text{CO}_2 + \text{H}_2\text{O}$. Chronic intake induces microsomal <strong>CYP2E1</strong> (increasing acetaminophen NAPQI hepatotoxicity risk).
+          <strong>Clinical Pharmacy Summary (Post-Lab Q3):</strong> Hepatic <strong>Alcohol Dehydrogenase (ADH)</strong> oxidizes ethanol to toxic <strong>acetaldehyde</strong>, which mitochondrial <strong>Aldehyde Dehydrogenase 2 (ALDH2)</strong> rapidly converts into harmless <strong>acetate</strong> → <strong>Acetyl-CoA</strong> → CO₂ + H₂O. Chronic intake induces microsomal <strong>CYP2E1</strong> (increasing acetaminophen NAPQI hepatotoxicity risk).
         </div>
       </div>
     </div>
@@ -3635,7 +3635,7 @@
         }
         if (filtTop) filtTop.setAttribute('opacity', (0.88 * (1 - e)).toFixed(2));
         if (phaseLine) phaseLine.setAttribute('opacity', (1 - e).toFixed(2));
-        if (badge) badge.textContent = `${Math.round(250 * e)} mL`;
+        if (badge) badge.textContent = `${Math.round(18 * e)} mL`;
       }, () => {
         animateValue(300, e => {
           if (cyl) cyl.setAttribute('transform', `translate(${(532 + 22 * e).toFixed(1)}, ${(92 - 10 * e).toFixed(1)}) rotate(${(56 * e).toFixed(1)})`);
@@ -3651,7 +3651,7 @@
               cylMen.setAttribute('d', `M-11.5,${topY.toFixed(1)} Q0,${(topY + 3.5).toFixed(1)} 11.5,${topY.toFixed(1)}`);
               cylMen.setAttribute('opacity', h > 2 ? '1' : '0');
             }
-            if (badge) badge.textContent = `${Math.round(250 * (1 - e))} mL`;
+            if (badge) badge.textContent = `${Math.round(18 * (1 - e))} mL`;
           }, () => {
             if (pourFx) pourFx.setAttribute('opacity', '0');
             if (cylMen) cylMen.setAttribute('opacity', '0');
@@ -3661,8 +3661,8 @@
               if (cyl) cyl.setAttribute('transform', 'translate(532, 92)');
               STATE.m2.potLoaded = true;
               ws2Busy = false;
-              logAudit('Transferred salted-out ethanol phase via 250 mL graduated cylinder into round-bottom distillation pot.');
-              showToast('🫗 Measured &amp; poured 250 mL salted-out ethanol into distillation pot! Add <strong>Boiling Chips</strong> before heating.', 'ok');
+              logAudit('Transferred ~18 mL salted-out crude ethanol-rich phase (from 20 g sucrose broth) into round-bottom distillation pot.');
+              showToast('🫗 Measured &amp; poured salted-out ethanol layer (~18 mL crude organic phase) into distillation pot! Add <strong>Boiling Chips</strong> before heating.', 'ok');
               renderMeeting2();
               updateProgress();
               saveState();
@@ -3698,7 +3698,15 @@
 
     function toggleCondenserWater() {
       STATE.m2.waterOn = !STATE.m2.waterOn;
-      playTone('pour');
+      if (!STATE.m2.waterOn && STATE.m2.heating) {
+        deductSafety(12, 'Turned Liebig condenser cooling water OFF during active ethanol distillation!');
+        STATE.m2.heating = false;
+        if (distTimerId) { clearInterval(distTimerId); distTimerId = null; }
+        playTone('alert');
+        showToast('<strong>SAFETY VIOLATION (-12%):</strong> Never shut off condenser cooling water while heating ethanol! Heater auto-stopped.', 'error');
+      } else {
+        playTone('pour');
+      }
       renderMeeting2();
       saveState();
     }
@@ -3720,6 +3728,11 @@
         return;
       }
       if (m.heating) return;
+      if (m.bulbPos && m.bulbPos !== 'sidearm' && !m.bulbWarned) {
+        m.bulbWarned = true;
+        deductProcedural(4, `Thermometer bulb positioned too ${m.bulbPos} (inaccurate head vapor reading).`);
+        showToast(`<strong>Procedural Note (-4%):</strong> Position the thermometer bulb level with the still-head sidearm (not ${m.bulbPos}).`, 'warn');
+      }
       if (!m.chipsAdded && !m.bumped) {
         m.bumped = true;
         deductProcedural(10, 'Heated distillation pot without boiling chips, causing violent bumping.');
@@ -3750,7 +3763,10 @@
 
     function cutDistillationFraction() {
       const m = STATE.m2;
-      if (!m.heating && m.distVol < 2) { showToast('Start heating and collect the 78.4 °C ethanol fraction first.', 'warn'); return; }
+      if (m.distVol < 3.0) {
+        showToast(`Collect at least <strong>3.0 mL</strong> of distillate near 78.4 °C before cutting (currently ${m.distVol.toFixed(1)} mL).`, 'warn');
+        return;
+      }
       m.heating = false;
       if (distTimerId) { clearInterval(distTimerId); distTimerId = null; }
       m.fractionCut = true;
@@ -3765,18 +3781,15 @@
     function runHydrometerTest() {
       const m = STATE.m2;
       if (!m.fractionCut) { showToast('Cut the ethanol distillation fraction first.', 'warn'); return; }
-      const theoMass = (STATE.session.sucroseMass / 342.30) * 4 * 46.07;
-      let eff = STATE.session.baseEff;
-      if (STATE.m1.aerobicPenalty) eff *= 0.80;
-      if (m.iceBathOn) eff = Math.min(0.92, eff * 1.05);
-      if (m.bumped) eff *= 0.92;
       m.density = m.overshotWater ? 0.935 : 0.822;
       m.abv = m.overshotWater ? 48.2 : 90.4;
-      m.actualMass = Number((theoMass * eff).toFixed(2));
+      // Exact mass-balance: pure ethanol mass = V_distillate × ρ_distillate × w/w fraction
+      const abvWtFrac = m.overshotWater ? 0.408 : 0.862;
+      m.actualMass = Number((m.distVol * m.density * abvWtFrac).toFixed(2));
       m.hydrometerDone = true;
       playTone('beep');
-      logAudit(`USP Hydrometer: ρ = ${m.density.toFixed(3)} g/mL (${m.abv.toFixed(1)}% ABV), Actual Yield = ${m.actualMass.toFixed(2)} g.`);
-      showToast(`📏 USP Hydrometer: <strong>${m.abv.toFixed(1)}% ABV</strong> (ρ = ${m.density.toFixed(3)} g/mL) • Actual Ethanol = <strong>${m.actualMass.toFixed(2)} g</strong>!`, 'ok');
+      logAudit(`USP Hydrometer: ρ = ${m.density.toFixed(3)} g/mL (${m.abv.toFixed(1)}% ABV, ${(abvWtFrac * 100).toFixed(1)}% w/w), Pure Ethanol Mass = ${m.actualMass.toFixed(2)} g.`);
+      showToast(`📏 USP Hydrometer: <strong>${m.abv.toFixed(1)}% ABV</strong> (ρ = ${m.density.toFixed(3)} g/mL) • Pure Ethanol = <strong>${m.actualMass.toFixed(2)} g</strong>!`, 'ok');
       renderMeeting2();
       updateProgress();
       saveState();

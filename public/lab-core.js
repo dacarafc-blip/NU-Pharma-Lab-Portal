@@ -665,17 +665,18 @@
       global.print();
     };
 
-    // --- Bench Zoom Cycle (#16) ---
+    // --- Bench Zoom Cycle (#11, #16) ---
     const applyZoom = () => {
-      const target = config.benchSvgSelector ? document.querySelector(config.benchSvgSelector) : document.querySelector('svg[id*="bench"]');
-      if (target) {
+      const sel = config.benchSvgSelector || 'svg[id*="bench"]';
+      const targets = document.querySelectorAll(sel);
+      targets.forEach((target) => {
         const wrap = target.parentElement;
         if (wrap) wrap.classList.add('bench-zoom-wrap');
         target.classList.add('bench-zoom-target');
-        const scale = suiteState.benchZoom / 100;
-        target.style.transform = scale === 1 ? '' : `scale(${scale})`;
-        target.style.width = scale === 1 ? '100%' : `${suiteState.benchZoom}%`;
-      }
+        target.style.transform = '';
+        target.style.width = suiteState.benchZoom === 100 ? '100%' : `${suiteState.benchZoom}%`;
+        target.style.maxWidth = suiteState.benchZoom === 100 ? '100%' : 'none';
+      });
       updateToolbarLabels();
     };
 

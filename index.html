@@ -836,6 +836,10 @@
             <a href="experiment2_aspirin_virtual_lab.html" class="btn btn-dark-ghost">💊 Exp. 2: Aspirin</a>
             <a href="experiment3_acetanilide_virtual_lab.html" class="btn btn-teal">⚗️ Exp. 3: Acetanilide</a>
             <a href="experiment4_ethanol_virtual_lab.html" class="btn btn-dark-ghost">🍶 Exp. 4: Ethanol</a>
+            <a href="experiment5_benzoic_acid_virtual_lab.html" class="btn btn-dark-ghost">🧴 Exp. 5: Benzoic Acid</a>
+            <a href="experiment6_benzocaine_virtual_lab.html" class="btn btn-dark-ghost">🔥 Exp. 6: Benzocaine</a>
+            <a href="experiment7_paracetamol_virtual_lab.html" class="btn btn-dark-ghost">🩺 Exp. 7: Paracetamol</a>
+            <a id="btn-hero-resume-last" href="#" class="btn btn-nu-gold hidden">↺ Resume Last Lab</a>
             <button id="btn-hero-create-account" type="button" class="btn btn-dark-ghost">👤 Create Student Account</button>
             <button type="button" onclick="openModal('modal-curriculum')" class="btn btn-dark-ghost">📚 Course Mapping &amp; Rubric</button>
           </div>
@@ -868,11 +872,11 @@
 
     <!-- COURSE FILTER & SEARCH BAR -->
     <div class="filter-bar">
-      <div class="course-tabs" role="tablist" aria-label="Pharmacy Course Filter">
-        <button type="button" class="course-tab active" onclick="filterExperiments('all', this)">All Experiments (11)</button>
-        <button type="button" class="course-tab" onclick="filterExperiments('orgchem', this)">Pharmaceutical Organic Chemistry (4)</button>
-        <button type="button" class="course-tab" onclick="filterExperiments('medchem', this)">Pharmaceutical Organic Medicinal Chemistry (7)</button>
-        <button type="button" class="course-tab" onclick="filterExperiments('live', this)">Live Interactive Simulators</button>
+      <div id="portal-course-tabs" class="course-tabs" role="tablist" aria-label="Pharmacy Course Filter">
+        <button type="button" class="course-tab active" role="tab" aria-selected="true" data-filter="all" onclick="filterExperiments('all', this)">All Experiments (11)</button>
+        <button type="button" class="course-tab" role="tab" aria-selected="false" data-filter="orgchem" onclick="filterExperiments('orgchem', this)">Pharmaceutical Organic Chemistry (4)</button>
+        <button type="button" class="course-tab" role="tab" aria-selected="false" data-filter="medchem" onclick="filterExperiments('medchem', this)">Pharmaceutical Organic Medicinal Chemistry (7)</button>
+        <button type="button" class="course-tab" role="tab" aria-selected="false" data-filter="live" onclick="filterExperiments('live', this)">Live Interactive Simulators</button>
       </div>
       <input id="exp-search" type="search" oninput="applySearchFilter()" class="search-input" placeholder="Search reaction, functional group, or drug..." />
     </div>
@@ -992,7 +996,7 @@
         </div>
         <div class="card-footer">
           <a href="experiment5_benzoic_acid_virtual_lab.html" class="btn btn-teal" style="flex:1;">⚗️ Launch Full Simulator</a>
-          <button type="button" onclick="openModulePreview('exp5_benzoic')" class="btn btn-outline">Pre-Lab Sheet</button>
+          <button type="button" onclick="openModulePreview('exp5_benzoic_acid')" class="btn btn-outline">Pre-Lab Sheet</button>
         </div>
       </article>
 
@@ -1153,7 +1157,7 @@
   </footer>
 
   <!-- PRE-LAB MODULE PREVIEW MODAL -->
-  <div id="modal-module" class="modal-backdrop hidden">
+  <div id="modal-module" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mod-title" onclick="if (event.target === this) closeModal('modal-module')">
     <div class="modal-card">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.75rem;border-bottom:1px solid #E2E8F0;padding-bottom:0.75rem;">
         <div>
@@ -1168,36 +1172,36 @@
   </div>
 
   <!-- LAB SAFETY & PDEA PRECURSOR MODAL -->
-  <div id="modal-sds" class="modal-backdrop hidden">
+  <div id="modal-sds" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sds-modal-title" onclick="if (event.target === this) closeModal('modal-sds')">
     <div class="modal-card">
       <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #E2E8F0;padding-bottom:0.75rem;">
-        <h3 style="margin:0;font-size:1.05rem;font-weight:800;color:#0F172A;">☣️ NU Pharmacy Laboratory Safety, GHS &amp; PDEA Precursor Guidelines</h3>
+        <h3 id="sds-modal-title" style="margin:0;font-size:1.05rem;font-weight:800;color:#0F172A;">☣️ NU Pharmacy Laboratory Safety, GHS &amp; PDEA Precursor Guidelines</h3>
         <button type="button" onclick="closeModal('modal-sds')" class="btn btn-outline">✕ Close</button>
       </div>
-      <div style="padding:0.9rem 0;font-size:12.5px;color:#334155;line-height:1.6;space-y:0.6rem;">
-        <p><strong>1. Mandatory Personal Protective Equipment (PPE):</strong> White buttoned laboratory gown, ANSI Z87.1 chemical splash goggles, nitrile gloves, and closed-toe shoes are required at all times inside NU Pharmacy laboratories.</p>
-        <p><strong>2. Controlled Precursor Accountability (Acetic Anhydride):</strong> Acetic anhydride is listed under PDEA controlled chemical precursors. Dispense strictly using dedicated calibrated pipettes (<code>PIP. B</code>) and record exact drop counts and gravimetric balances.</p>
-        <p><strong>3. Volatile &amp; Toxic Fume Hood Protocol:</strong> Chloroform (<code>CHCl₃</code>), aniline vapors, and concentrated nitric/sulfuric acid mixtures must be manipulated exclusively inside an operating exhaust fume hood.</p>
-        <p><strong>4. Chemical Waste Segregation:</strong> Separate aqueous acidic filtrates, halogenated organic waste (carbylamine test), and heavy-metal iron wastes into labeled carboys.</p>
+      <div style="padding:0.9rem 0;font-size:12.5px;color:#334155;line-height:1.6;display:flex;flex-direction:column;gap:0.55rem;">
+        <p style="margin:0;"><strong>1. Mandatory Personal Protective Equipment (PPE):</strong> White buttoned laboratory gown, ANSI Z87.1 chemical splash goggles, nitrile gloves, and closed-toe shoes are required across all 7 simulators.</p>
+        <p style="margin:0;"><strong>2. Controlled Precursor Accountability (RA 9165 / PDEA Table I &amp; II):</strong> Acetic anhydride (Exp. 2, 3, 7) and regulated acids/solvents must be dispensed strictly in fume hoods with calibrated glassware and gravimetric logging.</p>
+        <p style="margin:0;"><strong>3. Fume Hood &amp; Hazard Highlights by Experiment:</strong> Exp. 1 (DCM/Aniline/Br₂/UV 254 nm), Exp. 2 (Ac₂O/H₃PO₄), Exp. 3 (Aniline/Ac₂O/CHCl₃/Br₂), Exp. 4 (Flammable EtOH/K₂Cr₂O₇/Ba(OH)₂), Exp. 5 (Conc. H₂SO₄/KOH/HCl/K₂Cr₂O₇/Br₂), Exp. 6 (Conc. H₂SO₄/EtOH reflux), Exp. 7 (<em>p</em>-Aminophenol/Ac₂O).</p>
+        <p style="margin:0;"><strong>4. DENR DAO 2013-22 Waste Segregation:</strong> Separate Halogenated Organics (DCM/CHCl₃), Non-Halogenated Organics (EtOH/Hexane/Pet. Ether), Aqueous Acid/Base &amp; Heavy-Metal Filtrates, and Solid Contaminated Waste (Silica/Filter Paper/Norit).</p>
       </div>
     </div>
   </div>
 
   <!-- CURRICULUM & RUBRIC MODAL -->
-  <div id="modal-curriculum" class="modal-backdrop hidden">
+  <div id="modal-curriculum" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="curr-modal-title" onclick="if (event.target === this) closeModal('modal-curriculum')">
     <div class="modal-card">
       <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #E2E8F0;padding-bottom:0.75rem;">
-        <h3 style="margin:0;font-size:1.05rem;font-weight:800;color:#0F172A;">📚 Course Mapping &amp; Virtual Lab Grading Rubric</h3>
+        <h3 id="curr-modal-title" style="margin:0;font-size:1.05rem;font-weight:800;color:#0F172A;">📚 Course Mapping &amp; Virtual Lab Grading Rubric</h3>
         <button type="button" onclick="closeModal('modal-curriculum')" class="btn btn-outline">✕ Close</button>
       </div>
       <div style="padding:0.9rem 0;font-size:12.5px;color:#334155;line-height:1.6;">
-        <p><strong>Standard Virtual Laboratory Evaluation Breakdown:</strong></p>
+        <p><strong>Standard Virtual Laboratory Evaluation Breakdown (All 7 Live Labs):</strong></p>
         <ul style="padding-left:1.2rem;margin:0.4rem 0 0.8rem;">
-          <li><strong>Procedural Technique Score (40%):</strong> Analytical balance taring, controlled two-stage crystallization cooling, ice-cold crystal rinsing, thermal control during nitration, and slow capillary MP ramp rate (1–2 °C/min).</li>
-          <li><strong>Laboratory Safety Compliance (20%):</strong> Mandatory use of the Virtual Fume Hood during volatile/toxic heating steps and proper reagent handling.</li>
-          <li><strong>Stoichiometry, Observations &amp; Post-Lab Analysis (40%):</strong> Limiting-reagent theoretical yield, gravimetric actual &amp; percentage yield, qualitative test principles, and pharmaceutical/therapeutic discussion questions.</li>
+          <li><strong>Procedural Technique Score (40%):</strong> Analytical balance taring &amp; draft shield, graduated cylinder/pipette dosing, thermal control &amp; slow capillary MP ramp (1–3 °C/min), and complete isolation steps.</li>
+          <li><strong>Laboratory Safety &amp; Waste Compliance (20%):</strong> Mandatory PPE gate, active Fume Hood sash for volatile/toxic reagents, proper venting/ice-bath control, and DENR DAO 2013-22 waste segregation.</li>
+          <li><strong>Stoichiometry, Observations &amp; Post-Lab Analysis (40%):</strong> Limiting-reagent theoretical yield, actual &amp; % yield verification, qualitative confirmatory assays, spectroscopic/physical checks, and PhLE board-style reasoning.</li>
         </ul>
-        <p><strong>Academic Integrity Note:</strong> Each student receives a unique randomized gravimetric dataset (<code>ACET-2026-XXXX</code>) and verification checksum (<code>CHK-XXXX-XXXX</code>) for Canvas / MS Teams submission.</p>
+        <p><strong>Academic Integrity Note:</strong> Each student receives a unique randomized gravimetric dataset (e.g., <span class="mono">EXP1</span>, <span class="mono">ASP2</span>, <span class="mono">ACET</span>, <span class="mono">ETOH</span>, <span class="mono">BENZ</span>, <span class="mono">BNZ6</span>, <span class="mono">PCM7-2026-XXXX</span>) and anti-tamper verification checksum (<span class="mono">CHK-XXXX-XXXX</span>) for Canvas LMS submission.</p>
       </div>
     </div>
   </div>
@@ -1496,11 +1500,11 @@
         `,
         liveHref: 'experiment4_ethanol_virtual_lab.html'
       },
-      exp5_benzoic: {
+      exp5_benzoic_acid: {
         kicker: 'Pharmaceutical Organic Medicinal Chemistry • Experiment 5 (LIVE)',
         title: 'Benzoic Acid Synthesis (Cannizzaro Disproportionation)',
         html: `
-          <p><strong>Pre-Lab Overview:</strong> Benzaldehyde (which lacks an α-hydrogen) undergoes base-promoted 2:1 Cannizzaro disproportionation with concentrated KOH to yield water-soluble potassium benzoate and benzyl alcohol (<span class="mono">2 C₆H₅CHO + KOH → C₆H₅COOK + C₆H₅CH₂OH</span>), followed by HCl acidification to precipitate benzoic acid (Lit. MP = 122.4 °C).</p>
+          <p><strong>Pre-Lab Overview:</strong> Benzaldehyde (which lacks an α-hydrogen) undergoes base-promoted 2:1 Cannizzaro disproportionation with concentrated KOH to yield water-soluble potassium benzoate and benzyl alcohol (<span class="mono">2 C₆H₅CHO + KOH → C₆H₅COOK + C₆H₅CH₂OH</span>), followed by acidification to precipitate benzoic acid (Lit. MP = 122.4 °C).</p>
           <p><strong>Characterization &amp; Clinical Context:</strong> Pure benzoic acid tests negative in Brady’s (2,4-DNPH), Chromic Acid, and Bromine Water assays; structurally verified via capillary MP, Abbe refractive index (<span class="mono">1.504</span>), and solubility. Metabolized in vivo via hepatic/renal Phase II glycine conjugation to urinary hippuric acid and formulated in Whitfield’s Ointment.</p>
         `,
         liveHref: 'experiment5_benzoic_acid_virtual_lab.html'
@@ -1554,11 +1558,69 @@
       }
     };
 
+    let lastModalOpener = null;
+
+    function updateDynamicPortalCounts() {
+      const cards = Array.from(document.querySelectorAll('#exp-grid .exp-card'));
+      const counts = {
+        all: cards.length,
+        orgchem: cards.filter(c => c.getAttribute('data-course') === 'orgchem').length,
+        medchem: cards.filter(c => c.getAttribute('data-course') === 'medchem').length,
+        live: cards.filter(c => c.getAttribute('data-status') === 'live').length
+      };
+      const labels = {
+        all: `All Experiments (${counts.all})`,
+        orgchem: `Pharmaceutical Organic Chemistry (${counts.orgchem})`,
+        medchem: `Pharmaceutical Organic Medicinal Chemistry (${counts.medchem})`,
+        live: `Live Interactive Simulators (${counts.live})`
+      };
+      document.querySelectorAll('#portal-course-tabs .course-tab').forEach(btn => {
+        const key = btn.getAttribute('data-filter');
+        if (key && labels[key]) btn.textContent = labels[key];
+      });
+    }
+
+    function initResumeLastLab() {
+      const btn = document.getElementById('btn-hero-resume-last');
+      if (!btn) return;
+      const map = [
+        { key: 'nu_pharm_exp1_v1', href: 'experiment_1_basic_separation_isolation_techniques_virtual_lab.html', label: 'Exp. 1' },
+        { key: 'nu_pharm_exp2_aspirin_v1', href: 'experiment2_aspirin_virtual_lab.html', label: 'Exp. 2' },
+        { key: 'nu_exp4_aspirin_v1', href: 'experiment2_aspirin_virtual_lab.html', label: 'Exp. 2' },
+        { key: 'nu_pharm_exp3_acetanilide_v1', href: 'experiment3_acetanilide_virtual_lab.html', label: 'Exp. 3' },
+        { key: 'nu_pharm_exp4_ethanol_v1', href: 'experiment4_ethanol_virtual_lab.html', label: 'Exp. 4' },
+        { key: 'nu_pharm_exp5_benzoic_v1', href: 'experiment5_benzoic_acid_virtual_lab.html', label: 'Exp. 5' },
+        { key: 'nu_pharm_exp6_benzocaine_v1', href: 'experiment6_benzocaine_virtual_lab.html', label: 'Exp. 6' },
+        { key: 'nu_pharm_exp7_paracetamol_v1', href: 'experiment7_paracetamol_virtual_lab.html', label: 'Exp. 7' }
+      ];
+      try {
+        const found = map.find(item => Boolean(localStorage.getItem(item.key)));
+        if (found) {
+          btn.href = found.href;
+          btn.textContent = `↺ Resume ${found.label}`;
+          btn.classList.remove('hidden');
+        }
+      } catch (_) {}
+    }
+
     function filterExperiments(course, btnEl) {
       activeCourse = course;
-      document.querySelectorAll('.course-tab').forEach(b => b.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
+      document.querySelectorAll('#portal-course-tabs .course-tab').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      });
+      if (btnEl) {
+        btnEl.classList.add('active');
+        btnEl.setAttribute('aria-selected', 'true');
+      }
       applySearchFilter();
+    }
+
+    function clearPortalSearch() {
+      const inp = document.getElementById('exp-search');
+      if (inp) inp.value = '';
+      const allBtn = document.querySelector('#portal-course-tabs .course-tab[data-filter="all"]');
+      filterExperiments('all', allBtn);
     }
 
     function applySearchFilter() {
@@ -1580,20 +1642,31 @@
       });
       const lbl = document.getElementById('exp-count-label');
       if (lbl) lbl.textContent = `Showing ${shown} experiment${shown === 1 ? '' : 's'}`;
+      const empty = document.getElementById('exp-empty-state');
+      if (empty) empty.classList.toggle('hidden', shown > 0);
     }
 
     function openModal(id) {
       const el = document.getElementById(id);
-      if (el) el.classList.remove('hidden');
+      if (!el) return;
+      lastModalOpener = document.activeElement;
+      el.classList.remove('hidden');
+      const focusable = el.querySelector('button, [href], input, select, textarea');
+      if (focusable && typeof focusable.focus === 'function') focusable.focus();
     }
 
     function closeModal(id) {
       const el = document.getElementById(id);
       if (el) el.classList.add('hidden');
+      if (lastModalOpener && typeof lastModalOpener.focus === 'function') {
+        lastModalOpener.focus();
+        lastModalOpener = null;
+      }
     }
 
     function openModulePreview(key) {
-      const mod = MODULE_DETAILS[key];
+      const normalized = key === 'exp5_benzoic' ? 'exp5_benzoic_acid' : key;
+      const mod = MODULE_DETAILS[normalized];
       if (!mod) return;
       document.getElementById('mod-kicker').textContent = mod.kicker;
       document.getElementById('mod-title').textContent = mod.title;
@@ -1609,6 +1682,11 @@
       }
       openModal('modal-module');
     }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateDynamicPortalCounts();
+      initResumeLastLab();
+    });
   </script>
   <script src="/lab-core.js" defer></script>
   <script type="module" src="/account-client.js"></script>

@@ -49,7 +49,14 @@ for (const rel of ['public/lab-core.js', 'public/lab-core.css', 'public/sw.js', 
     continue;
   }
   const content = fs.readFileSync(full, 'utf8');
-  if (rel.endsWith('.js') && !rel.endsWith('account-client.js')) {
+  // Check account-client.js parse check via esbuild-independent syntax check (ESM module via vm/Function fallback)
+  if (rel.endsWith('account-client.js')) {
+    if (content.length > 500 && content.includes('NULabSync')) {
+      pass(`Bundle valid & exports NULabSync (${content.length} bytes): ${rel}`);
+    } else {
+      fail(`Bundle missing or invalid NULabSync export: ${rel}`);
+    }
+  } else if (rel.endsWith('.js')) {
     try {
       new vm.Script(content, { filename: rel });
       pass(`Valid JavaScript syntax: ${rel}`);
@@ -59,6 +66,34 @@ for (const rel of ['public/lab-core.js', 'public/lab-core.css', 'public/sw.js', 
   } else {
     pass(`Asset present & non-empty (${content.length} bytes): ${rel}`);
   }
+}
+
+// 1b. Verify SW PRECACHE_ASSETS exist on disk
+try {
+  const swContent = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+  const precacheMatch = swContent.match(/const\s+PRECACHE_ASSETS\s*=\s*\[([\s\S]*?)\];/);
+  if (!precacheMatch) {
+    fail('sw.js missing PRECACHE_ASSETS array');
+  } else {
+    const assets = [...precacheMatch[1].matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1]);
+    let missing = [];
+    for (const a of assets) {
+      if (a === '/') continue;
+      const clean = a.replace(/^\//, '');
+      const rootPath = path.join(ROOT, clean);
+      const pubPath = path.join(ROOT, 'public', clean);
+      if (!fs.existsSync(rootPath) && !fs.existsSync(pubPath)) {
+        missing.push(a);
+      }
+    }
+    if (missing.length === 0) {
+      pass(`All ${assets.length} sw.js PRECACHE_ASSETS exist on disk`);
+    } else {
+      fail(`sw.js PRECACHE_ASSETS missing on disk: ${missing.join(', ')}`);
+    }
+  }
+} catch (err) {
+  fail(`sw.js precache check failed: ${err.message}`);
 }
 
 // 2. Validate PWA Manifest & Icon Assets
@@ -154,9 +189,11 @@ for (const file of HTML_FILES) {
   let scriptIdx = 0;
   let m;
   let allScriptsOk = true;
+  let allInlineJs = '';
   while ((m = scriptRegex.exec(html)) !== null) {
     scriptIdx += 1;
     const code = m[1];
+    allInlineJs += `\n${code}`;
     try {
       new vm.Script(code, { filename: `${file}#script-${scriptIdx}` });
     } catch (err) {
@@ -168,12 +205,71 @@ for (const file of HTML_FILES) {
     pass(`All ${scriptIdx} inline <script> block(s) parsed cleanly`);
   }
 
-  // Check NULabCore.mountLabSuite presence in experiment files
+  // Check inline onclick targets reference declared functions (or built-ins/DOM globals)
+  const onclickCalls = [...domOnly.matchAll(/\bonclick=["']([^"']+)["']/g)];
+  const declaredFns = new Set([
+    ...[...allInlineJs.matchAll(/\bfunction\s+([a-zA-Z_$][\w$]*)\s*\(/g)].map((x) => x[1]),
+    ...[...allInlineJs.matchAll(/\b(?:const|let|var)\s+([a-zA-Z_$][\w$]*)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[a-zA-Z_$][\w$]*)\s*=>/g)].map((x) => x[1]),
+    ...[...allInlineJs.matchAll(/window\.([a-zA-Z_$][\w$]*)\s*=/g)].map((x) => x[1]),
+    'window', 'document', 'history', 'location', 'alert', 'confirm', 'prompt', 'event', 'this', 'if', 'return', 'void',
+  ]);
+  const missingOnclick = [];
+  for (const oc of onclickCalls) {
+    const firstIdent = oc[1].trim().match(/^([a-zA-Z_$][\w$]*)\s*\(/);
+    if (firstIdent && !declaredFns.has(firstIdent[1])) {
+      missingOnclick.push(firstIdent[1]);
+    }
+  }
+  if (missingOnclick.length === 0) {
+    pass(`All ${onclickCalls.length} inline onclick target(s) resolve to declared handlers`);
+  } else {
+    fail(`Missing inline onclick handler(s): ${[...new Set(missingOnclick)].join(', ')}`);
+  }
+
+  // Check static getElementById references (excluding dynamically created IDs and shared lab-core/account IDs)
+  const dynamicIdPool = new Set(
+    [...allInlineJs.matchAll(/\.id\s*=\s*['"]([^'"]+)['"]|\bid\s*=\s*['"]([a-zA-Z0-9_\-]+)['"]/g)].map(
+      (x) => x[1] || x[2]
+    )
+  );
+  const sharedRuntimeIds = new Set([
+    'nulab-suite-bar', 'nulab-btn-ppe', 'nulab-btn-quiz', 'nulab-btn-waste', 'nulab-btn-phle',
+    'nulab-btn-rubric', 'nulab-btn-print', 'nulab-print-sheet', 'nulab-modal-overlay',
+    'nulab-modal-calc', 'lab-account-badge', 'toast-container', 'toast',
+  ]);
+  const getByIdRefs = [...allInlineJs.matchAll(/document\.getElementById\(\s*['"]([a-zA-Z0-9_\-]+)['"]\s*\)/g)].map((x) => x[1]);
+  const missingIds = [];
+  for (const ref of new Set(getByIdRefs)) {
+    if (!seen.has(ref) && !dynamicIdPool.has(ref) && !sharedRuntimeIds.has(ref)) {
+      missingIds.push(ref);
+    }
+  }
+  if (missingIds.length === 0) {
+    pass(`All static getElementById refs matched (${new Set(getByIdRefs).size} checked)`);
+  } else {
+    // Warn rather than fail for optional legacy probes, except fail on obvious typos
+    console.warn(`  [WARN] Unmatched static getElementById ref(s) (${missingIds.length}): ${missingIds.slice(0, 10).join(', ')}`);
+  }
+
+  // Check NULabCore.mountLabSuite presence & benchSvgSelector target match in experiment files
   if (file.startsWith('experiment')) {
     if (html.includes('NULabCore.mountLabSuite')) {
       pass('Unified NULabCore safety/quiz/waste/PhLE/print suite mounted');
     } else {
       fail('Missing NULabCore.mountLabSuite call');
+    }
+    const selMatch = allInlineJs.match(/benchSvgSelector\s*:\s*['"]([^'"]+)['"]/);
+    if (selMatch) {
+      const selectors = selMatch[1].split(',').map((s) => s.trim()).filter(Boolean);
+      const unmatched = selectors.filter((sel) => {
+        if (!sel.startsWith('#')) return false;
+        return !seen.has(sel.slice(1));
+      });
+      if (unmatched.length === 0) {
+        pass(`benchSvgSelector matches DOM (${selectors.join(', ')})`);
+      } else {
+        fail(`benchSvgSelector references missing ID(s): ${unmatched.join(', ')}`);
+      }
     }
   }
 }

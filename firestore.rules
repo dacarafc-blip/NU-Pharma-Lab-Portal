@@ -56,7 +56,7 @@ service cloud.firestore {
 
     // Bootstrapped Admin check — enforces verified email to prevent spoofing
     function isAdmin() {
-      return isSignedIn()
+      return isVerifiedUser()
         && (
           exists(/databases/$(database)/documents/admins/$(request.auth.uid))
           || isBootstrappedAdmin()
@@ -329,6 +329,7 @@ service cloud.firestore {
         && data.studentName.size() <= 120
         && data.studentNumber is string
         && data.studentNumber.size() <= 40
+        && (data.studentNumber.size() == 0 || data.studentNumber.matches('^[a-zA-Z0-9\\- ]+$'))
         && data.courseSection is string
         && data.courseSection.size() <= 60
         && isValidExperimentId(data.experimentId)
@@ -354,8 +355,27 @@ service cloud.firestore {
         && data.overallScore <= 100
         && (!('checksum' in data) || (data.checksum is string && data.checksum.size() <= 32 && data.checksum.matches('^(|CHK-[A-Z0-9]{4}-[A-Z0-9]{4})$')))
         && (!('elapsedSeconds' in data) || (data.elapsedSeconds is int && data.elapsedSeconds >= 0 && data.elapsedSeconds <= 86400))
-        && (!('deductions' in data) || (data.deductions is list && data.deductions.size() <= 10 && (data.deductions.size() == 0 || (data.deductions[0] is string && data.deductions[0].size() <= 120))))
+        && (!('deductions' in data) || isValidDeductionsList(data.deductions))
         && data.createdAt is timestamp;
+    }
+
+    function isValidDeductionItem(list, idx) {
+      return list.size() <= idx || (list[idx] is string && list[idx].size() <= 120);
+    }
+
+    function isValidDeductionsList(list) {
+      return list is list
+        && list.size() <= 10
+        && isValidDeductionItem(list, 0)
+        && isValidDeductionItem(list, 1)
+        && isValidDeductionItem(list, 2)
+        && isValidDeductionItem(list, 3)
+        && isValidDeductionItem(list, 4)
+        && isValidDeductionItem(list, 5)
+        && isValidDeductionItem(list, 6)
+        && isValidDeductionItem(list, 7)
+        && isValidDeductionItem(list, 8)
+        && isValidDeductionItem(list, 9);
     }
 
     // Validation Blueprint for InstructorRole (/instructors/{instructorId})
@@ -380,6 +400,7 @@ service cloud.firestore {
         && data.email is string
         && data.email.size() >= 3
         && data.email.size() <= 254
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
         && data.fullName is string
         && data.fullName.size() >= 2
         && data.fullName.size() <= 120
@@ -414,6 +435,7 @@ service cloud.firestore {
         && data.gradedEnabled is bool
         && data.deadlineIso is string
         && data.deadlineIso.size() <= 40
+        && data.deadlineIso.matches('^(|[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]{1,3})?)?(Z|[+\\-][0-9]{2}:[0-9]{2})?)$')
         && data.maxGradedAttempts is int
         && data.maxGradedAttempts >= 0
         && data.maxGradedAttempts <= 20
@@ -435,7 +457,7 @@ service cloud.firestore {
     // Faculty Instructors Registry (Managed Exclusively by Admin)
     match /instructors/{instructorId} {
       allow get: if isSignedIn() && isValidId(instructorId) && (isOwner(instructorId) || isAdmin());
-      allow list: if isBootstrappedAdmin();
+      allow list: if isAdmin();
 
       allow create: if isAdmin()
         && isValidId(instructorId)
@@ -568,7 +590,7 @@ service cloud.firestore {
     // Faculty & Admin Simulator Usage Log (Append-Only by Verified Users; Readable by Admin/Instructors)
     match /simulatorLogs/{logId} {
       allow get: if isSignedIn() && isValidId(logId) && (isAdmin() || isInstructor());
-      allow list: if isBootstrappedAdmin() || (isVerifiedUser() && isInstructor());
+      allow list: if isAdmin() || (isVerifiedUser() && isInstructor());
 
       allow create: if isSignedIn()
         && isVerifiedUser()

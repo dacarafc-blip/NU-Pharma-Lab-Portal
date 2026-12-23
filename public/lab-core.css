@@ -324,4 +324,21 @@ body.cb-safe .step-active {
     box-shadow: none !important;
     break-inside: avoid;
   }
+  /* Isolate official report tab when printing from any workstation tab (#16) */
+  #tab-panel-1,
+  #tab-panel-2,
+  #tab-panel-3,
+  #tab-bench,
+  #tab-fecl3,
+  #tab-mp,
+  #tab-sar,
+  #tab-tox,
+  #tab-calc {
+    display: none !important;
+  }
+  #tab-panel-4,
+  #tab-report,
+  .print-only-report {
+    display: block !important;
+  }
 }

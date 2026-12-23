@@ -36,3 +36,16 @@
 | 10 | Score Overflow & Invalid Enum | `CREATE /users/user_alice/labAttempts/EXP1-2026-1003` | `{ overallScore: 150, experimentId: "exp99_hack" }` | `PERMISSION_DENIED` |
 | 11 | Locked Without Checksum | `UPDATE /users/user_alice/labAttempts/EXP1-2026-1004` | `{ status: "locked", checksum: "" }` | `PERMISSION_DENIED` |
 | 12 | Immutable Field / Timestamp Forgery | `UPDATE /users/user_alice/labAttempts/EXP1-2026-1004` | Changing `mode` from `guided` to `graded` or forging `createdAt` | `PERMISSION_DENIED` |
+
+## 3. Additional Collections & RBAC Matrix
+
+| Collection Path | Read (`get` / `list`) | Create | Update | Delete | Key Invariants |
+|---|---|---|---|---|---|
+| `/admins/{adminId}` | Denied (internal `exists()` check only) | Denied | Denied | Denied | Admin membership managed out-of-band; `isAdmin()` requires `email_verified == true`. |
+| `/instructors/{instructorId}` | `get`: self or Admin; `list`: Admin | Admin only | Admin only (immutable `uid`/`createdAt`) | Admin only | Strict email format regex, `assignedSections` bounded (`1..180`). |
+| `/labConfigs/{experimentId}` | Any signed-in user | Verified Admin or Instructor | Verified Admin or Instructor | Admin only | ISO-8601 `deadlineIso` regex, `maxGradedAttempts` (`0..20`), `timeLimitMinutes` (`0..480`), `updatedBy == auth.token.email`. |
+| `/simulatorLogs/{logId}` | `get`: Admin or Instructor; `list`: Admin or verified Instructor | Verified user (`userId == auth.uid`) | Denied (append-only) | Admin only | All `deductions[0..9]` validated as strings `<= 120`, `studentNumber` regex, valid `eventType` enum, valid `CHK-XXXX-XXXX` when present. |
+
+> [!NOTE]
+> Map payloads (`sectionSummary` `<= 20` keys, `stateSnapshot` `<= 40` keys) are flat key-value maps sanitized client-side by `sanitizeFlatMap()` in `src/account-client.ts` before write.
+

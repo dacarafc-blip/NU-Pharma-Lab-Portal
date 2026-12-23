@@ -2448,6 +2448,9 @@
     function closeModal(id) {
       const el = document.getElementById(id);
       if (el) el.classList.add('hidden');
+      if (id === 'modal-mechanism' && typeof stopMechanismAutoPlay === 'function') {
+        stopMechanismAutoPlay();
+      }
     }
 
     function toggleManualDrawer() {
@@ -2669,6 +2672,8 @@
 
     function deductProcedural(pts, reason) {
       STATE.scores.procedural = Math.max(0, STATE.scores.procedural - pts);
+      STATE.deductions = STATE.deductions || [];
+      if (STATE.deductions.length < 10) STATE.deductions.push(`[-${pts}% proc] ${reason}`);
       logAuditEvent(`Procedural (-${pts}%): ${reason}`);
       updateScoreDisplay();
       saveSessionToStorage();
@@ -2676,6 +2681,8 @@
 
     function deductSafety(pts, reason) {
       STATE.scores.safety = Math.max(0, STATE.scores.safety - pts);
+      STATE.deductions = STATE.deductions || [];
+      if (STATE.deductions.length < 10) STATE.deductions.push(`[-${pts}% safety] ${reason}`);
       logAuditEvent(`Safety (-${pts}%): ${reason}`);
       updateScoreDisplay();
       saveSessionToStorage();
@@ -4734,6 +4741,18 @@
       STATE.ws3.heating = false;
       STATE.ws3.currentTemp = 25.0;
       STATE.ws3.history.push(25.0);
+      const crys = document.getElementById('mp-crystals');
+      const liq = document.getElementById('mp-liquid');
+      const sweat = document.getElementById('mp-sweat-drops');
+      const men = document.getElementById('mp-meniscus-curve');
+      const pBar = document.getElementById('mp-phase-bar');
+      const pLbl = document.getElementById('mp-phase-label');
+      if (crys) crys.setAttribute('opacity', STATE.ws3.inserted ? '1' : '0');
+      if (liq) liq.setAttribute('opacity', '0');
+      if (sweat) sweat.setAttribute('opacity', '0');
+      if (men) men.setAttribute('opacity', '0');
+      if (pBar) pBar.style.width = '0%';
+      if (pLbl) pLbl.textContent = 'Stage 1: Dry Crystalline Solid';
       updateMpTempDisplay(25.0);
       renderMpCurve();
       document.getElementById('btn-mp-power').textContent = '▶ Ramp';
@@ -4813,6 +4832,10 @@
     function recordMpStart() {
       const m = STATE.ws3;
       if (!m.inserted) return;
+      if (m.currentTemp < 40) {
+        showToast('Heat the block before marking melting onset (solid crystals do not melt at room temperature!).', 'warn');
+        return;
+      }
       m.loggedStart = m.currentTemp;
       const dot = document.getElementById('mp-dot-start');
       if (dot && m.history) {
@@ -4827,7 +4850,8 @@
         STATE.consequences.rapidMpOvershoot = true;
         deductProcedural(5, `Logged melting point while heating rapidly at ${m.rate.toFixed(1)} °C/min (thermal lag overshoot).`);
       }
-      if (m.packMode === 'loose') {
+      if (m.packMode === 'loose' && !STATE.consequences.loosePackPenalty) {
+        STATE.consequences.loosePackPenalty = true;
         deductProcedural(3, 'Measured melting point using an overpacked 8 mm capillary (broadened range).');
       }
       playSound('place');
@@ -4841,6 +4865,14 @@
     function recordMpEnd() {
       const m = STATE.ws3;
       if (!m.inserted) return;
+      if (!m.loggedStart || m.loggedStart <= 0) {
+        showToast('Record melting onset (S) before marking complete liquefaction (C).', 'warn');
+        return;
+      }
+      if (m.currentTemp <= m.loggedStart) {
+        showToast(`Complete melting temperature (${m.currentTemp.toFixed(1)} °C) must be higher than onset (${m.loggedStart.toFixed(1)} °C).`, 'warn');
+        return;
+      }
       m.loggedEnd = m.currentTemp;
       const dot = document.getElementById('mp-dot-end');
       if (dot && m.history) {
@@ -5748,7 +5780,13 @@
     function initExp3FirebaseSync() {
       const attach = () => {
         if (!window.NULabSync) return false;
-        window.NULabSync.onAuthReady(({ user }) => {
+        window.NULabSync.onAuthReady(({ user, profile }) => {
+          if (profile) {
+            const nameEl = document.getElementById('rep-name');
+            const secEl = document.getElementById('rep-section');
+            if (nameEl && !nameEl.value.trim() && profile.fullName) nameEl.value = profile.fullName;
+            if (secEl && !secEl.value.trim() && profile.courseSection) secEl.value = profile.courseSection;
+          }
           if (user && !exp3OpenLogged) {
             exp3OpenLogged = true;
             const m = computeExp3Metrics();
@@ -5780,7 +5818,7 @@
           experimentId: 'exp3_acetanilide',
           shortTitle: 'Experiment 3 (Acetanilide)',
           title: 'Experiment 3: Synthesis, Recrystallization & Characterization of Acetanilide',
-          benchSvgSelector: '#ws1-bench-svg',
+          benchSvgSelector: '#bench-svg, #t1-svg, #t2-svg, #t3-svg, #t4-svg',
           sdsSummary: 'Aniline (toxic aromatic amine, skin/inhalation methemoglobinemia hazard). Acetic Anhydride (PDEA controlled precursor). Chloroform & conc. HNO₃/H₂SO₄ (Fume Hood mandatory).',
           preQuiz: [
             { q: 'Why does aniline react rapidly with acetic anhydride in aqueous medium without a strong acid catalyst?', options: ['Aniline’s lone pair on –NH₂ is strongly nucleophilic toward the activated anhydride carbonyl', 'Water catalyzes amide hydrolysis immediately', 'Acetic anhydride is unreactive toward water', 'Aniline is insoluble in acids'], answer: 0, rationale: 'Aniline acts as a much stronger nucleophile than water, rapidly forming the amide bond.' },
@@ -5809,13 +5847,13 @@
           ],
           getDeductions: () => STATE.deductions || [],
           onSafetyDeduction: (pts, reason) => {
-            STATE.scores.safety = Math.max(0, STATE.scores.safety - pts);
-            STATE.deductions = STATE.deductions || [];
-            if (STATE.deductions.length < 10) STATE.deductions.push(`[-${pts}% safety] ${reason}`);
-            saveState();
+            deductSafety(pts, reason);
+            updateScoreDisplay();
+            saveSessionToStorage();
           },
           applyCloudSnapshot: (snap) => {
             if (typeof snap.activeTab === 'number') STATE.activeTab = snap.activeTab;
+            if (snap.mode === 'guided' || snap.mode === 'graded') STATE.mode = snap.mode;
             if (typeof snap.anilineWeighed === 'boolean') STATE.ws1.anilineWeighed = snap.anilineWeighed;
             if (typeof snap.water1Added === 'boolean') STATE.ws1.water1Added = snap.water1Added;
             if (typeof snap.anhydrideDrops === 'number') STATE.ws1.anhydrideDrops = snap.anhydrideDrops;
@@ -5832,10 +5870,13 @@
             if (typeof snap.mpEnd === 'number' && snap.mpEnd > 0) STATE.ws3.loggedEnd = snap.mpEnd;
             if (typeof snap.proceduralScore === 'number') STATE.scores.procedural = snap.proceduralScore;
             if (typeof snap.safetyScore === 'number') STATE.scores.safety = snap.safetyScore;
+            updateScoreDisplay();
             renderWS1();
+            renderMpCurve();
+            updateMpSummary();
             updateGlobalProgress();
             switchTab(STATE.activeTab || 1);
-            saveState();
+            saveSessionToStorage();
           },
           notify: (msg, tone) => showToast(msg, tone === 'warn' ? 'warn' : 'ok'),
           getPrintMeta: () => ({
@@ -5843,7 +5884,9 @@
             checksum: computeChecksum(),
             mode: STATE.mode,
             proceduralScore: STATE.scores.procedural,
-            safetyScore: STATE.scores.safety
+            safetyScore: STATE.scores.safety,
+            studentName: (document.getElementById('rep-name')?.value || '').trim(),
+            courseSection: (document.getElementById('rep-section')?.value || '').trim()
           })
         });
       }

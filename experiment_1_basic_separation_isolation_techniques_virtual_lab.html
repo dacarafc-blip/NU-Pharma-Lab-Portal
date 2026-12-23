@@ -3046,8 +3046,8 @@
       }
       STATE.lle.emulsionActive = false;
       playLabTone('beep');
-      logAudit('Added pinch of anhydrous Na₂SO₄ to break emulsion interface.');
-      showToast('🧂 Added pinch of anhydrous <strong>Na₂SO₄</strong> — emulsion cleared into a sharp phase boundary!', 'ok');
+      logAudit('Added saturated NaCl (brine) + gentle glass-rod swirling to break emulsion interface (reserving anhydrous Na₂SO₄ for drying).');
+      showToast('🧂 Added <strong>saturated NaCl brine</strong> &amp; gently swirled — emulsion cleared into a sharp phase boundary! (Anhydrous Na₂SO₄ is reserved for drying organic layers.)', 'ok');
       renderLle();
       saveState();
     }
@@ -3171,6 +3171,11 @@
         return;
       } else if (stepNum === 10) {
         if (l.step < 9) { showToast('Acidify bicarbonate extract with HCl (Step 9) first.', 'warn'); return; }
+        if (l.gasPressure) {
+          deductSafety(10, 'Opened stopcock / drained Sample C before venting CO₂ gas pressure.');
+          showToast('<strong>Safety Deduction (-10%):</strong> Always invert 180° and vent CO₂ pressure before draining!', 'warn');
+          l.gasPressure = false;
+        }
         if (l.stopperOn) { triggerVacuumLockWarning(); return; }
         animatePlaceFlaskAndDrain('C', '#CBD5E1', () => {
           l.step = Math.max(l.step, 10);
@@ -3204,20 +3209,29 @@
         return;
       } else if (stepNum === 13) {
         if (l.step < 12) { showToast('Acidify with HCl (Step 12) first.', 'warn'); return; }
+        if (l.washes.s13 === undefined) l.washes.s13 = 0;
+        if (l.washes.s13 >= 2) { showToast('Both 15 mL DCM back-extraction washes (2/2) are complete — drain Sample D!', 'info'); return; }
         measureAndPourLleCylinder('lle-bot-dcm', 278, '15 mL DCM', 15, '#F59E0B', () => {
           animateFunnelShake(() => {
+            l.washes.s13 += 1;
             l.step = Math.max(l.step, 13);
             l.gasPressure = true;
             renderLle();
             updateProgress();
             saveState();
-            showToast('Step 13: Back-extracted acidified phenol with DCM. Vent gas, <strong>remove the top Stopper</strong>, and drain Sample D.', 'info');
+            showToast(l.washes.s13 === 1
+              ? 'Step 13 (Wash 1/2): Back-extracted acidified phenol with 15 mL DCM. Vent gas and run Wash 2/2!'
+              : 'Step 13 (Wash 2/2 Complete): Vent gas, <strong>remove the top Stopper</strong>, and drain Sample D.', 'info');
           });
         });
         return;
       } else if (stepNum === 14) {
         if (l.step < 13) { showToast('Back-extract with DCM (Step 13) first.', 'warn'); return; }
-        if (l.gasPressure) l.gasPressure = false;
+        if (l.gasPressure) {
+          deductSafety(10, 'Drained Sample D (DCM) without venting vapor pressure first.');
+          showToast('<strong>Safety Deduction (-10%):</strong> Vent DCM vapor pressure before removing stopper &amp; draining!', 'warn');
+          l.gasPressure = false;
+        }
         if (l.stopperOn) { triggerVacuumLockWarning(); return; }
         animatePlaceFlaskAndDrain('D', '#F472B6', () => {
           l.step = Math.max(l.step, 14);
@@ -3244,7 +3258,7 @@
       playLabTone('beep');
       const s = STATE.session;
       document.getElementById('rec-naph').textContent = `${s.recNaphthalene.toFixed(2)} g (${((s.recNaphthalene / 2) * 100).toFixed(1)}%)`;
-      document.getElementById('rec-anil').textContent = `${s.recAniline.toFixed(2)} g (${((s.recAniline / 2) * 100).toFixed(1)}%)`;
+      document.getElementById('rec-anil').textContent = `${s.recAniline.toFixed(2)} g (${((s.recAniline / 2.044) * 100).toFixed(1)}%)`;
       document.getElementById('rec-benz').textContent = `${s.recBenzoic.toFixed(2)} g (${((s.recBenzoic / 2) * 100).toFixed(1)}%)`;
       document.getElementById('rec-phen').textContent = `${s.recPhenol.toFixed(2)} g (${((s.recPhenol / 2) * 100).toFixed(1)}%)`;
       document.getElementById('lle-recovery-grid')?.classList.remove('hidden');
@@ -3257,8 +3271,26 @@
 
     function renderLle() {
       const l = STATE.lle;
-      if (!l.washes) l.washes = { s3: 0, s6: 0, s8: 0, s11: 0 };
+      if (!l.washes) l.washes = { s3: 0, s6: 0, s8: 0, s11: 0, s13: 0 };
+      if (l.washes.s13 === undefined) l.washes.s13 = l.sampleD ? 2 : (l.step >= 13 ? 1 : 0);
       if (!l.drops) l.drops = { s5: 0, s9: 0, s12: 0 };
+      const recGrid = document.getElementById('lle-recovery-grid');
+      if (recGrid) {
+        if (l.evaporated) {
+          const s = STATE.session;
+          const rn = document.getElementById('rec-naph');
+          const ra = document.getElementById('rec-anil');
+          const rb = document.getElementById('rec-benz');
+          const rp = document.getElementById('rec-phen');
+          if (rn) rn.textContent = `${s.recNaphthalene.toFixed(2)} g (${((s.recNaphthalene / 2) * 100).toFixed(1)}%)`;
+          if (ra) ra.textContent = `${s.recAniline.toFixed(2)} g (${((s.recAniline / 2.044) * 100).toFixed(1)}%)`;
+          if (rb) rb.textContent = `${s.recBenzoic.toFixed(2)} g (${((s.recBenzoic / 2) * 100).toFixed(1)}%)`;
+          if (rp) rp.textContent = `${s.recPhenol.toFixed(2)} g (${((s.recPhenol / 2) * 100).toFixed(1)}%)`;
+          recGrid.classList.remove('hidden');
+        } else {
+          recGrid.classList.add('hidden');
+        }
+      }
       const b3 = document.getElementById('btn-lle-s3');
       const b5 = document.getElementById('btn-lle-s5');
       const b6 = document.getElementById('btn-lle-s6');
@@ -4618,6 +4650,10 @@
         showToast('Streak the baseline sample band first (Step 1).', 'warn');
         return;
       }
+      if (STATE.prep.developed) {
+        showToast('Preparative TLC plate is already developed! Inspect under UV and scrape bands.', 'info');
+        return;
+      }
       if (prepDeveloping) return;
       prepDeveloping = true;
       playLabTone('pour');
@@ -4690,6 +4726,11 @@
       }
 
       const stage = STATE.prep.bandStages[bandId] || 0;
+      if (stage === 0 && STATE.prep.uvMode && STATE.prep.uvMode !== 'off') {
+        deductSafety(8, `Scraped preparative TLC band (${b.name}) while ${STATE.prep.uvMode.toUpperCase()} lamp was still ON.`);
+        showToast('<strong>Safety Deduction (-8%):</strong> Always switch the UV cabinet lamp <strong>OFF</strong> before reaching inside to scrape silica!', 'warn');
+        STATE.prep.uvMode = 'off';
+      }
       const bandYs = { 1: 69, 2: 107, 3: 151, 4: 195 };
       const spat = document.getElementById('prep-spatula');
       const tubeLiq = document.getElementById('prep-tube-liq');
@@ -4782,6 +4823,18 @@
       const cabFrame = document.getElementById('prep-cabinet-frame');
       const uvLbl = document.getElementById('prep-uv-label');
       const prepPlate = document.getElementById('prep-plate');
+      const prepBaseBand = document.getElementById('prep-baseline-band');
+      const prepBandsGrp = document.getElementById('prep-bands-group');
+      if (prepBaseBand) prepBaseBand.setAttribute('opacity', (p.streaked && !p.developed) ? '1' : '0');
+      if (prepBandsGrp) {
+        prepBandsGrp.setAttribute('opacity', p.developed ? '1' : '0');
+        if (p.developed) {
+          [64, 102, 146, 190].forEach((ty, i) => {
+            const rect = document.getElementById(`prep-band-${i + 1}`);
+            if (rect) rect.setAttribute('y', String(ty));
+          });
+        }
+      }
       if (uvBtn) {
         uvBtn.textContent = p.uvMode === 'uv254' ? '3. UV Cabinet: 254 nm' : (p.uvMode === 'uv365' ? '3. UV Cabinet: 365 nm' : '3. UV Cabinet: OFF');
       }
@@ -4946,7 +4999,7 @@
       const l = STATE.lle;
       const lleRows = [
         ['Sample A', 'Anilinium Chloride (Intermediate)', '5% HCl', 'Upper Aqueous', '—', '—'],
-        ['Sample B', 'Purified Aniline (Free Base)', '10% NaOH + DCM', 'Lower Organic', l.evaporated ? s.recAniline.toFixed(2) : '', l.evaporated ? `${((s.recAniline / 2) * 100).toFixed(1)}%` : ''],
+        ['Sample B', 'Purified Aniline (Free Base)', '10% NaOH + DCM', 'Lower Organic', l.evaporated ? s.recAniline.toFixed(2) : '', l.evaporated ? `${((s.recAniline / 2.044) * 100).toFixed(1)}%` : ''],
         ['Sample C', 'Benzoic Acid', '5% NaHCO₃ + HCl', 'Aqueous Ppt.', l.sampleC ? s.recBenzoic.toFixed(2) : '', l.sampleC ? `${((s.recBenzoic / 2) * 100).toFixed(1)}%` : ''],
         ['Sample D', 'Purified Phenol', '5% NaOH + HCl + DCM', 'Lower Organic', l.evaporated ? s.recPhenol.toFixed(2) : '', l.evaporated ? `${((s.recPhenol / 2) * 100).toFixed(1)}%` : ''],
         ['Residual DCM', 'Naphthalene (Neutral)', 'None (Remains in DCM)', 'Lower Organic', l.evaporated ? s.recNaphthalene.toFixed(2) : '', l.evaporated ? `${((s.recNaphthalene / 2) * 100).toFixed(1)}%` : '']
@@ -5115,12 +5168,12 @@
       const rows = [
         ['Naphthalene', '128.17', '79.5–81.0', '218', '1.140', ['GHS08', 'GHS07', 'GHS09'], 'GHS08 Health, GHS07 Irritant, GHS09 Env.'],
         ['Aniline', '93.13', '-6.0', '184', '1.022', ['GHS06', 'GHS08', 'GHS09'], 'GHS06 Acute Tox, GHS08 Health, GHS09 Env.'],
-        ['Benzoic acid', '122.12', '125', '249', '1.08', ['GHS05', 'GHS07'], 'GHS05 Corrosion / Eye Damage, GHS07 Irritant'],
+        ['Benzoic acid', '122.12', '122.4', '249', '1.27', ['GHS05', 'GHS07'], 'GHS05 Corrosion / Eye Damage, GHS07 Irritant'],
         ['Phenol', '94.11', '40–42', '182', '1.07', ['GHS06', 'GHS08', 'GHS05'], 'GHS06 Acute Tox, GHS08 Health, GHS05 Corrosion'],
         ['NaOH', '40.00', '318', '1,390', '2.130', ['GHS05'], 'GHS05 Corrosive to Metals & Severe Burns'],
         ['HCl', '36.46', '-30', '>100', '1.200', ['GHS05', 'GHS07'], 'GHS05 Corrosion, GHS07 Respiratory Irritant'],
         ['CH₂Cl₂ (DCM)', '84.93', '-97', '40.0', '1.33', ['GHS08'], 'GHS08 Health Hazard / Suspected Carcinogen'],
-        ['Na₂SO₄ (Anhydrous)', '142.04', '884', '—', '2.630', [], 'Non-hazardous drying agent / emulsion breaker']
+        ['Na₂SO₄ (Anhydrous)', '142.04', '884', '—', '2.630', [], 'Non-hazardous organic-layer drying agent']
       ];
       tbody.innerHTML = rows.map(r => `
         <tr>
