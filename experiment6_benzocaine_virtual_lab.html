@@ -332,6 +332,14 @@
           <div class="field"><label for="inp-theo5">Your Theoretical Yield (g)</label><input id="inp-theo5" type="number" step="0.01" placeholder="e.g. 1.45" /></div>
           <div class="field"><label for="inp-pct5">Your Percent Yield (%)</label><input id="inp-pct5" type="number" step="0.1" placeholder="e.g. 74.5" /></div>
         </div>
+        <div class="input-row">
+          <div class="field"><label for="rep-name">Student Name</label><input id="rep-name" type="text" placeholder="Dela Cruz, Juan" /></div>
+          <div class="field"><label for="rep-student-number">Student No.</label><input id="rep-student-number" type="text" placeholder="2026-104281" /></div>
+        </div>
+        <div class="input-row">
+          <div class="field"><label for="rep-section">Course &amp; Section</label><input id="rep-section" type="text" placeholder="BSPH 2-A" /></div>
+          <div class="field"><label>Exports</label><div style="display:flex;gap:0.4rem;"><button type="button" class="btn" onclick="exportExp6Json()">⬇ .JSON</button><button type="button" class="btn" onclick="exportExp6Csv()">⬇ .CSV</button></div></div>
+        </div>
         <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
           <button id="btn-verify5" type="button" class="btn btn-primary">Verify Calculations</button>
           <button id="btn-lock5" type="button" class="btn btn-navy">Lock Graded Submission &amp; Sync</button>
@@ -349,6 +357,21 @@
         <h2>Lab Submission Summary</h2>
         <div id="summary-list" style="font-size:12.5px;line-height:1.8;color:#334155;"></div>
       </aside>
+    </div>
+  </section>
+  <section class="panel no-print" style="margin-top:1rem;">
+    <h2 style="margin-bottom:0.45rem;">Henderson–Hasselbalch Neutralization, Azo-Dye Test &amp; Ester Local Anesthetic SAR</h2>
+    <div class="layout-2" style="font-size:12px;line-height:1.55;">
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.75rem;">
+        <div style="font-weight:800;margin-bottom:4px;">Dropwise 10% Na₂CO₃ pH Precipitation Explorer (pKₐH ≈ 2.5)</div>
+        <label>Solution pH: <span id="bnz-ph-lbl" class="mono">8.5</span></label>
+        <input type="range" min="1.0" max="9.5" step="0.1" value="8.5" style="width:100%;" oninput="const ph=Number(this.value);const fb=(1/(1+Math.pow(10,2.5-ph))*100);document.getElementById('bnz-ph-lbl').textContent=ph.toFixed(1);document.getElementById('bnz-ph-out').textContent='Neutral Free-Base Benzocaine: '+fb.toFixed(1)+'% — '+(ph>=8.0?'Optimal precipitation & excess H₂SO₄ neutralized!':(ph>=4.5?'Partial precipitation; keep adding Na₂CO₃ slowly.':'Highly protonated (water-soluble salt).'));" />
+        <div id="bnz-ph-out" style="font-weight:700;color:#0f766e;margin-top:4px;">Neutral Free-Base Benzocaine: 100.0% — Optimal precipitation &amp; excess H₂SO₄ neutralized!</div>
+      </div>
+      <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:0.75rem;">
+        <div><strong>Confirmatory Azo-Dye Test (1° Aromatic –NH₂):</strong> NaNO₂/HCl (0–5 °C) + β-Naphthol → <strong>Scarlet-Orange Azo Dye (+)</strong>.</div>
+        <div><strong>Clinical SAR:</strong> Ester linkage is hydrolyzed by plasma esterases to <strong>PABA</strong> (antagonizes sulfonamides; higher allergy risk than amides like lidocaine). Benzocaine topical overdose can cause <strong>methemoglobinemia</strong>.</div>
+      </div>
     </div>
   </section>
 </main>
@@ -812,6 +835,41 @@
         if (bindAuth() || tries > 30) clearInterval(poll);
       }, 200);
     }
+    window.exportExp6Json = () => {
+      const payload = {
+        experiment: 'exp6_benzocaine',
+        student: document.getElementById('rep-name')?.value || '',
+        studentNumber: document.getElementById('rep-student-number')?.value || '',
+        section: document.getElementById('rep-section')?.value || '',
+        datasetCode: state.datasetCode,
+        checksum: state.checksum,
+        pabaMass: state.pabaMass,
+        actualMass: getActual(),
+        theoreticalYield: getTheo(),
+        proceduralScore: state.proceduralScore,
+        safetyScore: state.safetyScore
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${state.datasetCode}-benzocaine-report.json`; a.click();
+    };
+    window.exportExp6Csv = () => {
+      const rows = [
+        ['Field', 'Value'],
+        ['Student', document.getElementById('rep-name')?.value || ''],
+        ['Student No.', document.getElementById('rep-student-number')?.value || ''],
+        ['Section', document.getElementById('rep-section')?.value || ''],
+        ['Dataset', state.datasetCode],
+        ['Checksum', state.checksum],
+        ['PABA Mass (g)', state.pabaMass.toFixed(3)],
+        ['Actual Yield (g)', getActual().toFixed(3)],
+        ['Theoretical Yield (g)', getTheo().toFixed(3)],
+        ['Procedural Score', state.proceduralScore],
+        ['Safety Score', state.safetyScore]
+      ];
+      const csv = '\uFEFF' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${state.datasetCode}-benzocaine-report.csv`; a.click();
+    };
     renderAll();
   });
 })();

@@ -542,9 +542,20 @@
             <input id="inp-pct-yield" type="number" step="0.1" placeholder="e.g. 82.4" />
           </div>
         </div>
+        <div class="input-row">
+          <div class="field"><label for="rep-name">Student Name</label><input id="rep-name" type="text" placeholder="Dela Cruz, Juan" /></div>
+          <div class="field"><label for="rep-student-number">Student No.</label><input id="rep-student-number" type="text" placeholder="2026-104281" /></div>
+        </div>
+        <div class="input-row">
+          <div class="field"><label for="rep-section">Course &amp; Section</label><input id="rep-section" type="text" placeholder="BSPH 2-A" /></div>
+          <div class="field"><label for="exp2-rinse-temp">Filter Cake Rinse Temp</label><select id="exp2-rinse-temp" style="width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px;" onchange="const warm=this.value==='warm';document.getElementById('exp2-rinse-note').textContent=warm?'⚠ Warm H₂O (45 °C) dissolves Aspirin crystals & speeds hydrolysis (-yield!). Switch to Ice-Cold 4 °C!':'✓ Ice-Cold Dist. H₂O (4 °C) minimizes dissolution & ester hydrolysis.';"><option value="cold">Ice-Cold Distilled H₂O (4 °C) — Recommended</option><option value="warm">Warm Distilled H₂O (45 °C) — Loss Hazard</option></select></div>
+        </div>
+        <div id="exp2-rinse-note" style="font-size:11.5px;font-weight:700;color:#065f46;margin-bottom:0.65rem;">✓ Ice-Cold Distilled H₂O (4 °C) minimizes dissolution &amp; ester hydrolysis.</div>
         <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
           <button id="btn-verify-calc" type="button" class="btn btn-primary">Verify Calculations</button>
           <button id="btn-lock-graded" type="button" class="btn btn-navy">Lock Graded Submission &amp; Sync</button>
+          <button type="button" class="btn" onclick="exportExp2Json()">⬇ Export .JSON</button>
+          <button type="button" class="btn" onclick="exportExp2Csv()">⬇ Export .CSV</button>
         </div>
         <div id="report-toast" class="toast" role="status">Complete synthesis, FeCl₃ assay, melting point, and calculations before locking.</div>
 
@@ -560,7 +571,30 @@
       <aside class="panel">
         <h2>Lab Submission Summary</h2>
         <div id="summary-list" style="font-size:12.5px;line-height:1.8;color:#334155;"></div>
+        <hr style="border:none;border-top:1px solid #e2e8f0;margin:0.85rem 0;" />
+        <div style="font-size:12px;line-height:1.55;">
+          <div style="font-weight:800;color:#0f172a;margin-bottom:4px;">Interactive Water Bath Stability Check</div>
+          <label>Bath Temp: <span id="exp2-bath-sim-lbl" class="mono">80 °C</span></label>
+          <input type="range" min="25" max="100" value="80" style="width:100%;" oninput="const t=Number(this.value);document.getElementById('exp2-bath-sim-lbl').textContent=t+' °C';document.getElementById('exp2-bath-sim-out').textContent=t>90?'⚠ >90 °C: Hydrolysis to salicylic + acetic acid!':(t>=75?'✓ Optimal 75–85 °C O-acetylation window.':'Too cool — slow conversion.');" />
+          <div id="exp2-bath-sim-out" style="color:#065f46;font-weight:700;">✓ Optimal 75–85 °C O-acetylation window.</div>
+        </div>
       </aside>
+    </div>
+  </section>
+  <section class="panel no-print" style="margin-top:1rem;">
+    <h2 style="margin-bottom:0.45rem;">Spectroscopic Verification (FTIR &amp; ¹H NMR) &amp; Clinical Salicylism Pearls</h2>
+    <div class="layout-2" style="font-size:12px;line-height:1.55;">
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.75rem;">
+        <div><strong>Salicylic Acid → Aspirin Spectral Shift:</strong></div>
+        <div>• <strong>FTIR:</strong> Broad phenolic O–H (~3230 cm⁻¹) disappears; dual C=O appears at <strong>1755 cm⁻¹ (ester)</strong> &amp; <strong>1690 cm⁻¹ (acid)</strong>.</div>
+        <div>• <strong>¹H NMR:</strong> New acetyl <strong>–CH₃ singlet at δ 2.35 ppm (3H)</strong> confirms O-acetylation.</div>
+      </div>
+      <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:0.75rem;">
+        <div><strong>Clinical Pharmacy &amp; Toxicology:</strong></div>
+        <div>• Irreversibly acetylates <strong>COX-1/COX-2 Ser-530</strong> (antiplatelet 7–10 days).</div>
+        <div>• Overdose shifts to saturable <strong>zero-order elimination</strong> (salicylism, tinnitus, mixed respiratory alkalosis + metabolic acidosis).</div>
+        <div>• Contraindicated in children with viral illness (<strong>Reye syndrome</strong>).</div>
+      </div>
     </div>
   </section>
 </main>
@@ -1200,6 +1234,42 @@
       }, 200);
     }
 
+    window.exportExp2Json = () => {
+      const payload = {
+        experiment: 'exp2_aspirin',
+        student: document.getElementById('rep-name')?.value || '',
+        studentNumber: document.getElementById('rep-student-number')?.value || '',
+        section: document.getElementById('rep-section')?.value || '',
+        datasetCode: state.datasetCode,
+        checksum: state.checksum,
+        saMass: state.saMass,
+        actualMass: getActualMass(),
+        theoreticalYield: getTheoreticalYield(),
+        mpRange: [state.mpStart, state.mpEnd],
+        proceduralScore: state.proceduralScore,
+        safetyScore: state.safetyScore
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${state.datasetCode}-aspirin-report.json`; a.click();
+    };
+    window.exportExp2Csv = () => {
+      const rows = [
+        ['Field', 'Value'],
+        ['Student', document.getElementById('rep-name')?.value || ''],
+        ['Student No.', document.getElementById('rep-student-number')?.value || ''],
+        ['Section', document.getElementById('rep-section')?.value || ''],
+        ['Dataset', state.datasetCode],
+        ['Checksum', state.checksum],
+        ['SA Mass (g)', state.saMass.toFixed(3)],
+        ['Actual Yield (g)', getActualMass().toFixed(3)],
+        ['Theoretical Yield (g)', getTheoreticalYield().toFixed(3)],
+        ['Procedural Score', state.proceduralScore],
+        ['Safety Score', state.safetyScore]
+      ];
+      const csv = '\uFEFF' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${state.datasetCode}-aspirin-report.csv`; a.click();
+    };
     renderAll();
   });
 })();

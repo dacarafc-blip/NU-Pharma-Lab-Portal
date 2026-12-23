@@ -298,6 +298,14 @@
           <div class="field"><label for="inp-theo6">Your Theoretical Yield (g)</label><input id="inp-theo6" type="number" step="0.01" placeholder="e.g. 2.08" /></div>
           <div class="field"><label for="inp-pct6">Your Percent Yield (%)</label><input id="inp-pct6" type="number" step="0.1" placeholder="e.g. 79.2" /></div>
         </div>
+        <div class="input-row">
+          <div class="field"><label for="rep-name">Student Name</label><input id="rep-name" type="text" placeholder="Dela Cruz, Juan" /></div>
+          <div class="field"><label for="rep-student-number">Student No.</label><input id="rep-student-number" type="text" placeholder="2026-104281" /></div>
+        </div>
+        <div class="input-row">
+          <div class="field"><label for="rep-section">Course &amp; Section</label><input id="rep-section" type="text" placeholder="BSPH 2-A" /></div>
+          <div class="field"><label>Exports</label><div style="display:flex;gap:0.4rem;"><button type="button" class="btn" onclick="exportExp7Json()">⬇ .JSON</button><button type="button" class="btn" onclick="exportExp7Csv()">⬇ .CSV</button></div></div>
+        </div>
         <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
           <button id="btn-verify6" type="button" class="btn btn-primary">Verify Calculations</button>
           <button id="btn-lock6" type="button" class="btn btn-navy">Lock Graded Submission &amp; Sync</button>
@@ -315,6 +323,22 @@
         <h2>Lab Submission Summary</h2>
         <div id="summary-list" style="font-size:12.5px;line-height:1.8;color:#334155;"></div>
       </aside>
+    </div>
+  </section>
+  <section class="panel no-print" style="margin-top:1rem;">
+    <h2 style="margin-bottom:0.45rem;">Interactive NAPQI Hepatotoxicity Kinetics, Rumack–Matthew Nomogram &amp; Spectral Check</h2>
+    <div class="layout-2" style="font-size:12px;line-height:1.55;">
+      <div style="background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;padding:0.75rem;">
+        <div style="font-weight:800;margin-bottom:4px;">Adult Acute Dose Simulator (Single Dose): <span id="napqi-dose-lbl" class="mono">1.0 g</span></div>
+        <input type="range" min="0.5" max="20" step="0.5" value="1.0" style="width:100%;" oninput="const d=Number(this.value);document.getElementById('napqi-dose-lbl').textContent=d.toFixed(1)+' g';const gsh=Math.max(0,Math.min(100,100-(Math.max(0,d-4)/11)*100));const status=d<=4?'Therapeutic — Glucuronidation (~60%) & Sulfation (~30%) safely clear drug.':(d<=7.5?'Borderline — Phase II saturating; monitor 4 h plasma acetaminophen level.':'🚨 HIGH HEPATOTOXICITY RISK — GSH depleted to '+gsh.toFixed(0)+'%! Plot on Rumack–Matthew Nomogram (4 h line ≥150 μg/mL) & give IV N-Acetylcysteine (NAC) ideally within 8 h!');document.getElementById('napqi-dose-out').textContent=status;" />
+        <div id="napqi-dose-out" style="margin-top:5px;font-weight:700;color:#7f1d1d;">Therapeutic — Glucuronidation (~60%) &amp; Sulfation (~30%) safely clear drug.</div>
+      </div>
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.75rem;">
+        <div><strong>Chemoselectivity &amp; USP Assay:</strong></div>
+        <div>• The amine <strong>–NH₂</strong> of <em>p</em>-aminophenol is far more nucleophilic than phenolic <strong>–OH</strong>, yielding selective N-acetylation with stoichiometric Ac₂O.</div>
+        <div>• <strong>USP UV-Vis λmax:</strong> 244 nm (in 0.1 M HCl / MeOH).</div>
+        <div>• <strong>FTIR:</strong> Free phenolic O–H ~3325 cm⁻¹, Amide I C=O <strong>1655 cm⁻¹</strong>.</div>
+      </div>
     </div>
   </section>
 </main>
@@ -778,6 +802,41 @@
         if (bindAuth() || tries > 30) clearInterval(poll);
       }, 200);
     }
+    window.exportExp7Json = () => {
+      const payload = {
+        experiment: 'exp7_paracetamol',
+        student: document.getElementById('rep-name')?.value || '',
+        studentNumber: document.getElementById('rep-student-number')?.value || '',
+        section: document.getElementById('rep-section')?.value || '',
+        datasetCode: state.datasetCode,
+        checksum: state.checksum,
+        papMass: state.papMass,
+        actualMass: getActual(),
+        theoreticalYield: getTheo(),
+        proceduralScore: state.proceduralScore,
+        safetyScore: state.safetyScore
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${state.datasetCode}-paracetamol-report.json`; a.click();
+    };
+    window.exportExp7Csv = () => {
+      const rows = [
+        ['Field', 'Value'],
+        ['Student', document.getElementById('rep-name')?.value || ''],
+        ['Student No.', document.getElementById('rep-student-number')?.value || ''],
+        ['Section', document.getElementById('rep-section')?.value || ''],
+        ['Dataset', state.datasetCode],
+        ['Checksum', state.checksum],
+        ['p-Aminophenol Mass (g)', state.papMass.toFixed(3)],
+        ['Actual Yield (g)', getActual().toFixed(3)],
+        ['Theoretical Yield (g)', getTheo().toFixed(3)],
+        ['Procedural Score', state.proceduralScore],
+        ['Safety Score', state.safetyScore]
+      ];
+      const csv = '\uFEFF' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${state.datasetCode}-paracetamol-report.csv`; a.click();
+    };
     renderAll();
   });
 })();
