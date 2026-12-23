@@ -1840,6 +1840,25 @@
         </div>
       </div>
     </section>
+    <section class="no-print" style="margin-top:1rem;background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:1rem;">
+      <h3 style="margin:0 0 0.45rem;font-size:0.95rem;font-weight:800;color:#0f172a;">PhLE Clinical Toxicology &amp; GC-FID QC — Widmark BAC &amp; Lambanog Methanol Check</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0.85rem;font-size:12px;">
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.75rem;">
+          <div style="font-weight:700;margin-bottom:4px;">Interactive Widmark BAC Calculator</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.4rem;">
+            <label>EtOH (g)<input id="wid-g" type="number" value="28" style="width:100%;padding:4px;border:1px solid #cbd5e1;border-radius:6px;" oninput="const g=Number(this.value)||0;const w=Number(document.getElementById('wid-kg').value)||70;const r=Number(document.getElementById('wid-r').value)||0.68;document.getElementById('wid-out').textContent='Est. Peak BAC = '+(g/(w*1000*r)*100).toFixed(3)+'% (zero-order elim. ≈ 0.015%/h)';"></label>
+            <label>Wt (kg)<input id="wid-kg" type="number" value="70" style="width:100%;padding:4px;border:1px solid #cbd5e1;border-radius:6px;" oninput="const g=Number(document.getElementById('wid-g').value)||0;const w=Number(this.value)||70;const r=Number(document.getElementById('wid-r').value)||0.68;document.getElementById('wid-out').textContent='Est. Peak BAC = '+(g/(w*1000*r)*100).toFixed(3)+'% (zero-order elim. ≈ 0.015%/h)';"></label>
+            <label>r (0.55/0.68)<input id="wid-r" type="number" step="0.01" value="0.68" style="width:100%;padding:4px;border:1px solid #cbd5e1;border-radius:6px;" oninput="const g=Number(document.getElementById('wid-g').value)||0;const w=Number(document.getElementById('wid-kg').value)||70;const r=Number(this.value)||0.68;document.getElementById('wid-out').textContent='Est. Peak BAC = '+(g/(w*1000*r)*100).toFixed(3)+'% (zero-order elim. ≈ 0.015%/h)';"></label>
+          </div>
+          <div id="wid-out" class="mono" style="margin-top:6px;font-weight:700;color:#0f766e;">Est. Peak BAC = 0.059% (zero-order elim. ≈ 0.015%/h)</div>
+        </div>
+        <div style="background:#fef2f2;border:1px solid #fca5a5;border-radius:10px;padding:0.75rem;line-height:1.5;">
+          <div><strong>GC-FID Lambanog Safety (FDA PH Advisory):</strong></div>
+          <div>• <strong>Methanol (toxic):</strong> t_R ≈ 1.6 min → oxidized by ADH to <strong>formic acid</strong> (optic neuropathy &amp; high anion/osmolar gap).</div>
+          <div>• <strong>Ethanol (USP):</strong> t_R ≈ 2.1 min. Antidotes: <strong>Fomepizole</strong> (or IV Ethanol) + <strong>Folinic acid</strong>.</div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- FERMENTATION & HUMAN METABOLISM PATHWAYS MODAL -->
@@ -4176,13 +4195,13 @@
           overallScore: m.overallScore,
           elapsedSeconds,
           deductions: (STATE.deductions || []).slice(0, 10),
-          sectionSummary: {
+          sectionSummary: Object.assign({
             meeting1Ferment: `${m.p1}/6`,
             meeting2Distill: `${m.p2}/5`,
             characterization: `${m.p3}/3`,
             reportFields: `${m.repDone}/5`,
             gradedFinalized: Boolean(STATE.gradedFinalized)
-          },
+          }, window.exp4SuiteApi && window.exp4SuiteApi.getSuiteSummary ? window.exp4SuiteApi.getSuiteSummary() : {}),
           stateSnapshot: {
             activeTab: STATE.activeTab,
             mode: STATE.mode,
@@ -4256,11 +4275,18 @@
 
       if (window.NULabCore) {
         STATE.deductions = STATE.deductions || [];
-        window.NULabCore.mountLabSuite({
+        window.exp4SuiteApi = window.NULabCore.mountLabSuite({
           experimentId: 'exp4_ethanol',
           shortTitle: 'Experiment 4 (Ethanol Fermentation)',
           title: 'Experiment 4: Ethanol Synthesis via Sucrose Fermentation',
           benchSvgSelector: '#ws1-svg',
+          onPolicyLoaded: (cfg) => {
+            window.exp4Policy = cfg;
+            if (cfg && cfg.gradedEnabled === false) {
+              const gBtn = document.getElementById('btn-mode-graded');
+              if (gBtn) gBtn.setAttribute('title', 'Graded Mode is currently paused by instructor.');
+            }
+          },
           sdsSummary: 'Ethanol (GHS02 highly flammable — extinguish ignition sources near distillate). Methanol (GHS02/GHS06/GHS08 optic nerve toxicity). Acidified K₂Cr₂O₇/H₂SO₄ (GHS05/GHS06/GHS08/GHS09 oxidizer & Cr(VI) hazard). Ba(OH)₂, KMnO₄, I₂/KI & 10% NaOH (corrosive/irritant).',
           preQuiz: [
             { q: 'According to the balanced fermentation equation C₁₂H₂₂O₁₁ + H₂O → 4 C₂H₅OH + 4 CO₂, how many moles of ethanol are theoretically produced from 1 mole of sucrose?', options: ['1 mole', '2 moles', '4 moles', '6 moles'], answer: 2, rationale: 'Invertase hydrolyzes sucrose into glucose and fructose (2 hexoses), each yielding 2 ethanol via glycolysis/zymase for a 1:4 molar ratio.' },

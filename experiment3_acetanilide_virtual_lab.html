@@ -796,7 +796,7 @@
 
           <!-- Responsive Bench SVG -->
           <div class="w-full rounded-xl overflow-hidden border border-slate-300 bg-slate-100">
-            <svg id="bench-svg" viewBox="0 0 980 410" style="min-height: 455px;" class="w-full h-auto block select-none">
+            <svg id="bench-svg" viewBox="0 0 980 410" style="aspect-ratio: 980 / 410;" class="w-full h-auto block select-none">
               <defs>
                 <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#F8FAFC"/>
@@ -2118,6 +2118,21 @@
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="verifyStoichiometry()" class="btn btn-soft-teal">✓ Verify Stoichiometry</button>
           <button type="button" onclick="window.print()" class="btn btn-primary">🖨 Print / Save Report PDF</button>
+        </div>
+      </div>
+    </section>
+    <section class="no-print" style="margin-top:1rem;background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:1rem;">
+      <h3 style="margin:0 0 0.45rem;font-size:0.95rem;font-weight:800;color:#0f172a;">PhLE Analytical &amp; Clinical Companion — FTIR, TLC &amp; Methemoglobinemia</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0.85rem;font-size:12px;line-height:1.55;">
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.75rem;">
+          <div><strong>FTIR Overlay (Aniline → Acetanilide):</strong></div>
+          <div>• <strong>Aniline:</strong> N–H doublet 3360 / 3440 cm⁻¹ (1° amine)</div>
+          <div>• <strong>Acetanilide:</strong> Single N–H 3295 cm⁻¹, <strong>Amide I C=O 1665 cm⁻¹</strong>, Amide II 1555 cm⁻¹</div>
+          <div>• <strong>Silica TLC (1:1 EtOAc:Hex):</strong> Aniline R_f ≈ 0.58 vs. Acetanilide R_f ≈ 0.34</div>
+        </div>
+        <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:0.75rem;">
+          <div><strong>Clinical Toxicology Pearl (Antifebrin Withdrawal):</strong></div>
+          <div>In vivo deacetylation of acetanilide releases <strong>aniline</strong>, oxidizing hemoglobin Fe²⁺ → Fe³⁺ (<strong>methemoglobinemia</strong>; chocolate-brown blood). Antidote: <strong>IV Methylene Blue</strong> (1–2 mg/kg). Safer active metabolite: <strong>Paracetamol</strong> (Exp. 7).</div>
         </div>
       </div>
     </section>
@@ -5735,13 +5750,13 @@
           overallScore: m.overallScore,
           elapsedSeconds: Math.round(STATE.gradedElapsedSec || 0),
           deductions: (STATE.deductions || []).slice(0, 10),
-          sectionSummary: {
+          sectionSummary: Object.assign({
             ws1Steps: `${m.ws1Count}/7`,
             ws2Tests: `${m.ws2Count}/4`,
             meltingPointLogged: m.mpDone,
             reportFields: `${m.repFields}/6`,
             gradedFinalized: Boolean(STATE.gradedFinalized)
-          },
+          }, window.exp3SuiteApi && window.exp3SuiteApi.getSuiteSummary ? window.exp3SuiteApi.getSuiteSummary() : {}),
           stateSnapshot: {
             activeTab: STATE.activeTab,
             mode: STATE.mode,
@@ -5814,11 +5829,18 @@
 
       if (window.NULabCore) {
         STATE.deductions = STATE.deductions || [];
-        window.NULabCore.mountLabSuite({
+        window.exp3SuiteApi = window.NULabCore.mountLabSuite({
           experimentId: 'exp3_acetanilide',
           shortTitle: 'Experiment 3 (Acetanilide)',
           title: 'Experiment 3: Synthesis, Recrystallization & Characterization of Acetanilide',
           benchSvgSelector: '#bench-svg, #t1-svg, #t2-svg, #t3-svg, #t4-svg',
+          onPolicyLoaded: (cfg) => {
+            window.exp3Policy = cfg;
+            if (cfg && cfg.gradedEnabled === false) {
+              const gBtn = document.getElementById('btn-mode-graded');
+              if (gBtn) gBtn.setAttribute('title', 'Graded Mode is currently paused by instructor.');
+            }
+          },
           sdsSummary: 'Aniline (toxic aromatic amine, skin/inhalation methemoglobinemia hazard). Acetic Anhydride (PDEA controlled precursor). Chloroform & conc. HNO₃/H₂SO₄ (Fume Hood mandatory).',
           preQuiz: [
             { q: 'Why does aniline react rapidly with acetic anhydride in aqueous medium without a strong acid catalyst?', options: ['Aniline’s lone pair on –NH₂ is strongly nucleophilic toward the activated anhydride carbonyl', 'Water catalyzes amide hydrolysis immediately', 'Acetic anhydride is unreactive toward water', 'Aniline is insoluble in acids'], answer: 0, rationale: 'Aniline acts as a much stronger nucleophile than water, rapidly forming the amide bond.' },

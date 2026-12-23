@@ -9,6 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <title>NU BS Pharmacy Virtual Laboratory — Pharmaceutical Organic &amp; Medicinal Chemistry</title>
+  <link rel="stylesheet" href="/lab-theme.css" />
   <link rel="stylesheet" href="/lab-core.css" />
   <style>
     * { box-sizing: border-box; }
@@ -775,6 +776,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#exp-grid">Skip to laboratory experiments</a>
 
   <!-- TOP NATIONAL UNIVERSITY — DEPARTMENT OF PHARMACY HEADER -->
   <header class="top-nav">
@@ -802,6 +804,8 @@
 
         <div class="nav-actions">
           <span class="nav-pill">🇵🇭 CHED BS Pharmacy Curriculum</span>
+          <span id="portal-offline-pill" class="nu-offline-pill">● Online · PWA Ready</span>
+          <button type="button" id="btn-toggle-contrast" class="btn btn-dark-ghost" onclick="togglePortalHighContrast()" title="Toggle High-Contrast Dark Mode">◐ Theme</button>
           <button type="button" onclick="openModal('modal-sds')" class="btn btn-dark-ghost">☣️ Lab Safety &amp; PDEA Guide</button>
           <button type="button" data-pwa-install-btn class="btn btn-teal hidden">📲 Install Offline App</button>
           <button id="btn-open-admin-logs" type="button" class="btn btn-dark-ghost hidden" style="border-color:rgba(250,204,21,0.55);color:#FEF08A;">📊 Faculty &amp; Admin Console</button>
@@ -878,7 +882,30 @@
         <button type="button" class="course-tab" role="tab" aria-selected="false" data-filter="medchem" onclick="filterExperiments('medchem', this)">Pharmaceutical Organic Medicinal Chemistry (7)</button>
         <button type="button" class="course-tab" role="tab" aria-selected="false" data-filter="live" onclick="filterExperiments('live', this)">Live Interactive Simulators</button>
       </div>
-      <input id="exp-search" type="search" oninput="applySearchFilter()" class="search-input" placeholder="Search reaction, functional group, or drug..." />
+      <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;">
+        <select id="exp-status-filter" onchange="applySearchFilter()" class="search-input" style="max-width:155px;padding:7px 9px;" aria-label="Filter by completion status">
+          <option value="all">Status: All</option>
+          <option value="started">In Progress</option>
+          <option value="locked">Locked / Done</option>
+          <option value="not_started">Not Started</option>
+        </select>
+        <select id="exp-sort" onchange="applySearchFilter()" class="search-input" style="max-width:145px;padding:7px 9px;" aria-label="Sort experiments">
+          <option value="default">Sort: Default</option>
+          <option value="title">Sort: A–Z Title</option>
+          <option value="course">Sort: Course</option>
+        </select>
+        <input id="exp-search" type="search" oninput="applySearchFilter()" class="search-input" placeholder="Search reaction, functional group, or drug..." />
+      </div>
+    </div>
+
+    <!-- STUDENT PROGRESS OVERVIEW STRIP (#4) -->
+    <div id="portal-progress-strip" class="nu-progress-strip nu-surface-card" style="padding:0.8rem 1rem;margin:0.8rem 0 0.25rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:1rem;font-size:12.5px;">
+        <div><strong>Live Labs Active:</strong> <span id="dash-labs-started" class="mono" style="color:#0F766E;font-weight:800;">0 / 7</span></div>
+        <div><strong>PPE Verified:</strong> <span id="dash-ppe-count" class="mono" style="color:#1E3A8A;font-weight:800;">0 / 7</span></div>
+        <div><strong>DENR Waste Done:</strong> <span id="dash-waste-count" class="mono" style="color:#065F46;font-weight:800;">0 / 7</span></div>
+      </div>
+      <div style="font-size:11.5px;color:#475569;font-weight:600;">💡 Click any experiment chip below to filter by technique or drug class</div>
     </div>
 
     <!-- FEATURED & CURRICULUM EXPERIMENT CARDS -->
@@ -1120,6 +1147,13 @@
         </div>
       </article>
 
+    </div>
+
+    <div id="exp-empty-state" class="nu-surface-card hidden" style="padding:2rem;text-align:center;margin:1rem 0;">
+      <div style="font-size:1.5rem;margin-bottom:0.4rem;">🔎</div>
+      <h4 style="margin:0 0 0.35rem;font-size:1rem;color:#0F172A;">No matching laboratory modules found</h4>
+      <p style="margin:0 0 0.9rem;font-size:12.5px;color:#475569;">Try clearing your search term or switching the course/status filters.</p>
+      <button type="button" onclick="clearPortalSearch()" class="btn btn-teal">Clear Search &amp; Show All</button>
     </div>
 
     <!-- PHILIPPINE PHARMACY PRACTICE & SAFETY CONTEXT -->
@@ -1532,7 +1566,12 @@
         title: 'Melting Point Determination & Mixed Melting Point Identification',
         html: `
           <p><strong>Pre-Lab Overview:</strong> Pure crystalline organic drugs melt sharply within a 1–2 °C range, whereas impurities depress and broaden the melting range due to disruption of crystal lattice energy.</p>
-          <p><strong>Laboratory Skill:</strong> Students perform 1:1 mixed melting point trials against reference standards (urea, cinnamic acid, benzoic acid, acetanilide) to confirm unknown identity.</p>
+          <div style="margin-top:0.75rem;padding:0.8rem;border:1px solid #CBD5E1;border-radius:10px;background:#F8FAFC;">
+            <div style="font-size:12px;font-weight:800;margin-bottom:0.4rem;">Interactive Eutectic Melting Point Depression Plotter</div>
+            <label style="font-size:11.5px;font-weight:700;">Composition (% Benzoic Acid mixed with Urea): <span id="eut-lbl" class="mono">100%</span></label>
+            <input type="range" id="eut-slider" min="0" max="100" value="100" style="width:100%;margin:6px 0;" oninput="updateEutecticPlot(this.value)" />
+            <div id="eut-readout" class="mono" style="font-size:12px;color:#0F766E;font-weight:700;">Predicted Melting Range: 121.5–122.4 °C (Sharp — Pure Benzoic Acid)</div>
+          </div>
         `
       },
       exp2: {
@@ -1540,6 +1579,17 @@
         title: 'Purification of Crude Solids via Recrystallization & Activated Charcoal',
         html: `
           <p><strong>Pre-Lab Overview:</strong> Master the 5 steps of recrystallization: (1) choose solvent with steep solubility gradient, (2) dissolve near boiling point, (3) decolorize with activated charcoal below boiling, (4) hot gravity filtration, and (5) slow cooling + cold rinse.</p>
+          <div style="margin-top:0.75rem;padding:0.8rem;border:1px solid #CBD5E1;border-radius:10px;background:#F8FAFC;">
+            <div style="font-size:12px;font-weight:800;margin-bottom:0.4rem;">Interactive Hot/Cold Recrystallization Solvent Selector</div>
+            <label style="font-size:11.5px;font-weight:700;">Select Crude Drug / Compound:</label>
+            <select id="recryst-sel" style="width:100%;padding:6px 8px;border:1px solid #CBD5E1;border-radius:7px;margin-top:4px;" onchange="updateRecrystSelector(this.value)">
+              <option value="ba">Benzoic Acid (polar acid, aromatic ring)</option>
+              <option value="acet">Acetanilide (moderately polar amide)</option>
+              <option value="asa">Aspirin / ASA (hydrolyzes in boiling water)</option>
+              <option value="bnz">Benzocaine (low-melting ester, 88–90 °C)</option>
+            </select>
+            <div id="recryst-out" style="margin-top:0.55rem;font-size:12px;color:#1E3A8A;line-height:1.5;"><strong>Best Solvent:</strong> Distilled H₂O (0.34 g/100 mL at 25 °C → 6.8 g/100 mL at 95 °C). Steep 20× gradient gives crisp white needles!</div>
+          </div>
         `
       },
       org3: {
@@ -1547,16 +1597,112 @@
         title: 'Acid-Base Liquid-Liquid Extraction of Drug Mixtures',
         html: `
           <p><strong>Pre-Lab Overview:</strong> Exploit pKₐ differences in a separatory funnel: extract acidic benzoic acid into aqueous NaHCO₃/NaOH as water-soluble sodium benzoate, basic aniline into aqueous HCl as anilinium chloride, and recover neutral naphthalene from the organic layer.</p>
-        `
+        `,
+        liveHref: 'experiment_1_basic_separation_isolation_techniques_virtual_lab.html'
       },
       org4: {
         kicker: 'Pharmaceutical Organic Chemistry • Experiment 4',
         title: 'Systematic Solubility & Functional Group Classification',
         html: `
           <p><strong>Pre-Lab Overview:</strong> Combine microscale solubility classification (H₂O, 5% HCl, 5% NaOH, 5% NaHCO₃, conc. H₂SO₄) with confirmatory wet chemical tests to deduce functional groups in unknown pharmaceutical compounds.</p>
+          <div style="margin-top:0.75rem;padding:0.8rem;border:1px solid #CBD5E1;border-radius:10px;background:#F8FAFC;">
+            <div style="font-size:12px;font-weight:800;margin-bottom:0.4rem;">Interactive Solubility Decision Tree</div>
+            <select id="fg-tree-sel" style="width:100%;padding:6px 8px;border:1px solid #CBD5E1;border-radius:7px;" onchange="updateFgTree(this.value)">
+              <option value="h2o">Soluble in H₂O → Low MW (&lt;5 C) polar compound (alcohol, amine, acid)</option>
+              <option value="hcl">Insoluble in H₂O, Soluble in 5% HCl → Basic Amine (e.g., Aniline, Benzocaine)</option>
+              <option value="nahco3">Insoluble in H₂O, Soluble in 5% NaHCO₃ → Strong Acid / Carboxylic Acid (e.g., Benzoic Acid)</option>
+              <option value="naoh">Insoluble in NaHCO₃, Soluble in 5% NaOH → Weak Acid / Phenol (e.g., Phenol, Paracetamol)</option>
+              <option value="inert">Insoluble in ALL above → Neutral Hydrocarbon / Alkyl Halide (e.g., Naphthalene)</option>
+            </select>
+            <div id="fg-tree-out" style="margin-top:0.5rem;font-size:12px;color:#0F766E;font-weight:700;">Next Test: Check aqueous litmus pH (Red → acid, Blue → amine, Neutral → alcohol/ketone).</div>
+          </div>
         `
       }
     };
+
+    function updateEutecticPlot(pctStr) {
+      const p = Number(pctStr);
+      const lbl = document.getElementById('eut-lbl');
+      const out = document.getElementById('eut-readout');
+      if (lbl) lbl.textContent = `${p}% Benzoic Acid / ${100 - p}% Urea`;
+      if (!out) return;
+      let onset, end, note;
+      if (p >= 98) { onset = 121.5; end = 122.4; note = 'Sharp — Pure Benzoic Acid'; }
+      else if (p <= 2) { onset = 132.0; end = 133.2; note = 'Sharp — Pure Urea'; }
+      else if (p >= 58) { onset = 88.0 + (p - 58) * 0.55; end = 95.0 + (p - 58) * 0.65; note = 'Depressed & Broadened (Mixed Impurity!)'; }
+      else { onset = 88.0 + (58 - p) * 0.45; end = 94.0 + (58 - p) * 0.65; note = 'Near Eutectic Point (88 °C Minimum!)'; }
+      out.textContent = `Predicted Melting Range: ${onset.toFixed(1)}–${end.toFixed(1)} °C (${note})`;
+    }
+
+    function updateRecrystSelector(val) {
+      const out = document.getElementById('recryst-out');
+      if (!out) return;
+      const map = {
+        ba: '<strong>Best Solvent:</strong> Distilled H₂O (0.34 g/100 mL at 25 °C → 6.8 g/100 mL at 95 °C). Steep 20× gradient gives crisp white needles!',
+        acet: '<strong>Best Solvent:</strong> Distilled H₂O (+ 1% charcoal for decolorization). Avoid excess volume to prevent oiling out.',
+        asa: '<strong>Best Solvent:</strong> Warm 95% Ethanol + Ice-Cold H₂O (solvent-pair). Never boil in pure water — hydrolyzes ASA to acetic + salicylic acid!',
+        bnz: '<strong>Best Solvent:</strong> Ethanol / H₂O (1:1). Keep bath below 65 °C so low-melting Benzocaine (88–90 °C) does not oil out.'
+      };
+      out.innerHTML = map[val] || '';
+    }
+
+    function updateFgTree(val) {
+      const out = document.getElementById('fg-tree-out');
+      if (!out) return;
+      const map = {
+        h2o: 'Next Test: Check aqueous litmus pH (Red → acid, Blue → amine, Neutral → alcohol/ketone).',
+        hcl: 'Confirmatory Test: Diazotization / Azo-Dye test (1° aromatic amine) or Hinsberg test.',
+        nahco3: 'Confirmatory Test: CO₂ effervescence + re-precipitates upon adding conc. HCl below pKₐ.',
+        naoh: 'Confirmatory Test: 1% FeCl₃ gives violet/blue chelate with free phenolic –OH.',
+        inert: 'Confirmatory Test: Check conc. H₂SO₄ solubility (alkenes/oxygenates dissolve; saturated alkanes/aromatics remain insoluble).'
+      };
+      out.textContent = map[val] || '';
+    }
+
+    function togglePortalHighContrast() {
+      const on = document.body.classList.toggle('nu-high-contrast');
+      try { localStorage.setItem('nu_high_contrast_v1', on ? '1' : '0'); } catch (_) {}
+      const btn = document.getElementById('btn-toggle-contrast');
+      if (btn) btn.textContent = on ? '☀ Light' : '◐ Theme';
+    }
+
+    function updateOfflinePill() {
+      const pill = document.getElementById('portal-offline-pill');
+      if (!pill) return;
+      const online = navigator.onLine;
+      pill.textContent = online ? '● Online · PWA Ready' : '▲ Offline · Cached Labs Active';
+      pill.classList.toggle('offline', !online);
+    }
+
+    function initPortalDashboard() {
+      const expKeys = [
+        { storage: 'nu_pharm_exp1_v1', suite: 'nu_lab_suite_exp1_separation_tlc_v1' },
+        { storage: 'nu_pharm_exp2_aspirin_v1', suite: 'nu_lab_suite_exp2_aspirin_v1' },
+        { storage: 'nu_pharm_exp3_acetanilide_v1', suite: 'nu_lab_suite_exp3_acetanilide_v1' },
+        { storage: 'nu_pharm_exp4_ethanol_v1', suite: 'nu_lab_suite_exp4_ethanol_v1' },
+        { storage: 'nu_pharm_exp5_benzoic_v1', suite: 'nu_lab_suite_exp5_benzoic_acid_v1' },
+        { storage: 'nu_pharm_exp6_benzocaine_v1', suite: 'nu_lab_suite_exp6_benzocaine_v1' },
+        { storage: 'nu_pharm_exp7_paracetamol_v1', suite: 'nu_lab_suite_exp7_paracetamol_v1' }
+      ];
+      let started = 0, ppe = 0, waste = 0;
+      expKeys.forEach((k) => {
+        try {
+          if (localStorage.getItem(k.storage)) started += 1;
+          const sRaw = localStorage.getItem(k.suite);
+          if (sRaw) {
+            const s = JSON.parse(sRaw);
+            if (s.ppe && s.ppe.gown && s.ppe.goggles && s.ppe.gloves && s.ppe.sds) ppe += 1;
+            if (s.wasteSorted && Object.keys(s.wasteSorted).length >= 3) waste += 1;
+          }
+        } catch (_) {}
+      });
+      const elS = document.getElementById('dash-labs-started');
+      const elP = document.getElementById('dash-ppe-count');
+      const elW = document.getElementById('dash-waste-count');
+      if (elS) elS.textContent = `${started} / 7`;
+      if (elP) elP.textContent = `${ppe} / 7`;
+      if (elW) elW.textContent = `${waste} / 7`;
+    }
 
     let lastModalOpener = null;
 
@@ -1619,24 +1765,48 @@
     function clearPortalSearch() {
       const inp = document.getElementById('exp-search');
       if (inp) inp.value = '';
+      const sf = document.getElementById('exp-status-filter');
+      if (sf) sf.value = 'all';
+      const so = document.getElementById('exp-sort');
+      if (so) so.value = 'default';
       const allBtn = document.querySelector('#portal-course-tabs .course-tab[data-filter="all"]');
       filterExperiments('all', allBtn);
     }
 
     function applySearchFilter() {
       const q = (document.getElementById('exp-search')?.value || '').trim().toLowerCase();
-      const cards = document.querySelectorAll('#exp-grid .exp-card');
+      const statusFilter = document.getElementById('exp-status-filter')?.value || 'all';
+      const sortMode = document.getElementById('exp-sort')?.value || 'default';
+      const grid = document.getElementById('exp-grid');
+      const cards = Array.from(document.querySelectorAll('#exp-grid .exp-card'));
+
+      if (grid && sortMode !== 'default') {
+        const sorted = [...cards].sort((a, b) => {
+          if (sortMode === 'title') {
+            return (a.querySelector('.exp-title')?.textContent || '').localeCompare(b.querySelector('.exp-title')?.textContent || '');
+          }
+          return (a.getAttribute('data-course') || '').localeCompare(b.getAttribute('data-course') || '');
+        });
+        sorted.forEach(c => grid.appendChild(c));
+      }
+
       let shown = 0;
       cards.forEach(card => {
         const c = card.getAttribute('data-course');
         const st = card.getAttribute('data-status');
         const kw = (card.getAttribute('data-keywords') + ' ' + card.textContent).toLowerCase();
+        const progText = (card.querySelector('[id^="card-progress-"]')?.textContent || '').toLowerCase();
         const matchesTab =
           activeCourse === 'all' ||
           (activeCourse === 'live' && st === 'live') ||
           c === activeCourse;
+        const matchesStatus =
+          statusFilter === 'all' ||
+          (statusFilter === 'locked' && progText.includes('locked')) ||
+          (statusFilter === 'started' && (progText.includes('latest:') || progText.includes('in progress')) && !progText.includes('locked')) ||
+          (statusFilter === 'not_started' && !progText.includes('latest:'));
         const matchesQuery = !q || kw.includes(q);
-        const vis = matchesTab && matchesQuery;
+        const vis = matchesTab && matchesStatus && matchesQuery;
         card.classList.toggle('hidden', !vis);
         if (vis) shown++;
       });
@@ -1684,8 +1854,34 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      try {
+        if (localStorage.getItem('nu_high_contrast_v1') === '1') {
+          document.body.classList.add('nu-high-contrast');
+          const btn = document.getElementById('btn-toggle-contrast');
+          if (btn) btn.textContent = '☀ Light';
+        }
+      } catch (_) {}
       updateDynamicPortalCounts();
       initResumeLastLab();
+      initPortalDashboard();
+      updateOfflinePill();
+      window.addEventListener('online', updateOfflinePill);
+      window.addEventListener('offline', updateOfflinePill);
+
+      // Clickable .meta-chip tag filtering (#7)
+      document.querySelectorAll('.meta-chip').forEach(chip => {
+        chip.style.cursor = 'pointer';
+        chip.title = 'Click to filter by this topic';
+        chip.addEventListener('click', () => {
+          const raw = chip.textContent.replace(/^[^\w]+/, '').split(/[(&]/)[0].trim();
+          const inp = document.getElementById('exp-search');
+          if (inp) {
+            inp.value = raw;
+            applySearchFilter();
+            inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        });
+      });
     });
   </script>
   <script src="/lab-core.js" defer></script>

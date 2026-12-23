@@ -1776,6 +1776,22 @@
         </div>
       </div>
     </section>
+    <section class="no-print" style="margin-top:1rem;background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:1rem;">
+      <h3 style="margin:0 0 0.45rem;font-size:0.95rem;font-weight:800;color:#0f172a;">PhLE Analytical Companion — pH–Partition Ionization (pKₐ) &amp; UV-Vis Pigment λmax</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0.85rem;font-size:12px;">
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.75rem;">
+          <label style="font-weight:700;">Aqueous Phase pH: <span id="pka-ph-val" class="mono" style="color:#0f766e;">7.4</span></label>
+          <input id="pka-ph-slider" type="range" min="1" max="13" step="0.2" value="7.4" style="width:100%;margin:5px 0;" oninput="const ph=Number(this.value);document.getElementById('pka-ph-val').textContent=ph.toFixed(1);const aN=(1/(1+Math.pow(10,4.6-ph))*100).toFixed(1);const bN=(1/(1+Math.pow(10,ph-4.2))*100).toFixed(1);const pN=(1/(1+Math.pow(10,ph-10.0))*100).toFixed(1);document.getElementById('pka-spec-out').innerHTML='Aniline (pKₐH 4.6): <strong>'+aN+'%</strong> neutral • Benzoic Acid (pKₐ 4.2): <strong>'+bN+'%</strong> neutral • Phenol (pKₐ 10.0): <strong>'+pN+'%</strong> neutral • Naphthalene: <strong>100%</strong> neutral';">
+          <div id="pka-spec-out" style="color:#334155;line-height:1.5;">Aniline (pKₐH 4.6): <strong>99.8%</strong> neutral • Benzoic Acid (pKₐ 4.2): <strong>0.1%</strong> neutral • Phenol (pKₐ 10.0): <strong>99.7%</strong> neutral • Naphthalene: <strong>100%</strong> neutral</div>
+        </div>
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.75rem;line-height:1.55;">
+          <div><strong>UV-Vis Carotenoid λmax (Petroleum Ether):</strong></div>
+          <div>• <strong>Lycopene (11 conj. = bonds):</strong> 446 / 472 / 503 nm (Red)</div>
+          <div>• <strong>β-Carotene (cyclic β-ionone rings):</strong> 450 / 477 nm (Orange)</div>
+          <div style="color:#475569;margin-top:3px;">Greater conjugation in acyclic lycopene bathochromically shifts λmax relative to β-carotene.</div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- GHS / MSDS HAZARD MODAL -->
@@ -5315,13 +5331,13 @@
           overallScore: m.overallScore,
           elapsedSeconds: Math.round(STATE.gradedElapsedSec || 0),
           deductions: (STATE.deductions || []).slice(0, 10),
-          sectionSummary: {
+          sectionSummary: Object.assign({
             part1Lle: `${m.p1}/5`,
             part2Tlc: `${m.p2}/3`,
             part3Prep: `${m.p3}/4`,
             reportFields: `${m.repDone}/3`,
             gradedFinalized: Boolean(STATE.gradedFinalized)
-          },
+          }, window.exp1SuiteApi && window.exp1SuiteApi.getSuiteSummary ? window.exp1SuiteApi.getSuiteSummary() : {}),
           stateSnapshot: {
             activeTab: STATE.activeTab,
             mode: STATE.mode,
@@ -5390,11 +5406,18 @@
 
       if (window.NULabCore) {
         STATE.deductions = STATE.deductions || [];
-        window.NULabCore.mountLabSuite({
+        window.exp1SuiteApi = window.NULabCore.mountLabSuite({
           experimentId: 'exp1_separation_tlc',
           shortTitle: 'Experiment 1 (Separation & TLC)',
           title: 'Experiment 1: Basic Separation & Isolation Techniques in Organic Medicinals',
           benchSvgSelector: '#lle-svg',
+          onPolicyLoaded: (cfg) => {
+            window.exp1Policy = cfg;
+            if (cfg && cfg.gradedEnabled === false) {
+              const gBtn = document.getElementById('btn-mode-graded');
+              if (gBtn) gBtn.setAttribute('title', 'Graded Mode is currently paused by instructor.');
+            }
+          },
           sdsSummary: 'Dichloromethane (GHS08, volatile & denser bottom layer — Fume Hood & vent pressure). Aniline & Phenol (GHS06/GHS05, dermal/inhalation toxicity). Petroleum Ether (GHS02, extremely flammable). 5% HCl / 5% NaOH (corrosive).',
           preQuiz: [
             { q: 'When extracting an aqueous solution with Dichloromethane (CH₂Cl₂, d = 1.33 g/mL), which layer in the separatory funnel contains the DCM?', options: ['Top aqueous layer', 'Bottom organic layer', 'Middle emulsion ring only', 'DCM floats above petroleum ether'], answer: 1, rationale: 'Dichloromethane is denser than water (1.33 vs 1.00 g/mL), so it settles as the bottom layer.' },
