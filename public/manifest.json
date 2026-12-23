@@ -29,5 +29,14 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    { "name": "Exp 1: Separation & TLC", "short_name": "Exp 1", "url": "/experiment_1_basic_separation_isolation_techniques_virtual_lab.html" },
+    { "name": "Exp 2: Aspirin Synthesis", "short_name": "Exp 2", "url": "/experiment2_aspirin_virtual_lab.html" },
+    { "name": "Exp 3: Acetanilide", "short_name": "Exp 3", "url": "/experiment3_acetanilide_virtual_lab.html" },
+    { "name": "Exp 4: Ethanol Fermentation", "short_name": "Exp 4", "url": "/experiment4_ethanol_virtual_lab.html" },
+    { "name": "Exp 5: Benzoic Acid", "short_name": "Exp 5", "url": "/experiment5_benzoic_acid_virtual_lab.html" },
+    { "name": "Exp 6: Benzocaine", "short_name": "Exp 6", "url": "/experiment6_benzocaine_virtual_lab.html" },
+    { "name": "Exp 7: Paracetamol", "short_name": "Exp 7", "url": "/experiment7_paracetamol_virtual_lab.html" }
   ]
 }

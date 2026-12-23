@@ -8,7 +8,10 @@
     "start": "node server.js",
     "build": "esbuild src/account-client.ts --bundle --minify --format=esm --outfile=public/account-client.js && tsc --noEmit && node --check server.js",
     "lint": "eslint firestore.rules && tsc --noEmit && node --check server.js",
-    "test:labs": "node scripts/test-labs.mjs"
+    "test:labs": "node scripts/test-labs.mjs",
+    "test:rules": "esbuild firestore.rules.test.ts --bundle --platform=node --format=esm --outfile=/tmp/nu-rules-test.mjs && node -e \"import('/tmp/nu-rules-test.mjs').then(m => { m.runDirtyDozenChecks(); console.log('[PASS] Firestore security rules mirror checks passed.'); })\"",
+    "test:chem": "node scripts/test-chemistry.mjs",
+    "test:sync": "node scripts/test-sync-utils.mjs"
   },
   "dependencies": {
     "@firebase/eslint-plugin-security-rules": "^0.0.2",

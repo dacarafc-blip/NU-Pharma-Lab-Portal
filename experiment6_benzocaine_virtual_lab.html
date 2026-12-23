@@ -332,6 +332,14 @@
           <div class="field"><label for="inp-theo5">Your Theoretical Yield (g)</label><input id="inp-theo5" type="number" step="0.01" placeholder="e.g. 1.45" /></div>
           <div class="field"><label for="inp-pct5">Your Percent Yield (%)</label><input id="inp-pct5" type="number" step="0.1" placeholder="e.g. 74.5" /></div>
         </div>
+        <div class="input-row">
+          <div class="field"><label for="rep-name">Student Name</label><input id="rep-name" type="text" placeholder="Dela Cruz, Juan" /></div>
+          <div class="field"><label for="rep-student-number">Student No.</label><input id="rep-student-number" type="text" placeholder="2026-104281" /></div>
+        </div>
+        <div class="input-row">
+          <div class="field"><label for="rep-section">Course &amp; Section</label><input id="rep-section" type="text" placeholder="BSPH 2-A" /></div>
+          <div class="field"><label>Exports</label><div style="display:flex;gap:0.4rem;"><button type="button" class="btn" onclick="exportExp6Json()">⬇ .JSON</button><button type="button" class="btn" onclick="exportExp6Csv()">⬇ .CSV</button></div></div>
+        </div>
         <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
           <button id="btn-verify5" type="button" class="btn btn-primary">Verify Calculations</button>
           <button id="btn-lock5" type="button" class="btn btn-navy">Lock Graded Submission &amp; Sync</button>
@@ -349,6 +357,21 @@
         <h2>Lab Submission Summary</h2>
         <div id="summary-list" style="font-size:12.5px;line-height:1.8;color:#334155;"></div>
       </aside>
+    </div>
+  </section>
+  <section class="panel no-print" style="margin-top:1rem;">
+    <h2 style="margin-bottom:0.45rem;">Henderson–Hasselbalch Neutralization, Azo-Dye Test &amp; Ester Local Anesthetic SAR</h2>
+    <div class="layout-2" style="font-size:12px;line-height:1.55;">
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.75rem;">
+        <div style="font-weight:800;margin-bottom:4px;">Dropwise 10% Na₂CO₃ pH Precipitation Explorer (pKₐH ≈ 2.5)</div>
+        <label>Solution pH: <span id="bnz-ph-lbl" class="mono">8.5</span></label>
+        <input type="range" min="1.0" max="9.5" step="0.1" value="8.5" style="width:100%;" oninput="const ph=Number(this.value);const fb=(1/(1+Math.pow(10,2.5-ph))*100);document.getElementById('bnz-ph-lbl').textContent=ph.toFixed(1);document.getElementById('bnz-ph-out').textContent='Neutral Free-Base Benzocaine: '+fb.toFixed(1)+'% — '+(ph>=8.0?'Optimal precipitation & excess H₂SO₄ neutralized!':(ph>=4.5?'Partial precipitation; keep adding Na₂CO₃ slowly.':'Highly protonated (water-soluble salt).'));" />
+        <div id="bnz-ph-out" style="font-weight:700;color:#0f766e;margin-top:4px;">Neutral Free-Base Benzocaine: 100.0% — Optimal precipitation &amp; excess H₂SO₄ neutralized!</div>
+      </div>
+      <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:0.75rem;">
+        <div><strong>Confirmatory Azo-Dye Test (1° Aromatic –NH₂):</strong> NaNO₂/HCl (0–5 °C) + β-Naphthol → <strong>Scarlet-Orange Azo Dye (+)</strong>.</div>
+        <div><strong>Clinical SAR:</strong> Ester linkage is hydrolyzed by plasma esterases to <strong>PABA</strong> (antagonizes sulfonamides; higher allergy risk than amides like lidocaine). Benzocaine topical overdose can cause <strong>methemoglobinemia</strong>.</div>
+      </div>
     </div>
   </section>
 </main>
@@ -458,32 +481,24 @@
   function syncCloud(ev) {
     if (!window.NULabSync) return;
     const pct = computeProgress();
-    window.NULabSync.saveLabProgress({
+    void window.NULabSync.saveLabProgress({
       experimentId: 'exp6_benzocaine',
       experimentTitle: 'Experiment 6 — Benzocaine Fischer Esterification',
       mode: state.mode,
+      status: state.locked ? 'locked' : (pct >= 95 ? 'completed' : 'in_progress'),
       datasetCode: state.datasetCode,
       progressPercent: pct,
       proceduralScore: state.proceduralScore,
       safetyScore: state.safetyScore,
       yieldPercent: getActual() ? Number(((getActual() / getTheo()) * 100).toFixed(1)) : 0,
+      checksum: state.locked ? state.checksum : '',
       locked: state.locked,
+      elapsedSeconds: state.elapsedSeconds,
+      deductions: state.deductions.slice(0, 10),
       stateSnapshot: buildSnapshot()
     });
-    if (ev) {
-      window.NULabSync.logSimulatorEvent({
-        experimentId: 'exp6_benzocaine',
-        experimentTitle: 'Experiment 6 — Benzocaine Fischer Esterification',
-        eventType: ev,
-        mode: state.mode,
-        datasetCode: state.datasetCode,
-        progressPercent: pct,
-        proceduralScore: state.proceduralScore,
-        safetyScore: state.safetyScore,
-        checksum: state.checksum,
-        elapsedSeconds: state.elapsedSeconds,
-        deductions: state.deductions.slice(0, 10)
-      });
+    if (ev && !state.locked) {
+      // saveLabProgress already writes progress_saved to simulatorLogs
     }
   }
   function setToast(id, msg, tone) {
@@ -544,6 +559,10 @@
       document.getElementById('mp5-val').textContent = `${ds.mp[0].toFixed(1)} – ${ds.mp[1].toFixed(1)} °C`;
       document.getElementById('mp5-note').textContent = 'Matches USP Benzocaine reference range (88.0–90.0 °C) ✓';
       document.getElementById('hud-mp').textContent = `${ds.mp[0]}–${ds.mp[1]} °C ✓`;
+    } else {
+      document.getElementById('mp5-val').textContent = '—';
+      document.getElementById('mp5-note').textContent = 'Isolate Benzocaine to measure melting point.';
+      document.getElementById('hud-mp').textContent = 'Pending';
     }
 
     document.getElementById('inp-paba').value = state.steps.charged ? `${state.pabaMass.toFixed(2)} g` : 'Charge RBF first';
@@ -573,6 +592,7 @@
 
   // Bench Actions
   document.getElementById('b-charge').onclick = () => {
+    if (state.steps.charged || state.locked) return;
     if (suiteApi && !suiteApi.isPpeDone()) { addDeduction('safety', 4, 'Handled conc. H₂SO₄ before completing PPE Gate.'); }
     state.steps.charged = true;
     setToast('bench-toast', `Charged RBF with ${state.pabaMass.toFixed(2)} g PABA, 15 mL absolute ethanol, and 1.0 mL conc. H₂SO₄.`, 'ok');
@@ -580,30 +600,32 @@
     renderAll(); syncCloud('charge_rbf');
   };
   document.getElementById('b-chips').onclick = () => {
+    if (state.steps.chips || state.locked) return;
     state.steps.chips = true;
     setToast('bench-toast', 'Added ceramic boiling chips to guarantee smooth ebullition during reflux.', 'ok');
     if (window.NULabCore) window.NULabCore.playTone('ok');
     renderAll();
   };
   document.getElementById('b-water').onclick = () => {
+    if (state.steps.waterOn || state.locked) return;
     state.steps.waterOn = true;
     setToast('bench-toast', 'Liebig condenser cooling water flowing counter-current (Bottom Inlet → Top Outlet).', 'ok');
     if (window.NULabCore) window.NULabCore.playTone('ok');
     renderAll();
   };
   document.getElementById('b-reflux').onclick = () => {
+    if (state.steps.refluxed || state.locked) return;
     if (!state.steps.charged) { setToast('bench-toast', 'Charge the flask with PABA, ethanol, and H₂SO₄ first.', 'warn'); return; }
+    if (!state.steps.waterOn) {
+      addDeduction('safety', 6, 'Attempted to energize reflux mantle with Liebig condenser water OFF (ethanol vapor escape).');
+      state.yieldPenalty += 8;
+      setToast('bench-toast', 'SAFETY ALERT (-6%): Ethanol vapor escaping condenser! Turn ON Condenser H₂O BEFORE refluxing!', 'err');
+      if (window.NULabCore) window.NULabCore.playTone('warn');
+      renderAll(); return;
+    }
     if (!state.steps.chips) {
       addDeduction('safety', 5, 'Refluxed ethanol without boiling chips (superheating/bumping hazard).');
       state.yieldPenalty += 5;
-    }
-    if (!state.steps.waterOn) {
-      addDeduction('safety', 6, 'Energized reflux mantle with Liebig condenser water OFF (ethanol vapor escape).');
-      state.yieldPenalty += 8;
-      state.steps.refluxed = true;
-      setToast('bench-toast', 'SAFETY ALERT (-6%): Ethanol vapor escaping condenser! Turn ON Condenser H₂O immediately!', 'err');
-      if (window.NULabCore) window.NULabCore.playTone('warn');
-      renderAll(); return;
     }
     state.steps.refluxed = true;
     setToast('bench-toast', 'Steady 78 °C Fischer esterification reflux completed — clear condensate ring stabilized in lower third of condenser.', 'ok');
@@ -611,6 +633,7 @@
     renderAll(); syncCloud('reflux_done');
   };
   document.getElementById('b-cool').onclick = () => {
+    if (state.steps.cooled || state.locked) return;
     if (!state.steps.refluxed) { setToast('bench-toast', 'Complete the 78 °C reflux first.', 'warn'); return; }
     state.steps.cooled = true;
     setToast('bench-toast', 'Cooled reaction flask to ambient temperature and transferred acidic benzocaine-H⁺ solution to beaker.', 'ok');
@@ -618,6 +641,7 @@
     renderAll();
   };
   document.getElementById('b-na2co3').onclick = () => {
+    if (state.steps.neutralized || state.locked) return;
     if (!state.steps.cooled) { setToast('bench-toast', 'Cool the reflux mixture before adding 10% Na₂CO₃!', 'warn'); return; }
     state.steps.neutralized = true;
     setToast('bench-toast', 'Added 10% Na₂CO₃ dropwise — vigorous CO₂ effervescence subsided as insoluble white Benzocaine free base precipitated!', 'ok');
@@ -625,6 +649,7 @@
     renderAll(); syncCloud('neutralized');
   };
   document.getElementById('b-ph').onclick = () => {
+    if (state.steps.phChecked || state.locked) return;
     if (!state.steps.neutralized) { setToast('bench-toast', 'Neutralize with 10% Na₂CO₃ before checking alkaline pH.', 'warn'); return; }
     state.steps.phChecked = true;
     setToast('bench-toast', 'pH strip turned teal-green (pH 8.5) — confirms protonated amine salt fully converted to neutral Benzocaine.', 'ok');
@@ -632,6 +657,7 @@
     renderAll();
   };
   document.getElementById('b-filter').onclick = () => {
+    if (state.steps.filtered || state.locked) return;
     if (!state.steps.neutralized) { setToast('bench-toast', 'Precipitate Benzocaine with 10% Na₂CO₃ first.', 'warn'); return; }
     if (!state.steps.phChecked) { addDeduction('procedural', 4, 'Filtered Benzocaine without confirming pH 8–9 with pH paper.'); }
     state.steps.filtered = true;
@@ -652,8 +678,16 @@
     });
   });
   document.getElementById('btn-run-mp5').onclick = () => {
-    if (!state.steps.filtered) { setToast('bench-toast', 'Isolate Benzocaine first.', 'warn'); return; }
+    if (!state.steps.filtered) {
+      const sd = document.getElementById('sar-detail');
+      if (sd) { sd.textContent = 'Isolate Benzocaine on the Wet Bench tab first before measuring melting point.'; sd.className = 'toast warn'; }
+      setToast('bench-toast', 'Isolate Benzocaine first.', 'warn');
+      return;
+    }
     state.mpDone = true;
+    const sd = document.getElementById('sar-detail');
+    const ds = DATASETS[state.datasetIndex] || DATASETS[0];
+    if (sd) { sd.textContent = `Melting Point Recorded: ${ds.mp[0]}–${ds.mp[1]} °C (matches USP Benzocaine 88–90 °C ✓).`; sd.className = 'toast ok'; }
     if (window.NULabCore) window.NULabCore.playTone('ok');
     renderAll(); syncCloud('mp_done');
   };
@@ -661,8 +695,11 @@
   // Calculations & Lock
   document.getElementById('btn-verify5').onclick = () => {
     if (!state.steps.filtered) { setToast('report-toast', 'Isolate Benzocaine before verifying stoichiometry.', 'warn'); return; }
-    const uTheo = parseFloat(document.getElementById('inp-theo5').value);
-    const uPct = parseFloat(document.getElementById('inp-pct5').value);
+    const rawTheo = (document.getElementById('inp-theo5').value || '').trim();
+    const rawPct = (document.getElementById('inp-pct5').value || '').trim();
+    if (!rawTheo || !rawPct) { setToast('report-toast', 'Enter both Theoretical Yield (g) and Percent Yield (%) before verifying.', 'warn'); return; }
+    const uTheo = parseFloat(rawTheo);
+    const uPct = parseFloat(rawPct);
     const tTheo = getTheo();
     const tPct = (getActual() / tTheo) * 100;
     if (Math.abs(uTheo - tTheo) <= 0.08 && Math.abs(uPct - tPct) <= 1.6) {
@@ -678,11 +715,8 @@
   };
   document.getElementById('btn-lock5').onclick = async () => {
     if (computeProgress() < 75) { setToast('report-toast', 'Reach at least 75% progress before locking.', 'warn'); return; }
-    state.mode = 'graded';
-    state.locked = true;
-    renderAll();
     if (window.NULabSync && window.NULabSync.lockGradedAttempt) {
-      await window.NULabSync.lockGradedAttempt({
+      const res = await window.NULabSync.lockGradedAttempt({
         experimentId: 'exp6_benzocaine',
         experimentTitle: 'Experiment 6 — Benzocaine Fischer Esterification',
         mode: 'graded',
@@ -696,14 +730,21 @@
         deductions: state.deductions.slice(0, 10),
         stateSnapshot: buildSnapshot()
       });
+      if (res && res.ok === false && res.reason !== 'not_signed_in' && res.reason !== 'offline_queued') {
+        setToast('report-toast', res.message || 'Could not lock graded attempt on server. Please retry.', 'err');
+        return;
+      }
     }
+    state.mode = 'graded';
+    state.locked = true;
+    renderAll();
     setToast('report-toast', `Graded submission locked! Official Verification Checksum: ${state.checksum}`, 'ok');
   };
 
   document.getElementById('btn-mode-guided').onclick = () => { if (!state.locked) { state.mode = 'guided'; renderAll(); } };
   document.getElementById('btn-mode-graded').onclick = () => { if (!state.locked && (!labPolicy || labPolicy.gradedEnabled !== false)) { state.mode = 'graded'; renderAll(); } };
-  document.getElementById('btn-new-dataset').onclick = () => { state = makeDefault(state.datasetIndex + 1); renderAll(); };
-  document.getElementById('btn-reset-lab').onclick = () => { state = makeDefault(state.datasetIndex); renderAll(); };
+  document.getElementById('btn-new-dataset').onclick = () => { if (state.steps.charged && !confirm('Start a new dataset? Current progress will reset.')) return; state = makeDefault(state.datasetIndex + 1); renderAll(); };
+  document.getElementById('btn-reset-lab').onclick = () => { if (!confirm('Reset Experiment 6?')) return; state = makeDefault(state.datasetIndex); renderAll(); };
   document.getElementById('btn-print-inline').onclick = () => { if (suiteApi) suiteApi.printReport(); else window.print(); };
 
   setInterval(() => {
@@ -767,14 +808,68 @@
         getPrintMeta: () => ({ datasetCode: state.datasetCode, checksum: state.checksum, mode: state.mode, proceduralScore: state.proceduralScore, safetyScore: state.safetyScore })
       });
     }
+    let exp6OpenLogged = false;
     const bindAuth = () => {
       if (!window.NULabSync || !window.NULabSync.onAuthReady) return false;
-      window.NULabSync.onAuthReady(({ profile }) => {
+      window.NULabSync.onAuthReady(({ user, profile }) => {
         if (profile) document.getElementById('hud-student').textContent = `${profile.fullName} · ${profile.courseSection}`;
+        if (user && !exp6OpenLogged) {
+          exp6OpenLogged = true;
+          void window.NULabSync.logSimulatorEvent({
+            experimentId: 'exp6_benzocaine',
+            experimentTitle: 'Experiment 6 — Benzocaine Fischer Esterification',
+            eventType: 'opened',
+            mode: state.mode,
+            datasetCode: state.datasetCode,
+            progressPercent: computeProgress(),
+            overallScore: Math.round(state.proceduralScore * 0.6 + state.safetyScore * 0.2 + computeProgress() * 0.2)
+          }).catch(() => {});
+        }
       });
       return true;
     };
-    if (!bindAuth()) setTimeout(bindAuth, 600);
+    if (!bindAuth()) {
+      let tries = 0;
+      const poll = setInterval(() => {
+        tries += 1;
+        if (bindAuth() || tries > 30) clearInterval(poll);
+      }, 200);
+    }
+    window.exportExp6Json = () => {
+      const payload = {
+        experiment: 'exp6_benzocaine',
+        student: document.getElementById('rep-name')?.value || '',
+        studentNumber: document.getElementById('rep-student-number')?.value || '',
+        section: document.getElementById('rep-section')?.value || '',
+        datasetCode: state.datasetCode,
+        checksum: state.checksum,
+        pabaMass: state.pabaMass,
+        actualMass: getActual(),
+        theoreticalYield: getTheo(),
+        proceduralScore: state.proceduralScore,
+        safetyScore: state.safetyScore
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${state.datasetCode}-benzocaine-report.json`; a.click();
+    };
+    window.exportExp6Csv = () => {
+      const rows = [
+        ['Field', 'Value'],
+        ['Student', document.getElementById('rep-name')?.value || ''],
+        ['Student No.', document.getElementById('rep-student-number')?.value || ''],
+        ['Section', document.getElementById('rep-section')?.value || ''],
+        ['Dataset', state.datasetCode],
+        ['Checksum', state.checksum],
+        ['PABA Mass (g)', state.pabaMass.toFixed(3)],
+        ['Actual Yield (g)', getActual().toFixed(3)],
+        ['Theoretical Yield (g)', getTheo().toFixed(3)],
+        ['Procedural Score', state.proceduralScore],
+        ['Safety Score', state.safetyScore]
+      ];
+      const csv = '\uFEFF' + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${state.datasetCode}-benzocaine-report.csv`; a.click();
+    };
     renderAll();
   });
 })();
