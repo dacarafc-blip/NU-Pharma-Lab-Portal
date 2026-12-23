@@ -57,6 +57,68 @@ body.cb-safe .step-active {
   border-width: 2px !important;
   border-color: #B45309 !important;
 }
+body.cb-safe [data-cb-label]::after {
+  content: " [" attr(data-cb-label) "]";
+  font-size: 10px;
+  font-weight: 800;
+  color: #0F172A;
+  background: #FDE68A;
+  padding: 1px 5px;
+  border-radius: 4px;
+  margin-left: 4px;
+}
+
+/* Service Worker Update Banner (#20) */
+.nulab-update-banner {
+  position: fixed;
+  bottom: 14px;
+  right: 14px;
+  z-index: 96;
+  background: #0F172A;
+  color: #F8FAFC;
+  border: 1px solid #0D9488;
+  border-radius: 10px;
+  padding: 9px 13px;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.35);
+}
+.nulab-update-banner.hidden { display: none !important; }
+.nulab-calc-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+.nulab-calc-row label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #475569;
+  margin-bottom: 2px;
+}
+.nulab-calc-row input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #CBD5E1;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.nulab-mw-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+.nulab-mw-table th, .nulab-mw-table td {
+  border-bottom: 1px solid #E2E8F0;
+  padding: 4px 6px;
+  text-align: left;
+}
+.nulab-mw-table th { background: #F8FAFC; font-weight: 800; color: #0F172A; }
 
 /* Unified Pre-Lab / Safety / Waste / PhLE / Accessibility Suite Bar */
 .nulab-suite-bar {

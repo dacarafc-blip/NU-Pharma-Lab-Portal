@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nu-pharmlab-v7';
+const CACHE_NAME = 'nu-pharmlab-v8';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
@@ -9,6 +9,7 @@ const PRECACHE_ASSETS = [
   '/experiment5_benzoic_acid_virtual_lab.html',
   '/experiment6_benzocaine_virtual_lab.html',
   '/experiment7_paracetamol_virtual_lab.html',
+  '/lab-theme.css',
   '/lab-core.css',
   '/lab-core.js',
   '/account-client.js',
@@ -21,18 +22,33 @@ const PRECACHE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_ASSETS)).catch(() => {})
+    caches.open(CACHE_NAME).then(async (cache) => {
+      const results = await Promise.allSettled(
+        PRECACHE_ASSETS.map((url) => cache.add(url))
+      );
+      results.forEach((r, idx) => {
+        if (r.status === 'rejected') {
+          console.warn('[NU PharmLab SW] Precache failed:', PRECACHE_ASSETS[idx], r.reason);
+        }
+      });
+    })
   );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    (async () => {
+      const keys = await caches.keys();
+      const deletedAny = keys.some((k) => k !== CACHE_NAME);
+      await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
+      await self.clients.claim();
+      if (deletedAny) {
+        const allClients = await self.clients.matchAll({ type: 'window' });
+        allClients.forEach((client) => client.postMessage({ type: 'SW_UPDATED', cache: CACHE_NAME }));
+      }
+    })()
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
