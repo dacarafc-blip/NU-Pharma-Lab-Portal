@@ -21,6 +21,22 @@
   border-radius: 6px;
 }
 
+/* Uniform Clickable Home Portal Breadcrumb Kicker (All 7 Experiments) */
+.nu-portal-kicker-link {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #5EEAD4 !important;
+  text-decoration: none !important;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+.nu-portal-kicker-link:hover {
+  color: #99F6E4 !important;
+  text-decoration: underline !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
