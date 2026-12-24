@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nu-pharmlab-v9';
+const CACHE_NAME = 'nu-pharmlab-v10';
 const PRECACHE_ASSETS = [
   '/',
   '/index.html',
@@ -17,6 +17,7 @@ const PRECACHE_ASSETS = [
   '/icon.svg',
   '/pwa-192x192.png',
   '/pwa-512x512.png',
+  '/pwa-maskable-512x512.png',
   '/apple-touch-icon.png'
 ];
 
@@ -57,16 +58,26 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML pages so updates arrive immediately when online, offline fallback to cache
+  // Network-first for HTML pages; normalize cache key to pathname so ?attemptId=... links work offline
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === '/') {
+    const cacheKey = url.pathname === '/' ? '/index.html' : url.pathname;
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          if (res && res.ok && res.status === 200) {
+            const copy = res.clone();
+            event.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy)).catch(() => {})
+            );
+          }
           return res;
         })
-        .catch(() => caches.match(req).then((cached) => cached || caches.match('/index.html')))
+        .catch(() =>
+          caches.match(cacheKey, { ignoreSearch: true })
+            .then((cached) => cached || caches.match(req, { ignoreSearch: true }))
+            .then((cached) => cached || caches.match('/index.html'))
+            .then((cached) => cached || new Response('Offline — please reconnect to load this page.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }))
+        )
     );
     return;
   }
@@ -76,14 +87,18 @@ self.addEventListener('fetch', (event) => {
     caches.match(req).then((cached) => {
       const fetchPromise = fetch(req)
         .then((res) => {
-          if (res && res.status === 200) {
+          if (res && res.ok && res.status === 200) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
           }
           return res;
         })
-        .catch(() => cached);
-      return cached || fetchPromise;
+        .catch(() => cached || new Response('', { status: 503 }));
+      if (cached) {
+        event.waitUntil(fetchPromise);
+        return cached;
+      }
+      return fetchPromise;
     })
   );
 });

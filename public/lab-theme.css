@@ -101,22 +101,68 @@ body.nu-high-contrast .lab-card,
 body.nu-high-contrast .nulab-suite-bar,
 body.nu-high-contrast .nulab-modal-card,
 body.nu-high-contrast .nu-progress-strip,
-body.nu-high-contrast .nu-surface-card {
+body.nu-high-contrast .nu-surface-card,
+body.nu-high-contrast .modal-card,
+body.nu-high-contrast .info-panel,
+body.nu-high-contrast .acct-panel,
+body.nu-high-contrast .admin-stat,
+body.nu-high-contrast .attempt-row,
+body.nu-high-contrast .nulab-question-card,
+body.nu-high-contrast .nulab-waste-item,
+body.nu-high-contrast .nulab-check-card,
+body.nu-high-contrast .nulab-policy-bar {
   background: #0F172A !important;
   color: #F8FAFC !important;
   border-color: #334155 !important;
+}
+body.nu-high-contrast .nulab-rationale-box,
+body.nu-high-contrast .nulab-option-btn,
+body.nu-high-contrast .sds-table th,
+body.nu-high-contrast .nulab-mw-table th {
+  background: #1E293B !important;
+  color: #F8FAFC !important;
+  border-color: #475569 !important;
+}
+body.nu-high-contrast .nulab-check-card.checked,
+body.nu-high-contrast .nulab-waste-item.is-ok,
+body.nu-high-contrast .nulab-option-btn.opt-correct {
+  background: #064E3B !important;
+  border-color: #10B981 !important;
+  color: #ECFDF5 !important;
+}
+body.nu-high-contrast .nulab-option-btn.opt-wrong {
+  background: #7F1D1D !important;
+  border-color: #F87171 !important;
+  color: #FEF2F2 !important;
 }
 body.nu-high-contrast .exp-title,
 body.nu-high-contrast h1,
 body.nu-high-contrast h2,
 body.nu-high-contrast h3,
-body.nu-high-contrast strong {
+body.nu-high-contrast h4,
+body.nu-high-contrast strong,
+body.nu-high-contrast .nulab-question-title,
+body.nu-high-contrast .nulab-score-row,
+body.nu-high-contrast .admin-stat .val,
+body.nu-high-contrast .modal-head h3,
+body.nu-high-contrast .nulab-modal-head h3,
+body.nu-high-contrast #exp-empty-state h4 {
   color: #F8FAFC !important;
 }
 body.nu-high-contrast .exp-desc,
 body.nu-high-contrast .course-label,
-body.nu-high-contrast p {
+body.nu-high-contrast p,
+body.nu-high-contrast .nulab-muted-note,
+body.nu-high-contrast .nulab-calc-row label,
+body.nu-high-contrast .info-panel li,
+body.nu-high-contrast .modal-card label,
+body.nu-high-contrast .modal-card td,
+body.nu-high-contrast .nulab-mw-table td,
+body.nu-high-contrast .admin-stat .lbl {
   color: #CBD5E1 !important;
+}
+body.nu-high-contrast .nulab-kicker {
+  color: #5EEAD4 !important;
 }
 body.nu-high-contrast .btn-outline,
 body.nu-high-contrast .nulab-btn {
@@ -124,12 +170,41 @@ body.nu-high-contrast .nulab-btn {
   color: #F8FAFC !important;
   border-color: #475569 !important;
 }
+body.nu-high-contrast .nulab-btn-done {
+  background: #064E3B !important;
+  border-color: #10B981 !important;
+  color: #ECFDF5 !important;
+}
+body.nu-high-contrast .nulab-btn-warn {
+  background: #78350F !important;
+  border-color: #F59E0B !important;
+  color: #FEF3C7 !important;
+}
+body.nu-high-contrast .nulab-btn-primary {
+  background: #0F766E !important;
+  border-color: #14B8A6 !important;
+  color: #FFFFFF !important;
+}
 body.nu-high-contrast input,
 body.nu-high-contrast select,
 body.nu-high-contrast textarea {
   background: #1E293B !important;
   color: #F8FAFC !important;
   border-color: #475569 !important;
+}
+
+/* Shared Tailwind-compatible utility classes used across Experiments 1, 4, 5 */
+.bg-black\/25 { background-color: rgba(0, 0, 0, 0.25); }
+.min-h-screen { min-height: 100vh; }
+.mb-2\.5 { margin-bottom: 0.625rem; }
+.px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+.pb-2 { padding-bottom: 0.5rem; }
+.py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+.space-y-0\.5 > * + * { margin-top: 0.125rem; }
+@media (min-width: 640px) {
+  .sm\:gap-2 { gap: 0.5rem !important; }
+  .sm\:text-lg { font-size: 1.125rem !important; line-height: 1.75rem !important; }
+  .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 }
 
 /* Color-blind safe assay badges revealed in body.cb-safe */

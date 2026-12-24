@@ -451,6 +451,7 @@
               <button id="mp-slow" type="button" class="btn btn-primary">Precision Ramp (+1 °C)</button>
               <button id="mp-record-start" type="button" class="btn">Mark Onset (T₁)</button>
               <button id="mp-record-end" type="button" class="btn">Mark Clear (T₂)</button>
+              <button id="mp-reset" type="button" class="btn">↺ Cool &amp; Reset Capillary</button>
             </div>
           </div>
         </div>
@@ -676,42 +677,40 @@
       fe_usp: state.fecl3.usp,
       mpStart: state.mpStart ?? -1,
       mpEnd: state.mpEnd ?? -1,
+      mpTemp: Number(state.mpTemp || 25),
+      tempC: Number(state.tempC || 24),
+      yieldPenaltyPct: Number(state.yieldPenaltyPct || 0),
+      purityPenalty: Number(state.purityPenalty || 0),
+      mpFastUsedNearMelt: Boolean(state.mpFastUsedNearMelt),
+      elapsedSeconds: Number(state.elapsedSeconds || 0),
+      locked: Boolean(state.locked),
       calcVerified: state.calcVerified,
       proceduralScore: state.proceduralScore,
       safetyScore: state.safetyScore
     };
   }
 
-  function syncCloud(eventLabel) {
-    if (!window.NULabSync) return;
+  async function syncCloud(eventLabel) {
+    if (!window.NULabSync) {
+      return { ok: false, reason: 'not_loaded', message: 'Account sync module is still loading. Local progress is saved.' };
+    }
     const pct = computeProgress();
-    window.NULabSync.saveLabProgress({
+    return window.NULabSync.saveLabProgress({
       experimentId: 'exp2_aspirin',
       experimentTitle: 'Experiment 2 — Aspirin Synthesis & FeCl₃ Limit Test',
       mode: state.mode,
+      status: state.locked ? 'locked' : (pct >= 95 ? 'completed' : 'in_progress'),
       datasetCode: state.datasetCode,
       progressPercent: pct,
       proceduralScore: state.proceduralScore,
       safetyScore: state.safetyScore,
       yieldPercent: getActualMass() ? Number(((getActualMass() / getTheoreticalYield()) * 100).toFixed(1)) : 0,
+      checksum: state.locked ? state.checksum : '',
       locked: state.locked,
+      elapsedSeconds: state.elapsedSeconds,
+      deductions: state.deductions.slice(0, 10),
       stateSnapshot: buildCloudSnapshot()
     });
-    if (eventLabel) {
-      window.NULabSync.logSimulatorEvent({
-        experimentId: 'exp2_aspirin',
-        experimentTitle: 'Experiment 2 — Aspirin Synthesis & FeCl₃ Limit Test',
-        eventType: eventLabel,
-        mode: state.mode,
-        datasetCode: state.datasetCode,
-        progressPercent: pct,
-        proceduralScore: state.proceduralScore,
-        safetyScore: state.safetyScore,
-        checksum: state.checksum,
-        elapsedSeconds: state.elapsedSeconds,
-        deductions: state.deductions.slice(0, 10)
-      });
-    }
   }
 
   function setToast(id, msg, tone) {
@@ -719,6 +718,36 @@
     if (!el) return;
     el.textContent = msg;
     el.className = 'toast' + (tone ? ' ' + tone : '');
+  }
+
+  function showFloatingToast(msg, tone) {
+    let box = document.getElementById('acet-floating-toast');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'acet-floating-toast';
+      box.setAttribute('role', 'status');
+      document.body.appendChild(box);
+    }
+    const colors = tone === 'ok'
+      ? 'background:#065F46;color:#FFFFFF;border:1px solid #10B981;'
+      : tone === 'err'
+        ? 'background:#991B1B;color:#FFFFFF;border:1px solid #F87171;'
+        : 'background:#92400E;color:#FFFFFF;border:1px solid #F59E0B;';
+    box.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:80;max-width:360px;padding:10px 14px;border-radius:10px;font-size:12.5px;font-weight:700;box-shadow:0 10px 24px rgba(15,23,42,0.22);transition:opacity 0.2s;' + colors;
+    box.textContent = msg;
+    clearTimeout(box._t);
+    box._t = setTimeout(() => { box.style.opacity = '0'; }, 4000);
+    box.style.opacity = '1';
+  }
+
+  function clearFormOnReset() {
+    ['inp-theo-yield', 'inp-pct-yield'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ''; });
+    const tEl = document.getElementById('hud-timer');
+    if (tEl) tEl.textContent = '00:00';
+    setToast('bench-toast', 'Verify PPE & Safety Gate first, then weigh Salicylic Acid on the analytical balance.', '');
+    setToast('fecl3-toast', 'Add 1% FeCl₃ to all four tubes to compare free phenolic –OH contamination.', '');
+    setToast('mp-toast', 'Mark T₁ at first sweating/droplet and T₂ when the last crystal liquefies into a clear meniscus.', '');
+    setToast('report-toast', 'Complete synthesis, FeCl₃ assay, MP, and stoichiometry verification before locking.', '');
   }
 
   function checkPpeWarning() {
@@ -780,7 +809,7 @@
     document.getElementById('svg-filtrate').setAttribute('opacity', state.steps.filtered ? '0.8' : '0.1');
     document.getElementById('svg-cake').setAttribute('opacity', state.steps.filtered ? '1' : '0');
 
-    // Step buttons visual status
+    // Step & secondary-tab buttons visual status
     const mapBtns = [
       ['act-weigh', 'weighed'], ['act-ac2o', 'reagents'], ['act-heat', 'heated'],
       ['act-quench', 'quenched'], ['act-prewet', 'prewet'], ['act-filter', 'filtered'],
@@ -791,6 +820,14 @@
       if (!b) return;
       b.className = state.steps[k] ? 'btn btn-done' : 'btn';
       b.disabled = state.locked;
+    });
+    ['btn-test-sa', 'btn-test-crude', 'btn-test-pure', 'btn-test-usp', 'mp-fast', 'mp-slow', 'mp-record-start', 'mp-record-end', 'mp-reset', 'btn-verify-calc'].forEach((id) => {
+      const b = document.getElementById(id);
+      if (b) b.disabled = state.locked;
+    });
+    ['inp-theo-yield', 'inp-pct-yield'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.readOnly = state.locked;
     });
 
     // SOP Checklist
@@ -907,44 +944,50 @@
     });
   });
 
-  // Wet Bench Handlers
+  // Wet Bench Handlers (idempotent & locked-guarded)
   document.getElementById('act-weigh').onclick = () => {
+    if (state.steps.weighed || state.locked) return;
     checkPpeWarning();
     state.steps.weighed = true;
     setToast('bench-toast', `Weighed ${state.saMass.toFixed(3)} g Salicylic Acid into dry 125 mL Erlenmeyer flask.`, 'ok');
     if (window.NULabCore) window.NULabCore.playTone('ok');
-    renderAll(); syncCloud('step_weigh');
+    renderAll(); void syncCloud('step_weigh');
   };
   document.getElementById('act-ac2o').onclick = () => {
+    if (state.steps.reagents || state.locked) return;
     if (!state.steps.weighed) { addDeduction('procedural', 5, 'Added Ac₂O before weighing Salicylic Acid.'); setToast('bench-toast', 'Weigh Salicylic Acid first! (-5% procedural)', 'warn'); renderAll(); return; }
     state.steps.reagents = true;
     setToast('bench-toast', 'Added 5.0 mL Acetic Anhydride (PDEA controlled) + 5 drops 85% H₃PO₄ catalyst inside fume hood.', 'ok');
     if (window.NULabCore) window.NULabCore.playTone('ok');
-    renderAll(); syncCloud('step_reagents');
+    renderAll(); void syncCloud('step_reagents');
   };
   document.getElementById('act-heat').onclick = () => {
+    if (state.steps.heated || state.locked) return;
     if (!state.steps.reagents) { addDeduction('procedural', 5, 'Heated empty flask without reagents.'); setToast('bench-toast', 'Add Ac₂O + H₃PO₄ catalyst before heating! (-5%)', 'warn'); renderAll(); return; }
     state.steps.heated = true;
     state.tempC = 80.0;
     setToast('bench-toast', 'Maintained 80 °C water bath for 15 minutes — O-acetylation complete without thermal decomposition.', 'ok');
     if (window.NULabCore) window.NULabCore.playTone('ok');
-    renderAll(); syncCloud('step_heat');
+    renderAll(); void syncCloud('step_heat');
   };
   document.getElementById('act-quench').onclick = () => {
+    if (state.steps.quenched || state.locked) return;
     if (!state.steps.heated) { addDeduction('procedural', 5, 'Quenched unheated reaction mixture.'); setToast('bench-toast', 'Complete the 80 °C heating step before quenching! (-5%)', 'warn'); renderAll(); return; }
     state.steps.quenched = true;
     state.tempC = 2.0;
     setToast('bench-toast', 'Quenched excess Ac₂O dropwise with chilled H₂O and cooled in ice bath — dense white Aspirin crystals precipitated!', 'ok');
     if (window.NULabCore) window.NULabCore.playTone('ok');
-    renderAll(); syncCloud('step_quench');
+    renderAll(); void syncCloud('step_quench');
   };
   document.getElementById('act-prewet').onclick = () => {
+    if (state.steps.prewet || state.locked) return;
     state.steps.prewet = true;
     setToast('bench-toast', 'Seated filter paper flush on Büchner porcelain plate and pre-wetted with ice-cold distilled water.', 'ok');
     if (window.NULabCore) window.NULabCore.playTone('ok');
     renderAll();
   };
   document.getElementById('act-filter').onclick = () => {
+    if (state.steps.filtered || state.locked) return;
     if (!state.steps.quenched) { addDeduction('procedural', 6, 'Attempted vacuum filtration before crystal precipitation.'); setToast('bench-toast', 'Quench and chill the mixture in the ice bath first! (-6%)', 'warn'); renderAll(); return; }
     if (!state.steps.prewet) {
       addDeduction('procedural', 6, 'Vacuum-filtered without pre-wetting Büchner filter paper (product creep loss).');
@@ -955,9 +998,10 @@
     }
     state.steps.filtered = true;
     if (window.NULabCore) window.NULabCore.playTone(state.steps.prewet ? 'ok' : 'warn');
-    renderAll(); syncCloud('step_filter');
+    renderAll(); void syncCloud('step_filter');
   };
   document.getElementById('act-rinse').onclick = () => {
+    if (state.steps.rinsed || state.locked) return;
     if (!state.steps.filtered) { setToast('bench-toast', 'Vacuum-filter the crude crystals before rinsing.', 'warn'); return; }
     state.steps.rinsed = true;
     setToast('bench-toast', 'Rinsed cake with two 5 mL portions of ice-cold water to remove acetic acid and phosphoric acid.', 'ok');
@@ -965,21 +1009,24 @@
     renderAll();
   };
   document.getElementById('act-recryst').onclick = () => {
+    if (state.steps.recryst || state.locked) return;
     if (!state.steps.filtered) { setToast('bench-toast', 'Vacuum-filter the crude Aspirin crystals before recrystallizing.', 'warn'); return; }
     if (!state.steps.rinsed) { addDeduction('procedural', 4, 'Recrystallized without rinsing residual acid.'); state.purityPenalty += 1; }
     state.steps.recryst = true;
     setToast('bench-toast', 'Recrystallized from warm 95% ethanol + distilled water — needle-like USP-grade Aspirin dried!', 'ok');
     if (window.NULabCore) window.NULabCore.playTone('ok');
-    renderAll(); syncCloud('step_recryst');
+    renderAll(); void syncCloud('step_recryst');
   };
 
   // FeCl3 Limit Assay Handlers
-  document.getElementById('btn-test-sa').onclick = () => { state.fecl3.sa = true; setToast('fecl3-toast', 'Tube A (Salicylic Acid): Immediate intense violet chelate confirms free phenolic –OH.', 'ok'); if (window.NULabCore) window.NULabCore.playTone('ok'); renderAll(); };
+  document.getElementById('btn-test-sa').onclick = () => { if (state.locked) return; state.fecl3.sa = true; setToast('fecl3-toast', 'Tube A (Salicylic Acid): Immediate intense violet chelate confirms free phenolic –OH.', 'ok'); if (window.NULabCore) window.NULabCore.playTone('ok'); renderAll(); };
   document.getElementById('btn-test-crude').onclick = () => {
+    if (state.locked) return;
     if (!state.steps.filtered) { setToast('fecl3-toast', 'Isolate crude Aspirin on the synthesis bench first.', 'warn'); return; }
     state.fecl3.crude = true; setToast('fecl3-toast', 'Tube B (Crude ASA): Light lavender hue shows trace unreacted salicylic acid before recrystallization.', 'warn'); if (window.NULabCore) window.NULabCore.playTone('click'); renderAll();
   };
   document.getElementById('btn-test-pure').onclick = () => {
+    if (state.locked) return;
     if (!state.steps.recryst) { setToast('fecl3-toast', 'Recrystallize your Aspirin on the bench first.', 'warn'); return; }
     state.fecl3.pure = true;
     if (state.purityPenalty > 0) {
@@ -989,12 +1036,13 @@
       setToast('fecl3-toast', 'Tube C (Recrystallized ASA): Pale yellow — passes USP 1% FeCl₃ free salicylic acid limit!', 'ok');
       if (window.NULabCore) window.NULabCore.playTone('ok');
     }
-    renderAll(); syncCloud('fecl3_verified');
+    renderAll(); void syncCloud('fecl3_verified');
   };
-  document.getElementById('btn-test-usp').onclick = () => { state.fecl3.usp = true; setToast('fecl3-toast', 'Tube D (USP Reference): Pale yellow baseline matches recrystallized Aspirin.', 'ok'); if (window.NULabCore) window.NULabCore.playTone('ok'); renderAll(); };
+  document.getElementById('btn-test-usp').onclick = () => { if (state.locked) return; state.fecl3.usp = true; setToast('fecl3-toast', 'Tube D (USP Reference): Pale yellow baseline matches recrystallized Aspirin.', 'ok'); if (window.NULabCore) window.NULabCore.playTone('ok'); renderAll(); };
 
   // Melting Point Handlers
   document.getElementById('mp-fast').onclick = () => {
+    if (state.locked) return;
     if (!state.steps.recryst) { setToast('mp-toast', 'Recrystallize Aspirin first before loading the capillary.', 'warn'); return; }
     if (state.mpTemp >= 122) {
       state.mpFastUsedNearMelt = true;
@@ -1005,11 +1053,13 @@
     renderAll();
   };
   document.getElementById('mp-slow').onclick = () => {
+    if (state.locked) return;
     if (!state.steps.recryst) { setToast('mp-toast', 'Recrystallize Aspirin first before loading the capillary.', 'warn'); return; }
     state.mpTemp = Math.min(148, Number((state.mpTemp + 1.0).toFixed(1)));
     renderAll();
   };
   document.getElementById('mp-record-start').onclick = () => {
+    if (state.locked) return;
     const ds = DATASETS[state.datasetIndex] || DATASETS[0];
     if (state.mpTemp < ds.trueMp[0] - 4) { setToast('mp-toast', 'Crystals have not begun sweating yet — keep ramping gently.', 'warn'); return; }
     state.mpStart = state.mpTemp;
@@ -1018,26 +1068,40 @@
     renderAll();
   };
   document.getElementById('mp-record-end').onclick = () => {
+    if (state.locked) return;
     if (state.mpStart === null) { setToast('mp-toast', 'Mark Onset T₁ before marking Clear T₂.', 'warn'); return; }
     if (state.mpTemp <= state.mpStart) { setToast('mp-toast', `Clear meniscus T₂ (${state.mpTemp.toFixed(1)} °C) must be greater than Onset T₁ (${state.mpStart.toFixed(1)} °C).`, 'warn'); return; }
     state.mpEnd = state.mpTemp;
     setToast('mp-toast', `Recorded Clear Meniscus T₂ = ${state.mpEnd.toFixed(1)} °C.`, 'ok');
     if (window.NULabCore) window.NULabCore.playTone('ok');
-    renderAll(); syncCloud('mp_recorded');
+    renderAll(); void syncCloud('mp_recorded');
+  };
+  document.getElementById('mp-reset').onclick = () => {
+    if (state.locked) return;
+    state.mpTemp = 25.0;
+    state.mpStart = null;
+    state.mpEnd = null;
+    setToast('mp-toast', 'Cooled block to 25.0 °C and loaded a fresh capillary tube. Ramp slowly above 122 °C.', 'ok');
+    if (window.NULabCore) window.NULabCore.playTone('click');
+    renderAll();
   };
 
   // Calculations & Lock
   document.getElementById('btn-verify-calc').onclick = () => {
+    if (state.locked) return;
     if (!state.steps.filtered) { setToast('report-toast', 'Complete vacuum filtration first to obtain product mass.', 'warn'); return; }
-    const uTheo = parseFloat(document.getElementById('inp-theo-yield').value);
-    const uPct = parseFloat(document.getElementById('inp-pct-yield').value);
+    const rawTheo = (document.getElementById('inp-theo-yield').value || '').trim();
+    const rawPct = (document.getElementById('inp-pct-yield').value || '').trim();
+    if (!rawTheo || !rawPct) { setToast('report-toast', 'Enter both Theoretical Yield (g) and Percent Yield (%) before verifying.', 'warn'); return; }
+    const uTheo = parseFloat(rawTheo);
+    const uPct = parseFloat(rawPct);
     const trueTheo = getTheoreticalYield();
     const truePct = (getActualMass() / trueTheo) * 100;
     if (Math.abs(uTheo - trueTheo) <= 0.08 && Math.abs(uPct - truePct) <= 1.5) {
       state.calcVerified = true;
       setToast('report-toast', `Verified ✓ Theoretical Yield = ${trueTheo.toFixed(2)} g, Percent Yield = ${truePct.toFixed(1)}%.`, 'ok');
       if (window.NULabCore) window.NULabCore.playTone('ok');
-      renderAll(); syncCloud('calc_verified');
+      renderAll(); void syncCloud('calc_verified');
     } else {
       addDeduction('procedural', 3, 'Submitted inaccurate Aspirin stoichiometry / percent yield calculation.');
       setToast('report-toast', `Check stoichiometry (-3%): (mass SA / 138.12) × 180.16 = Theoretical Yield.`, 'err');
@@ -1047,15 +1111,16 @@
   };
 
   document.getElementById('btn-lock-graded').onclick = async () => {
+    if (state.locked) return;
     if (computeProgress() < 75) {
       setToast('report-toast', 'Reach at least 75% completion (synthesis, FeCl₃ assay, MP, and stoichiometry) before locking.', 'warn');
       return;
     }
+    const prevMode = state.mode;
     state.mode = 'graded';
-    state.locked = true;
-    renderAll();
+    state.checksum = computeChecksum();
     if (window.NULabSync && window.NULabSync.lockGradedAttempt) {
-      await window.NULabSync.lockGradedAttempt({
+      const res = await window.NULabSync.lockGradedAttempt({
         experimentId: 'exp2_aspirin',
         experimentTitle: 'Experiment 2 — Aspirin Synthesis & FeCl₃ Limit Test',
         mode: 'graded',
@@ -1069,7 +1134,16 @@
         deductions: state.deductions.slice(0, 10),
         stateSnapshot: buildCloudSnapshot()
       });
+      if (res && res.ok === false && res.reason !== 'not_signed_in' && res.reason !== 'offline_queued') {
+        state.mode = prevMode;
+        state.checksum = computeChecksum();
+        renderAll();
+        setToast('report-toast', res.message || 'Could not lock graded attempt on server. Please retry.', 'err');
+        return;
+      }
     }
+    state.locked = true;
+    renderAll();
     setToast('report-toast', `Graded submission locked! Official Verification Checksum: ${state.checksum}`, 'ok');
     if (window.NULabCore) window.NULabCore.playTone('ok');
   };
@@ -1077,28 +1151,42 @@
   // Header Controls
   document.getElementById('btn-mode-guided').onclick = () => { if (!state.locked) { state.mode = 'guided'; renderAll(); } };
   document.getElementById('btn-mode-graded').onclick = () => {
-    if (labPolicy && labPolicy.gradedEnabled === false) { setToast('bench-toast', 'Graded Mode is currently paused by your instructor.', 'warn'); return; }
+    if (labPolicy && labPolicy.gradedEnabled === false) { showFloatingToast('Graded Mode is currently paused by your instructor.', 'warn'); return; }
     if (!state.locked) { state.mode = 'graded'; renderAll(); }
   };
   document.getElementById('btn-new-dataset').onclick = () => {
     if (state.steps.weighed && !confirm('Start a new dataset? Current progress for this dataset will be reset.')) return;
     state = makeDefaultState(state.datasetIndex + 1);
+    clearFormOnReset();
     renderAll();
-    syncCloud('new_dataset');
+    void syncCloud('new_dataset');
   };
   document.getElementById('btn-reset-lab').onclick = () => {
     if (!confirm('Reset Experiment 2 back to the beginning?')) return;
     state = makeDefaultState(state.datasetIndex);
+    clearFormOnReset();
     renderAll();
   };
   document.getElementById('btn-manual-drawer').onclick = () => {
     const d = document.getElementById('manual-drawer');
     if (d) d.classList.toggle('hidden');
   };
-  document.getElementById('btn-exp2-hdr-save').onclick = () => {
-    syncCloud('manual_save');
-    setToast('bench-toast', '☁️ Lab progress and scores synced to your NU account (local backup saved).', 'ok');
-    if (window.NULabCore) window.NULabCore.playTone('ok');
+  document.getElementById('btn-exp2-hdr-save').onclick = async () => {
+    const btn = document.getElementById('btn-exp2-hdr-save');
+    if (btn) { btn.disabled = true; btn.textContent = '☁️ Saving...'; }
+    try {
+      const res = await syncCloud('manual_save');
+      if (res && res.ok) {
+        showFloatingToast(res.message || '☁️ Lab progress synced to your NU Firebase account.', 'ok');
+        if (window.NULabCore) window.NULabCore.playTone('ok');
+      } else {
+        showFloatingToast((res && res.message) || 'Sign in on the NU Lab Portal to sync progress (local backup saved).', 'warn');
+      }
+    } catch (_) {
+      showFloatingToast('Could not sync to Firebase right now. Local progress remains saved.', 'warn');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '☁️ Save to Account'; }
+    }
   };
   document.getElementById('btn-print-inline').onclick = () => { if (suiteApi) suiteApi.printReport(); else window.print(); };
 
@@ -1171,13 +1259,16 @@
           renderAll();
         },
         onPolicyLoaded: (cfg) => { labPolicy = cfg; renderAll(); },
-        notify: (msg, tone) => setToast('bench-toast', msg, tone),
+        notify: (msg, tone) => showFloatingToast(msg, tone),
         getPrintMeta: () => ({
           datasetCode: state.datasetCode,
           checksum: state.checksum,
           mode: state.mode,
           proceduralScore: state.proceduralScore,
-          safetyScore: state.safetyScore
+          safetyScore: state.safetyScore,
+          studentName: (document.getElementById('rep-name')?.value || '').trim(),
+          studentNumber: (document.getElementById('rep-student-number')?.value || '').trim(),
+          courseSection: (document.getElementById('rep-section')?.value || '').trim()
         })
       });
     }

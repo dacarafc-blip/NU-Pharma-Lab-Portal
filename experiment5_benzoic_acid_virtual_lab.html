@@ -2607,6 +2607,10 @@
         return;
       }
       if (STATE.mode === target) return;
+      if (target === 'graded' && window.exp5Policy && window.exp5Policy.gradedEnabled === false) {
+        showToast('Graded Assessment Mode is currently paused by your instructor.', 'warn');
+        return;
+      }
       if (target === 'graded') openModal('modal-start-graded');
       else if (target === 'guided' && STATE.mode === 'graded') openModal('modal-exit-graded');
       else setLabMode(target);
@@ -2641,6 +2645,9 @@
       if (fromModal) closeModal('modal-new-dataset');
       if (gradedTimerId) { clearInterval(gradedTimerId); gradedTimerId = null; }
       stopAllActiveTimers();
+      activeAnimBusy = false;
+      const mpBtn = document.getElementById('btn-p1-power');
+      if (mpBtn) mpBtn.textContent = '▶ Start Ramp';
       localStorage.removeItem(STORAGE_KEY);
       STATE = createFreshState(mode);
       REPORT_IDS.forEach(id => {
@@ -4399,11 +4406,12 @@
         ? 'locked'
         : (m.progressPercent >= 95 ? 'completed' : 'in_progress');
       const elapsedSeconds = Math.max(0, GRADED_LIMIT_SEC - Math.round(STATE.gradedRemainingSec ?? GRADED_LIMIT_SEC));
-      const btn = document.getElementById('btn-exp5-cloud-save');
-      if (btn) { btn.disabled = true; btn.textContent = '☁️ Saving...'; }
+      const saveBtns = ['btn-exp5-cloud-save', 'btn-exp5-hdr-save']
+        .map(id => document.getElementById(id))
+        .filter(Boolean);
+      saveBtns.forEach(b => { b.disabled = true; b.textContent = '☁️ Saving...'; });
       try {
         const res = await window.NULabSync.saveLabProgress({
-          attemptId: datasetCode,
           experimentId: 'exp5_benzoic_acid',
           experimentTitle: 'Experiment 5: Benzoic Acid Synthesis (Cannizzaro Disproportionation)',
           mode: STATE.mode === 'graded' ? 'graded' : 'guided',
@@ -4456,7 +4464,7 @@
         console.error('Exp 5 cloud sync error:', err);
         showToast('Could not sync to Firebase right now. Local progress remains saved.', 'warn');
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '☁️ Save to Account'; }
+        saveBtns.forEach(b => { b.disabled = false; b.textContent = '☁️ Save to Account'; });
       }
     }
 
@@ -4653,9 +4661,12 @@
           benchSvgSelector: '#ws1-svg, #ws2-svg',
           onPolicyLoaded: (cfg) => {
             window.exp5Policy = cfg;
-            if (cfg && cfg.gradedEnabled === false) {
-              const gBtn = document.getElementById('btn-mode-graded');
-              if (gBtn) gBtn.setAttribute('title', 'Graded Mode is currently paused by instructor.');
+            const gBtn = document.getElementById('btn-mode-graded');
+            if (gBtn && cfg) {
+              const paused = cfg.gradedEnabled === false;
+              gBtn.disabled = paused;
+              if (paused) gBtn.setAttribute('title', 'Graded Mode is currently paused by instructor.');
+              else gBtn.removeAttribute('title');
             }
           },
           sdsSummary: 'Conc. H₂SO₄ & HCl (GHS05 corrosive — chill flask in ice bath before handling H₂SO₄). KOH (GHS05 caustic). Benzaldehyde (GHS07 irritant, air-sensitive). 2,4-DNPH & K₂Cr₂O₇ (GHS06/GHS08/GHS09 toxic/oxidizer). Bromine water (GHS05/GHS06 — use lowered fume hood sash!). Hexane & Methanol (GHS02/GHS08 flammable/neurotoxic).',
@@ -4772,6 +4783,7 @@
             }
             if (typeof snap.proceduralScore === 'number') STATE.scores.procedural = snap.proceduralScore;
             if (typeof snap.safetyScore === 'number') STATE.scores.safety = snap.safetyScore;
+            setLabMode(STATE.mode || 'guided');
             renderAll();
             switchTab(STATE.activeTab || 1);
             saveState();
@@ -4800,7 +4812,7 @@
         document.getElementById('receipt-checksum').textContent = computeChecksum();
         document.getElementById('receipt-duration').textContent = formatDuration(STATE.gradedRemainingSec);
         const riEl = document.getElementById('receipt-integrity');
-        if (riEl) riEl.textContent = `${STATE.scores.procedural}% Procedural • ${STATE.scores.safety}% Safety • Locked`;
+        if (riEl) riEl.textContent = STATE.guidedAccessedInGraded ? 'Guided Mode Accessed Mid-Attempt' : 'Clean Independent Attempt ✓';
       }
       renderAll();
       switchTab(STATE.activeTab || 1);

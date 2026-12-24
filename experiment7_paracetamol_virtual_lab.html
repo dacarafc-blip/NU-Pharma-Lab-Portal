@@ -452,16 +452,25 @@
       hotFiltered: state.steps.hotFiltered,
       cooled: state.steps.cooled,
       isolated: state.steps.isolated,
+      tox_gluc: Boolean(state.toxViewed.gluc),
+      tox_sulf: Boolean(state.toxViewed.sulf),
+      tox_napqi: Boolean(state.toxViewed.napqi),
+      diacetylError: Boolean(state.diacetylError),
+      yieldPenalty: state.yieldPenalty || 0,
+      elapsedSeconds: state.elapsedSeconds || 0,
+      locked: Boolean(state.locked),
       charDone: state.charDone,
       calcVerified: state.calcVerified,
       proceduralScore: state.proceduralScore,
       safetyScore: state.safetyScore
     };
   }
-  function syncCloud(ev) {
-    if (!window.NULabSync) return;
+  async function syncCloud(ev) {
+    if (!window.NULabSync) {
+      return { ok: false, reason: 'not_loaded', message: 'Account sync module is still loading. Local progress is saved.' };
+    }
     const pct = computeProgress();
-    void window.NULabSync.saveLabProgress({
+    return window.NULabSync.saveLabProgress({
       experimentId: 'exp7_paracetamol',
       experimentTitle: 'Experiment 7 — Paracetamol Synthesis & NAPQI Explorer',
       mode: state.mode,
@@ -477,13 +486,37 @@
       deductions: state.deductions.slice(0, 10),
       stateSnapshot: buildSnapshot()
     });
-    if (ev && !state.locked) {
-      // saveLabProgress already records progress_saved in simulatorLogs
-    }
   }
   function setToast(id, msg, tone) {
     const el = document.getElementById(id);
     if (el) { el.textContent = msg; el.className = 'toast' + (tone ? ' ' + tone : ''); }
+  }
+  function showFloatingToast(msg, tone) {
+    let box = document.getElementById('acet-floating-toast');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'acet-floating-toast';
+      box.setAttribute('role', 'status');
+      document.body.appendChild(box);
+    }
+    const colors = tone === 'ok'
+      ? 'background:#065F46;color:#FFFFFF;border:1px solid #10B981;'
+      : tone === 'err'
+        ? 'background:#991B1B;color:#FFFFFF;border:1px solid #F87171;'
+        : 'background:#92400E;color:#FFFFFF;border:1px solid #F59E0B;';
+    box.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:80;max-width:360px;padding:10px 14px;border-radius:10px;font-size:12.5px;font-weight:700;box-shadow:0 10px 24px rgba(15,23,42,0.22);transition:opacity 0.2s;' + colors;
+    box.textContent = msg;
+    clearTimeout(box._t);
+    box._t = setTimeout(() => { box.style.opacity = '0'; }, 4000);
+    box.style.opacity = '1';
+  }
+  function clearFormOnReset() {
+    ['inp-theo6', 'inp-pct6'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ''; });
+    const tEl = document.getElementById('hud-timer');
+    if (tEl) tEl.textContent = '00:00';
+    setToast('bench-toast', 'Verify PPE first, then weigh p-aminophenol and suspend in distilled water.', '');
+    setToast('tox-detail', 'Click a hepatic biotransformation pathway above to inspect Phase II conjugation vs CYP2E1 NAPQI formation.', '');
+    setToast('report-toast', 'Isolate Paracetamol and enter your Theoretical & Percent Yield to verify.', '');
   }
 
   function renderAll() {
@@ -534,6 +567,14 @@
       if (b) { b.className = state.steps[k] ? 'btn btn-done' : 'btn'; b.disabled = state.locked; }
     });
     document.getElementById('p-ac2o-excess').disabled = state.locked || state.steps.isolated;
+    ['btn-char6', 'btn-verify6'].forEach((id) => {
+      const b = document.getElementById(id);
+      if (b) b.disabled = state.locked;
+    });
+    ['inp-theo6', 'inp-pct6'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.readOnly = state.locked;
+    });
 
     const firstOpen = STEPS.findIndex((x) => !state.steps[x.key]);
     document.getElementById('sop-list').innerHTML = STEPS.map((x, i) => {
@@ -594,7 +635,7 @@
     state.steps.weighed = true;
     setToast('bench-toast', `Suspended ${state.papMass.toFixed(2)} g p-aminophenol in 15 mL distilled water.`, 'ok');
     if (window.NULabCore) window.NULabCore.playTone('ok');
-    renderAll(); syncCloud('weigh_pap');
+    renderAll(); void syncCloud('weigh_pap');
   };
   document.getElementById('p-ac2o-stoich').onclick = () => {
     if (state.steps.acetylated || state.locked) return;
@@ -602,7 +643,7 @@
     state.steps.acetylated = true;
     setToast('bench-toast', 'Added stoichiometric Ac₂O — rapid chemoselective N-acetylation favored over phenolic O-acetylation!', 'ok');
     if (window.NULabCore) window.NULabCore.playTone('ok');
-    renderAll(); syncCloud('n_acetylation');
+    renderAll(); void syncCloud('n_acetylation');
   };
   document.getElementById('p-ac2o-excess').onclick = () => {
     if (state.locked || state.steps.isolated) return;
@@ -639,7 +680,7 @@
     state.steps.hotFiltered = true;
     setToast('bench-toast', state.steps.norit ? 'Hot fluted gravity filtration removed Norit cleanly — crystal-clear colorless filtrate collected!' : 'Filtered hot without Norit (-5%) — filtrate remains amber-brown.', state.steps.norit ? 'ok' : 'warn');
     if (window.NULabCore) window.NULabCore.playTone(state.steps.norit ? 'ok' : 'warn');
-    renderAll(); syncCloud('hot_filtration');
+    renderAll(); void syncCloud('hot_filtration');
   };
   document.getElementById('p-cool').onclick = () => {
     if (state.steps.cooled || state.locked) return;
@@ -655,13 +696,13 @@
     state.steps.isolated = true;
     setToast('bench-toast', `Isolated ${getActual().toFixed(3)} g dry Paracetamol crystals via Büchner vacuum filtration.`, 'ok');
     if (window.NULabCore) window.NULabCore.playTone('ok');
-    renderAll(); syncCloud('isolated');
+    renderAll(); void syncCloud('isolated');
   };
 
   document.querySelectorAll('.pathway-card').forEach((card) => {
     card.addEventListener('click', () => {
       const k = card.dataset.path;
-      state.toxViewed[k] = true;
+      if (!state.locked) state.toxViewed[k] = true;
       document.getElementById('tox-detail').textContent = TOX_INFO[k] || '';
       document.getElementById('tox-detail').className = 'toast ok';
       if (window.NULabCore) window.NULabCore.playTone('click');
@@ -669,6 +710,7 @@
     });
   });
   document.getElementById('btn-char6').onclick = () => {
+    if (state.locked) return;
     const td = document.getElementById('tox-detail');
     if (!state.steps.isolated) {
       if (td) { td.textContent = 'Isolate Paracetamol on the Wet Bench tab first before running FeCl₃ & MP.'; td.className = 'toast warn'; }
@@ -683,10 +725,11 @@
       td.className = state.diacetylError ? 'toast warn' : 'toast ok';
     }
     if (window.NULabCore) window.NULabCore.playTone('ok');
-    renderAll(); syncCloud('characterized');
+    renderAll(); void syncCloud('characterized');
   };
 
   document.getElementById('btn-verify6').onclick = () => {
+    if (state.locked) return;
     if (!state.steps.isolated) { setToast('report-toast', 'Isolate Paracetamol before verifying stoichiometry.', 'warn'); return; }
     const rawTheo = (document.getElementById('inp-theo6').value || '').trim();
     const rawPct = (document.getElementById('inp-pct6').value || '').trim();
@@ -699,7 +742,7 @@
       state.calcVerified = true;
       setToast('report-toast', `Verified ✓ Theoretical Yield = ${tTheo.toFixed(2)} g, Percent Yield = ${tPct.toFixed(1)}%.`, 'ok');
       if (window.NULabCore) window.NULabCore.playTone('ok');
-      renderAll(); syncCloud('calc_ok');
+      renderAll(); void syncCloud('calc_ok');
     } else {
       addDeduction('procedural', 3, 'Submitted inaccurate Paracetamol stoichiometry calculation.');
       setToast('report-toast', 'Check math (-3%): (mass p-Aminophenol / 109.13) × 151.16 = Theoretical Yield.', 'err');
@@ -707,7 +750,11 @@
     }
   };
   document.getElementById('btn-lock6').onclick = async () => {
+    if (state.locked) return;
     if (computeProgress() < 75) { setToast('report-toast', 'Reach at least 75% progress before locking.', 'warn'); return; }
+    const prevMode = state.mode;
+    state.mode = 'graded';
+    state.checksum = computeChecksum();
     if (window.NULabSync && window.NULabSync.lockGradedAttempt) {
       const res = await window.NULabSync.lockGradedAttempt({
         experimentId: 'exp7_paracetamol',
@@ -724,11 +771,13 @@
         stateSnapshot: buildSnapshot()
       });
       if (res && res.ok === false && res.reason !== 'not_signed_in' && res.reason !== 'offline_queued') {
+        state.mode = prevMode;
+        state.checksum = computeChecksum();
+        renderAll();
         setToast('report-toast', res.message || 'Could not lock graded attempt on server. Please retry.', 'err');
         return;
       }
     }
-    state.mode = 'graded';
     state.locked = true;
     renderAll();
     setToast('report-toast', `Graded submission locked! Official Verification Checksum: ${state.checksum}`, 'ok');
@@ -736,16 +785,38 @@
 
   document.getElementById('btn-mode-guided').onclick = () => { if (!state.locked) { state.mode = 'guided'; renderAll(); } };
   document.getElementById('btn-mode-graded').onclick = () => { if (!state.locked && (!labPolicy || labPolicy.gradedEnabled !== false)) { state.mode = 'graded'; renderAll(); } };
-  document.getElementById('btn-new-dataset').onclick = () => { if (state.steps.weighed && !confirm('Start a new dataset? Current progress will reset.')) return; state = makeDefault(state.datasetIndex + 1); renderAll(); };
-  document.getElementById('btn-reset-lab').onclick = () => { state = makeDefault(state.datasetIndex); renderAll(); };
+  document.getElementById('btn-new-dataset').onclick = () => {
+    if (state.steps.weighed && !confirm('Start a new dataset? Current progress will reset.')) return;
+    state = makeDefault(state.datasetIndex + 1);
+    clearFormOnReset();
+    renderAll();
+  };
+  document.getElementById('btn-reset-lab').onclick = () => {
+    if (!confirm('Reset Experiment 7 back to the beginning?')) return;
+    state = makeDefault(state.datasetIndex);
+    clearFormOnReset();
+    renderAll();
+  };
   document.getElementById('btn-manual-drawer').onclick = () => {
     const d = document.getElementById('manual-drawer');
     if (d) d.classList.toggle('hidden');
   };
-  document.getElementById('btn-exp7-hdr-save').onclick = () => {
-    syncCloud('manual_save');
-    setToast('bench-toast', '☁️ Lab progress and scores synced to your NU account (local backup saved).', 'ok');
-    if (window.NULabCore) window.NULabCore.playTone('ok');
+  document.getElementById('btn-exp7-hdr-save').onclick = async () => {
+    const btn = document.getElementById('btn-exp7-hdr-save');
+    if (btn) { btn.disabled = true; btn.textContent = '☁️ Saving...'; }
+    try {
+      const res = await syncCloud('manual_save');
+      if (res && res.ok) {
+        showFloatingToast(res.message || '☁️ Lab progress synced to your NU Firebase account.', 'ok');
+        if (window.NULabCore) window.NULabCore.playTone('ok');
+      } else {
+        showFloatingToast((res && res.message) || 'Sign in on the NU Lab Portal to sync progress (local backup saved).', 'warn');
+      }
+    } catch (_) {
+      showFloatingToast('Could not sync to Firebase right now. Local progress remains saved.', 'warn');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '☁️ Save to Account'; }
+    }
   };
   document.getElementById('btn-print-inline').onclick = () => { if (suiteApi) suiteApi.printReport(); else window.print(); };
 
@@ -799,6 +870,13 @@
           state.datasetCode = ds.code; state.papMass = ds.papMass;
           state.mode = snap.mode === 'graded' ? 'graded' : 'guided';
           STEPS.forEach((x) => { if (typeof snap[x.key] === 'boolean') state.steps[x.key] = snap[x.key]; });
+          if (typeof snap.tox_gluc === 'boolean') state.toxViewed.gluc = snap.tox_gluc;
+          if (typeof snap.tox_sulf === 'boolean') state.toxViewed.sulf = snap.tox_sulf;
+          if (typeof snap.tox_napqi === 'boolean') state.toxViewed.napqi = snap.tox_napqi;
+          if (typeof snap.diacetylError === 'boolean') state.diacetylError = snap.diacetylError;
+          if (typeof snap.yieldPenalty === 'number') state.yieldPenalty = snap.yieldPenalty;
+          if (typeof snap.elapsedSeconds === 'number') state.elapsedSeconds = snap.elapsedSeconds;
+          if (typeof snap.locked === 'boolean') state.locked = snap.locked;
           state.charDone = !!snap.charDone;
           state.calcVerified = !!snap.calcVerified;
           if (typeof snap.proceduralScore === 'number') state.proceduralScore = snap.proceduralScore;
@@ -806,8 +884,17 @@
           renderAll();
         },
         onPolicyLoaded: (cfg) => { labPolicy = cfg; renderAll(); },
-        notify: (msg, tone) => setToast('bench-toast', msg, tone),
-        getPrintMeta: () => ({ datasetCode: state.datasetCode, checksum: state.checksum, mode: state.mode, proceduralScore: state.proceduralScore, safetyScore: state.safetyScore })
+        notify: (msg, tone) => showFloatingToast(msg, tone),
+        getPrintMeta: () => ({
+          datasetCode: state.datasetCode,
+          checksum: state.checksum,
+          mode: state.mode,
+          proceduralScore: state.proceduralScore,
+          safetyScore: state.safetyScore,
+          studentName: (document.getElementById('rep-name')?.value || '').trim(),
+          studentNumber: (document.getElementById('rep-student-number')?.value || '').trim(),
+          courseSection: (document.getElementById('rep-section')?.value || '').trim()
+        })
       });
     }
     let exp7OpenLogged = false;

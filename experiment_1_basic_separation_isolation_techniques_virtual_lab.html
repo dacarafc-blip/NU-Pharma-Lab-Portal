@@ -2064,6 +2064,14 @@
 
     function requestModeSwitch(target) {
       if (STATE.mode === target) return;
+      if (STATE.gradedFinalized) {
+        showToast('Graded submission is finalized and locked. Generate a New Dataset to practice again.', 'warn');
+        return;
+      }
+      if (target === 'graded' && window.exp1Policy && window.exp1Policy.gradedEnabled === false) {
+        showToast('Graded Assessment Mode is currently paused by your instructor.', 'warn');
+        return;
+      }
       if (target === 'graded') openModal('modal-start-graded');
       else if (target === 'guided' && STATE.mode === 'graded') openModal('modal-exit-graded');
       else setLabMode(target);
@@ -2109,6 +2117,7 @@
       });
       document.getElementById('graded-receipt-card')?.classList.add('hidden');
       renderAll();
+      setLabMode(mode);
       switchTab(1);
       saveState();
       if (fromModal) showToast(`Generated fresh calibrated dataset: <strong>${STATE.session.id}</strong>.`, 'ok');
@@ -5318,11 +5327,12 @@
       const status = (lockAttempt || STATE.gradedFinalized)
         ? 'locked'
         : (m.progressPercent >= 95 ? 'completed' : 'in_progress');
-      const btn = document.getElementById('btn-exp1-cloud-save');
-      if (btn) { btn.disabled = true; btn.textContent = '☁️ Saving...'; }
+      const saveBtns = ['btn-exp1-cloud-save', 'btn-exp1-hdr-save']
+        .map(id => document.getElementById(id))
+        .filter(Boolean);
+      saveBtns.forEach(b => { b.disabled = true; b.textContent = '☁️ Saving...'; });
       try {
         const res = await window.NULabSync.saveLabProgress({
-          attemptId: datasetCode,
           experimentId: 'exp1_separation_tlc',
           experimentTitle: 'Experiment 1: Basic Separation & Isolation Techniques in Organic Medicinals',
           mode: STATE.mode === 'graded' ? 'graded' : 'guided',
@@ -5345,6 +5355,9 @@
           stateSnapshot: {
             activeTab: STATE.activeTab,
             mode: STATE.mode,
+            gradedFinalized: Boolean(STATE.gradedFinalized),
+            lleStep: STATE.lle.step || 0,
+            mixDone: Boolean(STATE.lle.mixDone),
             sampleA: Boolean(STATE.lle.sampleA),
             sampleB: Boolean(STATE.lle.sampleB),
             sampleC: Boolean(STATE.lle.sampleC),
@@ -5368,7 +5381,7 @@
         console.error('Exp 1 cloud sync error:', err);
         showToast('Could not sync to Firebase right now. Local progress remains saved.', 'warn');
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '☁️ Save to Account'; }
+        saveBtns.forEach(b => { b.disabled = false; b.textContent = '☁️ Save to Account'; });
       }
     }
 
@@ -5417,9 +5430,12 @@
           benchSvgSelector: '#lle-svg',
           onPolicyLoaded: (cfg) => {
             window.exp1Policy = cfg;
-            if (cfg && cfg.gradedEnabled === false) {
-              const gBtn = document.getElementById('btn-mode-graded');
-              if (gBtn) gBtn.setAttribute('title', 'Graded Mode is currently paused by instructor.');
+            const gBtn = document.getElementById('btn-mode-graded');
+            if (gBtn && cfg) {
+              const paused = cfg.gradedEnabled === false;
+              gBtn.disabled = paused;
+              if (paused) gBtn.setAttribute('title', 'Graded Mode is currently paused by instructor.');
+              else gBtn.removeAttribute('title');
             }
           },
           sdsSummary: 'Dichloromethane (GHS08, volatile & denser bottom layer — Fume Hood & vent pressure). Aniline & Phenol (GHS06/GHS05, dermal/inhalation toxicity). Petroleum Ether (GHS02, extremely flammable). 5% HCl / 5% NaOH (corrosive).',
@@ -5455,11 +5471,20 @@
           },
           applyCloudSnapshot: (snap) => {
             if (typeof snap.activeTab === 'number') STATE.activeTab = snap.activeTab;
+            if (snap.mode === 'guided' || snap.mode === 'graded') STATE.mode = snap.mode;
+            if (typeof snap.gradedFinalized === 'boolean') STATE.gradedFinalized = snap.gradedFinalized;
+            if (typeof snap.mixDone === 'boolean') STATE.lle.mixDone = snap.mixDone;
             if (typeof snap.sampleA === 'boolean') STATE.lle.sampleA = snap.sampleA;
             if (typeof snap.sampleB === 'boolean') STATE.lle.sampleB = snap.sampleB;
             if (typeof snap.sampleC === 'boolean') STATE.lle.sampleC = snap.sampleC;
             if (typeof snap.sampleD === 'boolean') STATE.lle.sampleD = snap.sampleD;
             if (typeof snap.evaporated === 'boolean') STATE.lle.evaporated = snap.evaporated;
+            if (typeof snap.lleStep === 'number') {
+              STATE.lle.step = snap.lleStep;
+            } else {
+              const inferred = [STATE.lle.sampleA, STATE.lle.sampleB, STATE.lle.sampleC, STATE.lle.sampleD, STATE.lle.evaporated].filter(Boolean).length;
+              if (inferred > 0) { STATE.lle.mixDone = true; STATE.lle.step = inferred; }
+            }
             if (typeof snap.tlcExtracted === 'boolean') STATE.tlc.extracted = snap.tlcExtracted;
             if (typeof snap.tlcSys1 === 'boolean' && snap.tlcSys1) {
               STATE.tlc.systems[1].developed = true;
@@ -5490,6 +5515,7 @@
             }
             if (typeof snap.proceduralScore === 'number') STATE.scores.procedural = snap.proceduralScore;
             if (typeof snap.safetyScore === 'number') STATE.scores.safety = snap.safetyScore;
+            setLabMode(STATE.mode || 'guided');
             renderAll();
             switchTab(STATE.activeTab || 1);
             saveState();
@@ -5522,6 +5548,17 @@
       initPrepCylinderDrag();
       initPrepStreakCapillaryDrag();
       setLabMode(STATE.mode || 'guided');
+      if (STATE.gradedFinalized) {
+        ['rep-name', 'rep-group', 'rep-section', 'rep-instructor', 'post-q1', 'post-q2'].forEach(id => {
+          document.getElementById(id)?.setAttribute('readonly', 'readonly');
+        });
+        document.getElementById('graded-receipt-card')?.classList.remove('hidden');
+        document.getElementById('receipt-timestamp').textContent = STATE.gradedFinalizedAt || '—';
+        document.getElementById('receipt-checksum').textContent = computeChecksum();
+        document.getElementById('receipt-duration').textContent = formatDuration(STATE.gradedElapsedSec);
+        const intEl = document.getElementById('receipt-integrity');
+        if (intEl) intEl.textContent = STATE.guidedAccessedInGraded ? 'Guided Mode Accessed Mid-Attempt' : 'Clean Independent Attempt ✓';
+      }
       renderAll();
       switchTab(STATE.activeTab || 1);
       initExp1SuiteAndSync();

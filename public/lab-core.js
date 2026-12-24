@@ -79,9 +79,14 @@
 
     // Register Service Worker
     if ('serviceWorker' in navigator) {
-      global.addEventListener('load', () => {
+      const registerSW = () => {
         navigator.serviceWorker.register('/sw.js').catch(() => {});
-      });
+      };
+      if (document.readyState === 'complete') {
+        registerSW();
+      } else {
+        global.addEventListener('load', registerSW, { once: true });
+      }
     }
 
     // Offline indicator banner
@@ -119,7 +124,7 @@
             </div>
             <button type="button" class="nulab-btn" onclick="document.getElementById('nulab-ios-install-modal').classList.add('hidden')">Close</button>
           </div>
-          <div style="padding-top:0.85rem;font-size:13px;color:#334155;line-height:1.6;">
+          <div class="nulab-muted-note" style="padding-top:0.85rem;font-size:13px;line-height:1.6;">
             <p style="margin:0 0 0.5rem;">1. Tap the <strong>Share</strong> icon in Safari's bottom toolbar.</p>
             <p style="margin:0 0 0.75rem;">2. Scroll down and tap <strong>Add to Home Screen</strong> to launch NU PharmLab offline.</p>
           </div>
@@ -161,10 +166,15 @@
       const btn = ev.target && ev.target.closest ? ev.target.closest('[data-pwa-install-btn]') : null;
       if (!btn) return;
       if (deferredInstallPrompt) {
-        await deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        if (choice && choice.outcome === 'accepted') {
-          isAppInstalled = true;
+        try {
+          await deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            isAppInstalled = true;
+          }
+        } catch (_) {
+          // Ignore dismissed or already-consumed prompt errors
+        } finally {
           deferredInstallPrompt = null;
           syncInstallButtons();
         }
@@ -342,6 +352,7 @@
       preQuizScore: null,
       preQuizAnswers: {},
       wasteSorted: {},
+      wasteDone: false,
       wasteErrors: 0,
       phleAnswers: {},
       rubricAnswer: '',
@@ -355,12 +366,6 @@
       if (raw) suiteState = Object.assign(suiteState, JSON.parse(raw));
     } catch (_) {}
 
-    const saveSuite = () => {
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(suiteState));
-      } catch (_) {}
-    };
-
     const isPpeDone = () =>
       Boolean(suiteState.ppe.gown && suiteState.ppe.goggles && suiteState.ppe.gloves && suiteState.ppe.sds);
     const wasteItems = config.wasteItems || [];
@@ -368,6 +373,13 @@
       wasteItems.length > 0 && wasteItems.every((w) => suiteState.wasteSorted[w.id] === w.correctBin);
     const preQuiz = config.preQuiz || [];
     const phleItems = config.phleQuestions || [];
+
+    const saveSuite = () => {
+      try {
+        suiteState.wasteDone = isWasteDone();
+        localStorage.setItem(storageKey, JSON.stringify(suiteState));
+      } catch (_) {}
+    };
 
     // Soft-gate helpers (#15): one-time -5% safety deduction + warning in Graded Mode
     const requirePpe = (onWarn) => {
@@ -524,20 +536,20 @@
         .map(
           (it) => `
           <button type="button" data-ppe-key="${it.key}" class="nulab-check-card ${suiteState.ppe[it.key] ? 'checked' : ''}">
-            <span style="font-size:16px;font-weight:800;color:${suiteState.ppe[it.key] ? '#059669' : '#64748B'};">${suiteState.ppe[it.key] ? '✓' : '○'}</span>
+            <span style="font-size:16px;font-weight:800;color:${suiteState.ppe[it.key] ? '#10B981' : '#64748B'};">${suiteState.ppe[it.key] ? '✓' : '○'}</span>
             <span>
-              <div style="font-size:12.5px;font-weight:800;color:#0F172A;">${escapeHtml(it.title)}</div>
-              <div style="font-size:11.5px;color:#475569;margin-top:2px;line-height:1.45;">${escapeHtml(it.desc)}</div>
+              <div class="nulab-question-title">${escapeHtml(it.title)}</div>
+              <div class="nulab-muted-note" style="margin-top:2px;line-height:1.45;">${escapeHtml(it.desc)}</div>
             </span>
           </button>
         `
         )
         .join('');
       const body = `
-        <p style="margin:0 0 0.85rem;font-size:12.5px;color:#334155;">Equip all mandatory Personal Protective Equipment and confirm reagent hazard protocols before wet-bench handling.</p>
+        <p class="nulab-muted-note" style="margin:0 0 0.85rem;font-size:12.5px;">Equip all mandatory Personal Protective Equipment and confirm reagent hazard protocols before wet-bench handling.</p>
         <div class="nulab-grid-2">${cards}</div>
         <div style="margin-top:0.9rem;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
-          <span style="font-size:12px;font-weight:700;color:${isPpeDone() ? '#065F46' : '#92400E'};">
+          <span style="font-size:12px;font-weight:700;color:${isPpeDone() ? '#10B981' : '#D97706'};">
             ${isPpeDone() ? '✓ All PPE & safety checks verified — Bench Cleared!' : 'Select all 4 safety items to clear the PPE inspection.'}
           </span>
           <button type="button" id="nulab-ppe-equip-all" class="nulab-btn nulab-btn-primary">Equip All Mandatory PPE</button>
@@ -584,11 +596,11 @@
             .join('');
           const rationale =
             chosen !== undefined
-              ? `<div style="margin-top:0.45rem;font-size:11.5px;color:#334155;background:#F8FAFC;padding:0.5rem 0.65rem;border-radius:8px;border:1px solid #E2E8F0;"><strong>Rationale:</strong> ${escapeHtml(q.rationale)}</div>`
+              ? `<div class="nulab-rationale-box"><strong>Rationale:</strong> ${escapeHtml(q.rationale)}</div>`
               : '';
           return `
-            <div style="border:1px solid #E2E8F0;border-radius:12px;padding:0.8rem;margin-bottom:0.75rem;">
-              <div style="font-size:12.5px;font-weight:800;color:#0F172A;">Q${idx + 1}. ${escapeHtml(q.q)}</div>
+            <div class="nulab-question-card">
+              <div class="nulab-question-title">Q${idx + 1}. ${escapeHtml(q.q)}</div>
               <div>${opts}</div>
               ${rationale}
             </div>
@@ -601,7 +613,7 @@
         'Pre-Lab Conceptual Readiness',
         `${config.shortTitle || 'Experiment'} — Pre-Lab Mini-Quiz`,
         `${html}
-         <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:#0F172A;">
+         <div class="nulab-score-row">
            <span>Score: ${correctCount} / ${preQuiz.length} (${answeredCount}/${preQuiz.length} answered)</span>
            <button type="button" id="nulab-pq-reset" class="nulab-btn">Retake Quiz</button>
          </div>`
@@ -646,23 +658,19 @@
           const btnRow = bins
             .map((b) => {
               const active = picked === b.id;
-              const style = active
-                ? isOk
-                  ? 'background:#ECFDF5;border-color:#10B981;color:#065F46;'
-                  : 'background:#FEF2F2;border-color:#EF4444;color:#991B1B;'
-                : '';
-              return `<button type="button" class="nulab-btn" style="font-size:11px;min-height:32px;${style}" data-waste-item="${item.id}" data-waste-bin="${b.id}">${escapeHtml(b.label)}</button>`;
+              const extraCls = active ? (isOk ? ' nulab-btn-done' : ' opt-wrong') : '';
+              return `<button type="button" class="nulab-btn${extraCls}" style="font-size:11px;min-height:32px;" data-waste-item="${item.id}" data-waste-bin="${b.id}">${escapeHtml(b.label)}</button>`;
             })
             .join('');
           return `
-            <div style="border:1px solid #E2E8F0;border-radius:12px;padding:0.75rem;margin-bottom:0.7rem;background:${isOk ? '#F0FDFA' : '#FFFFFF'};">
+            <div class="nulab-waste-item ${isOk ? 'is-ok' : ''}">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
-                <strong style="font-size:12.5px;color:#0F172A;">${escapeHtml(item.label)}</strong>
-                <span style="font-size:11px;font-weight:700;color:${isOk ? '#065F46' : (picked ? '#991B1B' : '#64748B')};">
+                <strong class="nulab-question-title">${escapeHtml(item.label)}</strong>
+                <span style="font-size:11px;font-weight:700;color:${isOk ? '#10B981' : (picked ? '#EF4444' : '#64748B')};">
                   ${isOk ? '✓ Segregated Correctly' : (picked ? '✖ Wrong Carboy — Retry' : 'Pending Disposal')}
                 </span>
               </div>
-              <div style="font-size:11.5px;color:#475569;margin:3px 0 8px;">${escapeHtml(item.hint || '')}</div>
+              <div class="nulab-muted-note" style="margin:3px 0 8px;">${escapeHtml(item.hint || '')}</div>
               <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">${btnRow}</div>
             </div>
           `;
@@ -671,9 +679,9 @@
       openSuiteModal(
         'DENR DAO 2013-22 Hazardous Waste Compliance',
         'Chemical Waste Segregation Station',
-        `<p style="margin:0 0 0.8rem;font-size:12.5px;color:#334155;">Route every waste stream from this experiment into the correct labeled laboratory carboy before finalizing your report.</p>
+        `<p class="nulab-muted-note" style="margin:0 0 0.8rem;font-size:12.5px;">Route every waste stream from this experiment into the correct labeled laboratory carboy before finalizing your report.</p>
          ${rows}
-         <div style="font-size:12px;font-weight:700;color:${isWasteDone() ? '#065F46' : '#475569'};">
+         <div style="font-size:12px;font-weight:700;color:${isWasteDone() ? '#10B981' : '#94A3B8'};">
            ${isWasteDone() ? '✓ All chemical waste streams properly segregated per DENR DAO 2013-22!' : `Incorrect attempts: ${suiteState.wasteErrors}`}
          </div>`
       );
@@ -684,6 +692,7 @@
           const item = wasteItems.find((w) => w.id === itemId);
           if (!item) return;
           suiteState.wasteSorted[itemId] = binId;
+          suiteState.wasteDone = isWasteDone();
           if (binId === item.correctBin) {
             playTone('ok');
           } else {
@@ -706,7 +715,7 @@
       const auditHtml =
         deductions.length === 0
           ? `<div style="padding:0.75rem;border-radius:10px;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;font-size:12.5px;font-weight:700;">✓ Zero procedural or safety deductions recorded so far — exemplary wet-lab technique!</div>`
-          : `<ul style="margin:0;padding-left:1.2rem;font-size:12px;color:#991B1B;line-height:1.6;">${deductions
+          : `<ul style="margin:0;padding-left:1.2rem;font-size:12px;color:#EF4444;line-height:1.6;">${deductions
               .map((d) => `<li><strong>${escapeHtml(d)}</strong></li>`)
               .join('')}</ul>`;
 
@@ -725,11 +734,11 @@
             .join('');
           const rat =
             chosen !== undefined
-              ? `<div style="margin-top:0.4rem;font-size:11.5px;color:#334155;background:#F8FAFC;padding:0.45rem 0.65rem;border-radius:8px;border:1px solid #E2E8F0;"><strong>PhLE Pearl:</strong> ${escapeHtml(q.rationale)}</div>`
+              ? `<div class="nulab-rationale-box"><strong>PhLE Pearl:</strong> ${escapeHtml(q.rationale)}</div>`
               : '';
           return `
-            <div style="border:1px solid #E2E8F0;border-radius:12px;padding:0.75rem;margin-bottom:0.65rem;">
-              <div style="font-size:12.5px;font-weight:800;color:#0F172A;">PhLE #${idx + 1}. ${escapeHtml(q.q)}</div>
+            <div class="nulab-question-card">
+              <div class="nulab-question-title">PhLE #${idx + 1}. ${escapeHtml(q.q)}</div>
               <div>${opts}</div>
               ${rat}
             </div>
@@ -743,23 +752,23 @@
 
       const body = `
         <div style="margin-bottom:1rem;">
-          <div style="font-size:12px;font-weight:800;color:#0F172A;margin-bottom:0.4rem;">1. Wet-Lab Technique Audit &amp; Deduction Log</div>
+          <div class="nulab-question-title" style="font-size:12px;margin-bottom:0.4rem;">1. Wet-Lab Technique Audit &amp; Deduction Log</div>
           ${auditHtml}
         </div>
-        <div style="margin-bottom:1rem;border-top:1px solid #E2E8F0;padding-top:0.85rem;">
-          <div style="font-size:12px;font-weight:800;color:#0F172A;margin-bottom:0.35rem;">2. Auto-Graded Post-Lab Short Answer (Keyword Rubric)</div>
-          <p style="margin:0 0 0.45rem;font-size:12px;color:#475569;">${escapeHtml(rubricPrompt)}</p>
+        <div style="margin-bottom:1rem;border-top:1px solid #33415533;padding-top:0.85rem;">
+          <div class="nulab-question-title" style="font-size:12px;margin-bottom:0.35rem;">2. Auto-Graded Post-Lab Short Answer (Keyword Rubric)</div>
+          <p class="nulab-muted-note" style="margin:0 0 0.45rem;font-size:12px;">${escapeHtml(rubricPrompt)}</p>
           <textarea id="nulab-rubric-input" rows="3" style="width:100%;border:1px solid #CBD5E1;border-radius:10px;padding:0.6rem;font-size:12.5px;font-family:inherit;" placeholder="Write your concise pharmaceutical chemistry explanation...">${escapeHtml(suiteState.rubricAnswer || '')}</textarea>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.45rem;gap:0.5rem;">
-            <span id="nulab-rubric-feedback" style="font-size:12px;font-weight:700;color:#0F766E;">
+            <span id="nulab-rubric-feedback" style="font-size:12px;font-weight:700;color:#14B8A6;">
               ${suiteState.rubricScore !== null ? `Rubric Concept Match: ${suiteState.rubricScore}%` : 'Click Evaluate Answer to check key concepts.'}
             </span>
             <button type="button" id="nulab-rubric-eval" class="nulab-btn nulab-btn-primary">Evaluate Answer</button>
           </div>
         </div>
-        <div style="border-top:1px solid #E2E8F0;padding-top:0.85rem;">
+        <div style="border-top:1px solid #33415533;padding-top:0.85rem;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
-            <span style="font-size:12px;font-weight:800;color:#0F172A;">3. PhLE Board-Style Practice (${phleCorrect}/${phleItems.length} Correct)</span>
+            <span class="nulab-question-title" style="font-size:12px;">3. PhLE Board-Style Practice (${phleCorrect}/${phleItems.length} Correct)</span>
           </div>
           ${phleHtml}
         </div>
@@ -769,6 +778,8 @@
 
       document.querySelectorAll('[data-phle]').forEach((btn) => {
         btn.addEventListener('click', () => {
+          const rubEl = document.getElementById('nulab-rubric-input');
+          if (rubEl) suiteState.rubricAnswer = rubEl.value;
           const qi = Number(btn.getAttribute('data-phle'));
           const oi = Number(btn.getAttribute('data-opt'));
           suiteState.phleAnswers[qi] = oi;
@@ -821,30 +832,30 @@
       ];
       const body = `
         <div style="margin-bottom:0.9rem;">
-          <div style="font-size:12px;font-weight:800;margin-bottom:0.35rem;">1. Stoichiometry, Mass ↔ Moles &amp; % Yield</div>
+          <div class="nulab-question-title" style="font-size:12px;margin-bottom:0.35rem;">1. Stoichiometry, Mass ↔ Moles &amp; % Yield</div>
           <div class="nulab-calc-row">
             <div><label>Mass (g)</label><input id="nc-mass" type="number" step="0.01" value="2.00"></div>
             <div><label>MW (g/mol)</label><input id="nc-mw" type="number" step="0.01" value="138.12"></div>
             <div><label>Actual Yield (g)</label><input id="nc-act" type="number" step="0.01" value="2.10"></div>
             <div><label>Product MW (g/mol)</label><input id="nc-pmw" type="number" step="0.01" value="180.16"></div>
           </div>
-          <div id="nc-stoich-out" style="font-size:12px;font-weight:700;color:#0F766E;"></div>
+          <div id="nc-stoich-out" style="font-size:12px;font-weight:700;color:#14B8A6;"></div>
         </div>
-        <div style="border-top:1px solid #E2E8F0;padding-top:0.75rem;margin-bottom:0.9rem;">
-          <div style="font-size:12px;font-weight:800;margin-bottom:0.35rem;">2. Dilution (C₁V₁ = C₂V₂) &amp; Henderson–Hasselbalch</div>
+        <div style="border-top:1px solid #33415533;padding-top:0.75rem;margin-bottom:0.9rem;">
+          <div class="nulab-question-title" style="font-size:12px;margin-bottom:0.35rem;">2. Dilution (C₁V₁ = C₂V₂) &amp; Henderson–Hasselbalch</div>
           <div class="nulab-calc-row">
             <div><label>C₁ (M)</label><input id="nc-c1" type="number" step="0.1" value="6.0"></div>
             <div><label>C₂ (M)</label><input id="nc-c2" type="number" step="0.1" value="0.5"></div>
             <div><label>V₂ (mL)</label><input id="nc-v2" type="number" step="1" value="50"></div>
-            <div><label>pKₐ / pH</label><input id="nc-pka" type="number" step="0.1" value="4.2"></div>
+            <div><label>pKₐ</label><input id="nc-pka" type="number" step="0.1" value="4.2"></div>
           </div>
           <div class="nulab-calc-row" style="grid-template-columns:1fr 2fr;">
             <div><label>Solution pH</label><input id="nc-ph" type="number" step="0.1" value="5.2"></div>
-            <div id="nc-hh-out" style="display:flex;align-items:center;font-size:12px;font-weight:700;color:#1E3A8A;"></div>
+            <div id="nc-hh-out" style="display:flex;align-items:center;font-size:12px;font-weight:700;color:#38BDF8;"></div>
           </div>
         </div>
-        <div style="border-top:1px solid #E2E8F0;padding-top:0.75rem;">
-          <div style="font-size:12px;font-weight:800;margin-bottom:0.35rem;">3. NU Pharmacy Reagent Reference Table</div>
+        <div style="border-top:1px solid #33415533;padding-top:0.75rem;">
+          <div class="nulab-question-title" style="font-size:12px;margin-bottom:0.35rem;">3. NU Pharmacy Reagent Reference Table</div>
           <div style="max-height:190px;overflow-y:auto;">
             <table class="nulab-mw-table">
               <thead><tr><th>Reagent</th><th>MW (g/mol)</th><th>Density</th><th>m.p. / b.p.</th></tr></thead>
@@ -854,23 +865,27 @@
         </div>
       `;
       openSuiteModal('Offline Chemistry Utility', 'Lab Calculator & Reagent MW Reference', body);
+      const numOr = (id, fallback) => {
+        const parsed = parseFloat(document.getElementById(id)?.value);
+        return Number.isFinite(parsed) ? parsed : fallback;
+      };
       const recompute = () => {
-        const mass = parseFloat(document.getElementById('nc-mass')?.value) || 0;
-        const mw = parseFloat(document.getElementById('nc-mw')?.value) || 1;
-        const act = parseFloat(document.getElementById('nc-act')?.value) || 0;
-        const pmw = parseFloat(document.getElementById('nc-pmw')?.value) || 1;
+        const mass = numOr('nc-mass', 0);
+        const mw = numOr('nc-mw', 1) || 1;
+        const act = numOr('nc-act', 0);
+        const pmw = numOr('nc-pmw', 1) || 1;
         const moles = mass / mw;
         const theo = moles * pmw;
         const pct = theo > 0 ? (act / theo) * 100 : 0;
         const sOut = document.getElementById('nc-stoich-out');
         if (sOut) sOut.textContent = `Moles = ${moles.toFixed(4)} mol • Theoretical = ${theo.toFixed(3)} g • % Yield = ${pct.toFixed(1)}%`;
 
-        const c1 = parseFloat(document.getElementById('nc-c1')?.value) || 1;
-        const c2 = parseFloat(document.getElementById('nc-c2')?.value) || 0;
-        const v2 = parseFloat(document.getElementById('nc-v2')?.value) || 0;
+        const c1 = numOr('nc-c1', 1) || 1;
+        const c2 = numOr('nc-c2', 0);
+        const v2 = numOr('nc-v2', 0);
         const v1 = (c2 * v2) / c1;
-        const pka = parseFloat(document.getElementById('nc-pka')?.value) || 4.2;
-        const ph = parseFloat(document.getElementById('nc-ph')?.value) || 5.2;
+        const pka = numOr('nc-pka', 4.2);
+        const ph = numOr('nc-ph', 5.2);
         const ratio = Math.pow(10, ph - pka);
         const pctIonAcid = (ratio / (1 + ratio)) * 100;
         const hOut = document.getElementById('nc-hh-out');

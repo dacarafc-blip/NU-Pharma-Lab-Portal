@@ -274,6 +274,100 @@ for (const file of HTML_FILES) {
   }
 }
 
+// 4. Security, Firestore Index, Portal Key Parity & Shared Utility Regression Guards
+console.log('\nChecking Architecture & Regression Guards:');
+
+// 4a. server.js strict HTML allowlist (no express.static(__dirname))
+try {
+  const srv = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
+  if (/express\.static\(\s*__dirname\s*[\),]/i.test(srv)) {
+    fail('server.js must NOT mount express.static(__dirname) — exposes source & config files');
+  } else if (!srv.includes('ALLOWED_HTML_PAGES')) {
+    fail('server.js must define explicit ALLOWED_HTML_PAGES allowlist');
+  } else {
+    pass('server.js uses strict ALLOWED_HTML_PAGES allowlist (no repo-root static exposure)');
+  }
+} catch (err) {
+  fail(`server.js guard check failed: ${err.message}`);
+}
+
+// 4b. firestore.indexes.json labAttempts composite index includes leading userId
+try {
+  const idxJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'firestore.indexes.json'), 'utf8'));
+  const laIdx = (idxJson.indexes || []).find((ix) => ix.collectionGroup === 'labAttempts');
+  const fields = laIdx && Array.isArray(laIdx.fields) ? laIdx.fields.map((f) => f.fieldPath) : [];
+  if (fields[0] === 'userId' && fields.includes('experimentId') && fields.includes('updatedAt')) {
+    pass(`firestore.indexes.json labAttempts index valid (${fields.join(', ')})`);
+  } else {
+    fail(`firestore.indexes.json labAttempts index missing userId/experimentId/updatedAt (got: ${fields.join(', ')})`);
+  }
+} catch (err) {
+  fail(`firestore.indexes.json check failed: ${err.message}`);
+}
+
+// 4c. index.html STORAGE_KEY parity with Experiments 1–7
+try {
+  const actualExpKeys = new Set();
+  for (const expFile of HTML_FILES.filter((f) => f.startsWith('experiment'))) {
+    const expHtml = fs.readFileSync(path.join(ROOT, expFile), 'utf8');
+    const km = expHtml.match(/const\s+STORAGE_KEY\s*=\s*['"]([^'"]+)['"]/);
+    if (km) {
+      actualExpKeys.add(km[1]);
+    } else {
+      fail(`Could not find const STORAGE_KEY in ${expFile}`);
+    }
+  }
+  const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const expKeysArrMatch = indexHtml.match(/const\s+expKeys\s*=\s*\[([\s\S]*?)\];/);
+  if (!expKeysArrMatch) {
+    fail('index.html missing expKeys array in initPortalDashboard()');
+  } else {
+    const portalKeys = [...expKeysArrMatch[1].matchAll(/storage:\s*['"]([^'"]+)['"]/g)].map((m) => m[1]);
+    const mismatched = portalKeys.filter((k) => !actualExpKeys.has(k));
+    const missing = [...actualExpKeys].filter((k) => !portalKeys.includes(k));
+    if (mismatched.length === 0 && missing.length === 0) {
+      pass(`index.html expKeys matches all ${actualExpKeys.size} simulator STORAGE_KEY constants`);
+    } else {
+      fail(`index.html expKeys mismatch — unknown: [${mismatched.join(', ')}], missing: [${missing.join(', ')}]`);
+    }
+  }
+  const resumeBlock = indexHtml.match(/function\s+initResumeLastLab\b[\s\S]*?const\s+map\s*=\s*\[([\s\S]*?)\];/);
+  if (!resumeBlock) {
+    fail('index.html missing map array in initResumeLastLab()');
+  } else {
+    const resumeKeys = [...resumeBlock[1].matchAll(/key:\s*['"]([^'"]+)['"]/g)].map((m) => m[1]);
+    const mismatched = resumeKeys.filter((k) => !actualExpKeys.has(k));
+    const missing = [...actualExpKeys].filter((k) => !resumeKeys.includes(k));
+    if (mismatched.length === 0 && missing.length === 0) {
+      pass(`index.html initResumeLastLab() matches all ${actualExpKeys.size} simulator STORAGE_KEY constants`);
+    } else {
+      fail(`initResumeLastLab() key mismatch — unknown: [${mismatched.join(', ')}], missing: [${missing.join(', ')}]`);
+    }
+  }
+} catch (err) {
+  fail(`Portal STORAGE_KEY parity check failed: ${err.message}`);
+}
+
+// 4d. Shared Tailwind-compatible utility classes defined in public/lab-theme.css
+try {
+  const themeCss = fs.readFileSync(path.join(ROOT, 'public/lab-theme.css'), 'utf8');
+  const requiredUtilities = [
+    'bg-black/25', 'min-h-screen', 'mb-2.5', 'px-1', 'pb-2',
+    'py-3', 'space-y-0.5', 'sm:gap-2', 'sm:text-lg', 'sm:grid-cols-4',
+  ];
+  const missingUtils = requiredUtilities.filter((cls) => {
+    const esc = cls.replace(/[/:.]/g, '\\\\$&');
+    return !new RegExp(`\\.${esc}(?:\\s|\\{|,|\\:|$|>)`).test(themeCss);
+  });
+  if (missingUtils.length === 0) {
+    pass(`All ${requiredUtilities.length} shared utility classes defined in public/lab-theme.css`);
+  } else {
+    fail(`Missing shared utility CSS classes in public/lab-theme.css: ${missingUtils.join(', ')}`);
+  }
+} catch (err) {
+  fail(`Shared utility CSS check failed: ${err.message}`);
+}
+
 console.log(`\n=== Test Summary: ${passed} passed, ${failures} failed ===`);
 if (failures > 0) {
   process.exit(1);

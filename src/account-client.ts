@@ -768,6 +768,9 @@ export async function logSimulatorEvent(
   const rawChecksum = String(input.checksum || '').trim().toUpperCase();
   const validChecksum = LIMITS.checksum.pattern.test(rawChecksum) ? rawChecksum : '';
 
+  const rawTitle = String(input.experimentTitle || 'Virtual Lab Experiment').trim().slice(0, 140);
+  const safeTitle = rawTitle.length >= 4 ? rawTitle : 'Virtual Lab Experiment';
+
   const payload = {
     logId,
     userId: currentUser.uid,
@@ -776,7 +779,7 @@ export async function logSimulatorEvent(
     studentNumber: (currentProfile?.studentNumber || '').trim().slice(0, 40),
     courseSection: (currentProfile?.courseSection || '').trim().slice(0, 60),
     experimentId,
-    experimentTitle: String(input.experimentTitle || 'Virtual Lab Experiment').trim().slice(0, 140),
+    experimentTitle: safeTitle,
     eventType,
     mode,
     datasetCode: sanitizeDatasetCode(input.datasetCode, prefix),
@@ -797,17 +800,34 @@ export async function logSimulatorEvent(
 }
 
 const OFFLINE_QUEUE_KEY = 'nu_pharmlab_offline_sync_queue_v1';
+const NON_RETRYABLE_FIRESTORE_CODES = new Set([
+  'permission-denied',
+  'invalid-argument',
+  'failed-precondition',
+  'unauthenticated',
+  'not-found',
+]);
+type QueuedLabSyncInput = LabSyncInput & { _retries?: number };
 let adminLogsCursor: QueryDocumentSnapshot<DocumentData> | null = null;
 let adminLogsHasMore = false;
 const saveInFlight = new Set<string>();
 
+function isPermanentFirestoreError(error: unknown): boolean {
+  const code = String((error as { code?: string })?.code || '').toLowerCase();
+  if (NON_RETRYABLE_FIRESTORE_CODES.has(code)) return true;
+  const msg = error instanceof Error ? error.message.toLowerCase() : String(error).toLowerCase();
+  return msg.includes('permission-denied') || msg.includes('missing or insufficient permissions') || msg.includes('invalid-argument');
+}
+
 function queueOfflineSync(input: LabSyncInput): void {
   try {
     const raw = localStorage.getItem(OFFLINE_QUEUE_KEY);
-    const list: LabSyncInput[] = raw ? JSON.parse(raw) : [];
+    const list: QueuedLabSyncInput[] = raw ? JSON.parse(raw) : [];
     const key = `${input.experimentId}:${input.mode}:${input.datasetCode}`;
+    const existing = list.find((it) => `${it.experimentId}:${it.mode}:${it.datasetCode}` === key);
+    const retries = typeof existing?._retries === 'number' ? existing._retries : 0;
     const filtered = list.filter((it) => `${it.experimentId}:${it.mode}:${it.datasetCode}` !== key);
-    filtered.push(input);
+    filtered.push({ ...input, _retries: retries });
     localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(filtered.slice(-25)));
   } catch {
     // ignore storage quota errors
@@ -820,16 +840,20 @@ export async function flushOfflineSyncQueue(): Promise<number> {
   try {
     const raw = localStorage.getItem(OFFLINE_QUEUE_KEY);
     if (!raw) return 0;
-    const list: LabSyncInput[] = JSON.parse(raw);
+    const list: QueuedLabSyncInput[] = JSON.parse(raw);
     if (!Array.isArray(list) || list.length === 0) return 0;
-    const remaining: LabSyncInput[] = [];
+    const remaining: QueuedLabSyncInput[] = [];
     for (const item of list) {
+      const retries = typeof item._retries === 'number' ? item._retries : 0;
+      if (retries >= 5) continue;
       try {
         const res = await saveLabProgress(item);
         if (res.ok) flushed += 1;
-        else if (res.reason === 'offline_queued') remaining.push(item);
-      } catch {
-        remaining.push(item);
+        else if (res.reason === 'offline_queued') remaining.push({ ...item, _retries: retries + 1 });
+      } catch (err) {
+        if (!isPermanentFirestoreError(err) && retries + 1 < 5) {
+          remaining.push({ ...item, _retries: retries + 1 });
+        }
       }
     }
     if (remaining.length > 0) {
@@ -887,10 +911,15 @@ export async function saveLabProgress(
         ? 'completed'
         : 'in_progress';
   const datasetCode = sanitizeDatasetCode(input.datasetCode, prefix);
-  // Scope graded attempts under a distinct attemptId to avoid colliding with immutable guided docs (#28)
+  // Scope graded attempts under a distinct attemptId even if caller passed an explicit attemptId (#28)
+  const rawRequestedId = input.attemptId ? sanitizeId(input.attemptId, prefix) : '';
   const defaultAttemptId =
     mode === 'graded' ? `${prefix}-GRADED-${datasetCode}` : `${prefix}-${datasetCode}`;
-  const attemptId = sanitizeId(input.attemptId || defaultAttemptId, prefix);
+  let attemptId = rawRequestedId
+    ? (mode === 'graded' && !rawRequestedId.includes('-GRADED-')
+        ? sanitizeId(`${rawRequestedId}-GRADED`, prefix)
+        : rawRequestedId)
+    : defaultAttemptId;
   const checksum = String(input.checksum || '').trim().toUpperCase();
 
   if (status === 'locked' && !LIMITS.lockedChecksum.test(checksum)) {
@@ -919,7 +948,8 @@ export async function saveLabProgress(
 
   try {
     const validChecksum = LIMITS.checksum.pattern.test(checksum) ? checksum : '';
-    const experimentTitle = String(input.experimentTitle || 'Virtual Lab Experiment').trim().slice(0, 140);
+    const rawExpTitle = String(input.experimentTitle || 'Virtual Lab Experiment').trim().slice(0, 140);
+    const experimentTitle = rawExpTitle.length >= 4 ? rawExpTitle : 'Virtual Lab Experiment';
     const progressPercent = clampInt(input.progressPercent, 0, 100);
     const proceduralScore = clampInt(input.proceduralScore, 0, 100);
     const safetyScore = clampInt(input.safetyScore, 0, 100);
@@ -935,17 +965,31 @@ export async function saveLabProgress(
       input.sectionSummary || (typeof input.yieldPercent === 'number' ? { yieldPercent: input.yieldPercent } : {}),
       18
     );
+    const hasSnapshotInput = input.stateSnapshot !== undefined && input.stateSnapshot !== null;
     const stateSnapshot = sanitizeFlatMap(input.stateSnapshot, 40);
 
-    const attemptRef = doc(db, 'users', currentUser.uid, 'labAttempts', attemptId);
-    const path = `users/${currentUser.uid}/labAttempts/${attemptId}`;
+    let attemptRef = doc(db, 'users', currentUser.uid, 'labAttempts', attemptId);
+    let path = `users/${currentUser.uid}/labAttempts/${attemptId}`;
 
     let existingSnap;
     try {
       existingSnap = await getDoc(attemptRef);
     } catch (error) {
-      queueOfflineSync(input);
+      if (!isPermanentFirestoreError(error)) queueOfflineSync(input);
       handleFirestoreError(error, OperationType.GET, path);
+    }
+
+    // If an existing document has a different immutable mode (guided vs graded), fork to a mode-scoped ID
+    if (existingSnap.exists() && existingSnap.data().mode && existingSnap.data().mode !== mode) {
+      attemptId = sanitizeId(`${attemptId}-${mode.toUpperCase()}`, prefix);
+      attemptRef = doc(db, 'users', currentUser.uid, 'labAttempts', attemptId);
+      path = `users/${currentUser.uid}/labAttempts/${attemptId}`;
+      try {
+        existingSnap = await getDoc(attemptRef);
+      } catch (error) {
+        if (!isPermanentFirestoreError(error)) queueOfflineSync(input);
+        handleFirestoreError(error, OperationType.GET, path);
+      }
     }
 
     if (existingSnap.exists()) {
@@ -958,21 +1002,25 @@ export async function saveLabProgress(
         };
       }
 
+      const updatePayload: Record<string, unknown> = {
+        status,
+        checksum: validChecksum,
+        progressPercent,
+        proceduralScore,
+        safetyScore,
+        overallScore,
+        elapsedSeconds,
+        sectionSummary,
+        updatedAt: serverTimestamp(),
+      };
+      if (hasSnapshotInput) {
+        updatePayload.stateSnapshot = stateSnapshot;
+      }
+
       try {
-        await updateDoc(attemptRef, {
-          status,
-          checksum: validChecksum,
-          progressPercent,
-          proceduralScore,
-          safetyScore,
-          overallScore,
-          elapsedSeconds,
-          sectionSummary,
-          stateSnapshot,
-          updatedAt: serverTimestamp(),
-        });
+        await updateDoc(attemptRef, updatePayload);
       } catch (error) {
-        queueOfflineSync(input);
+        if (!isPermanentFirestoreError(error)) queueOfflineSync(input);
         handleFirestoreError(error, OperationType.UPDATE, path);
       }
     } else {
@@ -997,7 +1045,7 @@ export async function saveLabProgress(
           updatedAt: serverTimestamp(),
         });
       } catch (error) {
-        queueOfflineSync(input);
+        if (!isPermanentFirestoreError(error)) queueOfflineSync(input);
         handleFirestoreError(error, OperationType.CREATE, path);
       }
     }
@@ -1131,7 +1179,7 @@ export async function addInstructor(
   if (!LIMITS.uid.pattern.test(cleanUid) || cleanUid.length > 128) {
     return { ok: false, error: 'Invalid Firebase Auth UID format.' };
   }
-  if (cleanEmail.length < 3 || !cleanEmail.includes('@') || cleanName.length < 2) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) || cleanName.length < 2) {
     return { ok: false, error: 'Enter a valid faculty name and email address.' };
   }
   const path = `instructors/${cleanUid}`;
@@ -1347,12 +1395,22 @@ function renderAdminLogsTable(): void {
   if (statusEl && adminLogsHasMore) {
     statusEl.className = 'acct-feedback acct-feedback-info';
     statusEl.innerHTML = `Showing latest ${adminLogsCache.length} loaded rows. Older logs exist — <button type="button" id="btn-load-more-logs" class="btn btn-outline" style="min-height:26px;padding:2px 9px;font-size:11.5px;margin-left:6px;">Load More (Next 200)</button>`;
-    byId('btn-load-more-logs')?.addEventListener('click', async () => {
-      const expFilter = byId<HTMLSelectElement>('admin-logs-exp-filter')?.value || 'all';
-      const eventFilter = byId<HTMLSelectElement>('admin-logs-event-filter')?.value || 'all';
-      await loadAdminSimulatorLogs({ append: true, experimentId: expFilter, eventType: eventFilter });
-      renderAdminLogsTable();
-      renderCohortAnalytics();
+    const loadBtn = byId<HTMLButtonElement>('btn-load-more-logs');
+    loadBtn?.addEventListener('click', async () => {
+      if (loadBtn.disabled) return;
+      loadBtn.disabled = true;
+      loadBtn.textContent = 'Loading...';
+      try {
+        const expFilter = byId<HTMLSelectElement>('admin-logs-exp-filter')?.value || 'all';
+        const eventFilter = byId<HTMLSelectElement>('admin-logs-event-filter')?.value || 'all';
+        await loadAdminSimulatorLogs({ append: true, experimentId: expFilter, eventType: eventFilter });
+        renderAdminLogsTable();
+        renderCohortAnalytics();
+      } catch (err) {
+        console.error(err);
+        statusEl.className = 'acct-feedback acct-feedback-error';
+        statusEl.textContent = 'Could not load older logs. Please check your connection and try again.';
+      }
     });
   } else if (statusEl && !adminLogsHasMore && statusEl.textContent?.includes('Older logs exist')) {
     statusEl.className = 'acct-feedback acct-feedback-info hidden';
@@ -1408,11 +1466,22 @@ function renderAdminLogsTable(): void {
     tbody.querySelectorAll<HTMLButtonElement>('[data-del-log]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const logId = btn.dataset.delLog || '';
-        if (!logId || !window.confirm('Delete this audit log entry permanently?')) return;
-        await deleteAdminLogEntry(logId);
-        adminLogsCache = adminLogsCache.filter((row) => row.logId !== logId);
-        renderAdminLogsTable();
-        renderCohortAnalytics();
+        if (!logId || btn.disabled || !window.confirm('Delete this audit log entry permanently?')) return;
+        btn.disabled = true;
+        try {
+          await deleteAdminLogEntry(logId);
+          adminLogsCache = adminLogsCache.filter((row) => row.logId !== logId);
+          renderAdminLogsTable();
+          renderCohortAnalytics();
+        } catch (err) {
+          console.error(err);
+          btn.disabled = false;
+          if (statusEl) {
+            statusEl.className = 'acct-feedback acct-feedback-error';
+            statusEl.textContent = 'Could not delete audit log entry. Please check your permissions and connection.';
+            statusEl.classList.remove('hidden');
+          }
+        }
       });
     });
   }
@@ -1549,7 +1618,7 @@ function renderPolicyAndInstructorsUI(): void {
               <label style="display:block;font-size:10.5px;font-weight:700;color:#64748B;">Time Limit (min)</label>
               <input type="number" min="0" max="480" id="cfg-time-${expId}" value="${c.timeLimitMinutes}" style="width:100%;padding:5px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px;" />
             </div>
-            <button type="button" data-save-cfg="${expId}" class="btn btn-primary" style="min-height:32px;font-size:11.5px;">Save Policy</button>
+            <button type="button" data-save-cfg="${expId}" class="btn btn-teal" style="min-height:32px;font-size:11.5px;">Save Policy</button>
           </div>
         </div>
       `;
@@ -1559,20 +1628,30 @@ function renderPolicyAndInstructorsUI(): void {
       btn.addEventListener('click', async () => {
         const expId = btn.dataset.saveCfg as ExperimentId;
         const gradedEnabled = Boolean(byId<HTMLInputElement>(`cfg-graded-${expId}`)?.checked);
-        const rawDl = byId<HTMLInputElement>(`cfg-dl-${expId}`)?.value || '';
-        const deadlineIso = rawDl ? new Date(rawDl).toISOString() : '';
+        const rawDl = (byId<HTMLInputElement>(`cfg-dl-${expId}`)?.value || '').trim();
+        let deadlineIso = '';
+        if (rawDl) {
+          const parsed = new Date(rawDl);
+          const yr = parsed.getUTCFullYear();
+          if (Number.isNaN(parsed.getTime()) || yr < 2000 || yr > 2100) {
+            btn.textContent = 'Invalid Date';
+            setTimeout(() => { btn.textContent = 'Save Policy'; }, 1800);
+            return;
+          }
+          deadlineIso = parsed.toISOString();
+        }
         const maxGradedAttempts = Number(byId<HTMLInputElement>(`cfg-max-${expId}`)?.value || 0);
         const timeLimitMinutes = Number(byId<HTMLInputElement>(`cfg-time-${expId}`)?.value || 15);
         btn.disabled = true;
         btn.textContent = 'Saving...';
         try {
-          await saveLabConfig(expId, {
+          const res = await saveLabConfig(expId, {
             gradedEnabled,
             deadlineIso,
             maxGradedAttempts,
             timeLimitMinutes,
           });
-          btn.textContent = 'Saved ✓';
+          btn.textContent = res && res.ok === false ? 'Save Failed' : 'Saved ✓';
         } catch (err) {
           console.error(err);
           btn.textContent = 'Save Failed';
@@ -2167,9 +2246,13 @@ async function handleGoogleAuth(): Promise<void> {
     } else if (code === 'auth/popup-blocked') {
       setBanner('error', 'Your browser blocked the sign-in popup. Please allow popups and try again.');
     } else {
+      const rawMsg = error instanceof Error ? error.message : '';
+      const isJsonInfo = rawMsg.trim().startsWith('{') && rawMsg.includes('"authInfo"');
       setBanner(
         'error',
-        error instanceof Error ? error.message : 'Unable to authenticate with Google. Please try again.'
+        isJsonInfo
+          ? 'Could not reach your NU Pharmacy cloud profile. Please check your connection and try again.'
+          : rawMsg || 'Unable to authenticate with Google. Please try again.'
       );
     }
   } finally {
@@ -2311,9 +2394,23 @@ function wireEventListeners(): void {
   byId('btn-export-canvas-csv')?.addEventListener('click', () => {
     exportCanvasGradebookCsv();
   });
+  const reloadFilteredAdminLogs = async (): Promise<void> => {
+    adminLogsCursor = null;
+    adminLogsHasMore = false;
+    const expFilter = byId<HTMLSelectElement>('admin-logs-exp-filter')?.value || 'all';
+    const evFilter = byId<HTMLSelectElement>('admin-logs-event-filter')?.value || 'all';
+    try {
+      await loadAdminSimulatorLogs({ append: false, experimentId: expFilter, eventType: evFilter });
+      renderAdminLogsTable();
+      renderCohortAnalytics();
+    } catch (err) {
+      console.error(err);
+      renderAdminLogsTable();
+    }
+  };
   byId('admin-logs-search')?.addEventListener('input', renderAdminLogsTable);
-  byId('admin-logs-exp-filter')?.addEventListener('change', renderAdminLogsTable);
-  byId('admin-logs-event-filter')?.addEventListener('change', renderAdminLogsTable);
+  byId('admin-logs-exp-filter')?.addEventListener('change', () => { void reloadFilteredAdminLogs(); });
+  byId('admin-logs-event-filter')?.addEventListener('change', () => { void reloadFilteredAdminLogs(); });
   byId('admin-logs-section-filter')?.addEventListener('change', renderAdminLogsTable);
   byId('modal-admin-logs')?.addEventListener('click', (ev) => {
     if (ev.target === ev.currentTarget) {
