@@ -271,8 +271,10 @@
       border-radius: 10px;
       border: 1px solid #CBD5E1;
       font-size: 12.5px;
-      min-width: 230px;
       color: #0F172A;
+    }
+    input.search-input {
+      min-width: 230px;
     }
     .search-input:focus {
       outline: none;
@@ -618,16 +620,15 @@
       background: #FEF3C7;
       color: #92400E;
     }
-    .acct-form-grid {
+    .acct-form-grid,
+    .acct-form-grid-2 {
       display: grid;
       grid-template-columns: 1fr;
       gap: 0.8rem;
     }
     @media (min-width: 600px) {
       .acct-form-grid-2 {
-        display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 0.8rem;
       }
     }
     .acct-field {
@@ -1676,13 +1677,13 @@
 
     function initPortalDashboard() {
       const expKeys = [
-        { storage: 'nu_pharm_exp1_v1', suite: 'nu_lab_suite_exp1_separation_tlc_v1' },
-        { storage: 'nu_pharm_exp2_aspirin_v1', suite: 'nu_lab_suite_exp2_aspirin_v1' },
-        { storage: 'nu_pharm_exp3_acetanilide_v1', suite: 'nu_lab_suite_exp3_acetanilide_v1' },
-        { storage: 'nu_pharm_exp4_ethanol_v1', suite: 'nu_lab_suite_exp4_ethanol_v1' },
+        { storage: 'nu_pharm_exp1_separation_v13', suite: 'nu_lab_suite_exp1_separation_tlc_v1' },
+        { storage: 'nu_exp2_aspirin_v1', suite: 'nu_lab_suite_exp2_aspirin_v1' },
+        { storage: 'acetanilide_virtual_lab_v8', suite: 'nu_lab_suite_exp3_acetanilide_v1' },
+        { storage: 'nu_pharm_exp4_ethanol_v8', suite: 'nu_lab_suite_exp4_ethanol_v1' },
         { storage: 'nu_pharm_exp5_benzoic_v1', suite: 'nu_lab_suite_exp5_benzoic_acid_v1' },
-        { storage: 'nu_pharm_exp6_benzocaine_v1', suite: 'nu_lab_suite_exp6_benzocaine_v1' },
-        { storage: 'nu_pharm_exp7_paracetamol_v1', suite: 'nu_lab_suite_exp7_paracetamol_v1' }
+        { storage: 'nu_exp6_benzocaine_v1', suite: 'nu_lab_suite_exp6_benzocaine_v1' },
+        { storage: 'nu_exp7_paracetamol_v1', suite: 'nu_lab_suite_exp7_paracetamol_v1' }
       ];
       let started = 0, ppe = 0, waste = 0;
       expKeys.forEach((k) => {
@@ -1692,7 +1693,7 @@
           if (sRaw) {
             const s = JSON.parse(sRaw);
             if (s.ppe && s.ppe.gown && s.ppe.goggles && s.ppe.gloves && s.ppe.sds) ppe += 1;
-            if (s.wasteSorted && Object.keys(s.wasteSorted).length >= 3) waste += 1;
+            if (s.wasteDone === true) waste += 1;
           }
         } catch (_) {}
       });
@@ -1708,6 +1709,9 @@
 
     function updateDynamicPortalCounts() {
       const cards = Array.from(document.querySelectorAll('#exp-grid .exp-card'));
+      cards.forEach((c, idx) => {
+        if (!c.dataset.origIndex) c.dataset.origIndex = String(idx);
+      });
       const counts = {
         all: cards.length,
         orgchem: cards.filter(c => c.getAttribute('data-course') === 'orgchem').length,
@@ -1730,14 +1734,13 @@
       const btn = document.getElementById('btn-hero-resume-last');
       if (!btn) return;
       const map = [
-        { key: 'nu_pharm_exp1_v1', href: 'experiment_1_basic_separation_isolation_techniques_virtual_lab.html', label: 'Exp. 1' },
-        { key: 'nu_pharm_exp2_aspirin_v1', href: 'experiment2_aspirin_virtual_lab.html', label: 'Exp. 2' },
-        { key: 'nu_exp4_aspirin_v1', href: 'experiment2_aspirin_virtual_lab.html', label: 'Exp. 2' },
-        { key: 'nu_pharm_exp3_acetanilide_v1', href: 'experiment3_acetanilide_virtual_lab.html', label: 'Exp. 3' },
-        { key: 'nu_pharm_exp4_ethanol_v1', href: 'experiment4_ethanol_virtual_lab.html', label: 'Exp. 4' },
+        { key: 'nu_pharm_exp1_separation_v13', href: 'experiment_1_basic_separation_isolation_techniques_virtual_lab.html', label: 'Exp. 1' },
+        { key: 'nu_exp2_aspirin_v1', href: 'experiment2_aspirin_virtual_lab.html', label: 'Exp. 2' },
+        { key: 'acetanilide_virtual_lab_v8', href: 'experiment3_acetanilide_virtual_lab.html', label: 'Exp. 3' },
+        { key: 'nu_pharm_exp4_ethanol_v8', href: 'experiment4_ethanol_virtual_lab.html', label: 'Exp. 4' },
         { key: 'nu_pharm_exp5_benzoic_v1', href: 'experiment5_benzoic_acid_virtual_lab.html', label: 'Exp. 5' },
-        { key: 'nu_pharm_exp6_benzocaine_v1', href: 'experiment6_benzocaine_virtual_lab.html', label: 'Exp. 6' },
-        { key: 'nu_pharm_exp7_paracetamol_v1', href: 'experiment7_paracetamol_virtual_lab.html', label: 'Exp. 7' }
+        { key: 'nu_exp6_benzocaine_v1', href: 'experiment6_benzocaine_virtual_lab.html', label: 'Exp. 6' },
+        { key: 'nu_exp7_paracetamol_v1', href: 'experiment7_paracetamol_virtual_lab.html', label: 'Exp. 7' }
       ];
       try {
         const found = map.find(item => Boolean(localStorage.getItem(item.key)));
@@ -1780,12 +1783,15 @@
       const grid = document.getElementById('exp-grid');
       const cards = Array.from(document.querySelectorAll('#exp-grid .exp-card'));
 
-      if (grid && sortMode !== 'default') {
+      if (grid) {
         const sorted = [...cards].sort((a, b) => {
           if (sortMode === 'title') {
             return (a.querySelector('.exp-title')?.textContent || '').localeCompare(b.querySelector('.exp-title')?.textContent || '');
           }
-          return (a.getAttribute('data-course') || '').localeCompare(b.getAttribute('data-course') || '');
+          if (sortMode === 'course') {
+            return (a.getAttribute('data-course') || '').localeCompare(b.getAttribute('data-course') || '');
+          }
+          return Number(a.dataset.origIndex || 0) - Number(b.dataset.origIndex || 0);
         });
         sorted.forEach(c => grid.appendChild(c));
       }

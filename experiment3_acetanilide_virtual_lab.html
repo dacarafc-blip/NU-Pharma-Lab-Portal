@@ -8,6 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <title>Experiment 3: Acetanilide Synthesis Virtual Lab — Department of Pharmacy</title>
+  <link rel="stylesheet" href="/lab-theme.css" />
   <link rel="stylesheet" href="/lab-core.css" />
   <style>
     * { box-sizing: border-box; }
@@ -1776,7 +1777,7 @@
               <input id="mp-rate-slider" type="range" min="1" max="18" step="0.5" value="2" oninput="setHeatingRate(this.value, false)" class="flex-1 accent-teal-600"/>
             </div>
             <div class="flex flex-wrap gap-1.5">
-              <button id="btn-mp-power" type="button" onclick="toggleMpHeating()" class="pill-dial">Pause</button>
+              <button id="btn-mp-power" type="button" onclick="toggleMpHeating()" class="pill-dial">▶ Ramp</button>
               <button id="pill-rate-slow" type="button" onclick="setHeatingRate(2, true)" class="pill-dial active-teal">Slow 2°/m</button>
               <button id="pill-rate-med" type="button" onclick="setHeatingRate(6, true)" class="pill-dial">Med 6°/m</button>
               <button id="pill-rate-fast" type="button" onclick="setHeatingRate(18, true)" class="pill-dial warm-amber">Fast 18°/m</button>
@@ -2501,6 +2502,14 @@
 
     function requestModeSwitch(targetMode) {
       if (STATE.mode === targetMode) return;
+      if (STATE.gradedFinalized) {
+        showToast('Graded submission is finalized and locked. Start a New Dataset to practice again.', 'warn');
+        return;
+      }
+      if (targetMode === 'graded' && window.exp3Policy && window.exp3Policy.gradedEnabled === false) {
+        showToast('Graded Assessment Mode is currently paused by your instructor.', 'warn');
+        return;
+      }
       if (targetMode === 'graded') {
         openModal('modal-start-graded');
       } else if (targetMode === 'guided' && STATE.mode === 'graded') {
@@ -4681,7 +4690,7 @@
       renderMpCurve();
       document.getElementById('mp-phase-label').textContent = 'Awaiting Loaded Capillary';
       document.getElementById('mp-capillary-pill').textContent = 'Capillary: Empty';
-      document.getElementById('btn-mp-power').textContent = 'Pause';
+      document.getElementById('btn-mp-power').textContent = '▶ Ramp';
     }
 
     function updateMpTempDisplay(temp) {
@@ -5737,7 +5746,6 @@
       if (btn) { btn.disabled = true; btn.textContent = '☁️ Saving...'; }
       try {
         const res = await window.NULabSync.saveLabProgress({
-          attemptId: datasetCode,
           experimentId: 'exp3_acetanilide',
           experimentTitle: 'Experiment 3: Synthesis, Recrystallization & Characterization of Acetanilide',
           mode: STATE.mode === 'graded' ? 'graded' : 'guided',
@@ -5836,9 +5844,12 @@
           benchSvgSelector: '#bench-svg, #t1-svg, #t2-svg, #t3-svg, #t4-svg',
           onPolicyLoaded: (cfg) => {
             window.exp3Policy = cfg;
-            if (cfg && cfg.gradedEnabled === false) {
-              const gBtn = document.getElementById('btn-mode-graded');
-              if (gBtn) gBtn.setAttribute('title', 'Graded Mode is currently paused by instructor.');
+            const gBtn = document.getElementById('btn-mode-graded');
+            if (gBtn && cfg) {
+              const paused = cfg.gradedEnabled === false;
+              gBtn.disabled = paused;
+              if (paused) gBtn.setAttribute('title', 'Graded Mode is currently paused by instructor.');
+              else gBtn.removeAttribute('title');
             }
           },
           sdsSummary: 'Aniline (toxic aromatic amine, skin/inhalation methemoglobinemia hazard). Acetic Anhydride (PDEA controlled precursor). Chloroform & conc. HNO₃/H₂SO₄ (Fume Hood mandatory).',
@@ -5892,6 +5903,37 @@
             if (typeof snap.mpEnd === 'number' && snap.mpEnd > 0) STATE.ws3.loggedEnd = snap.mpEnd;
             if (typeof snap.proceduralScore === 'number') STATE.scores.procedural = snap.proceduralScore;
             if (typeof snap.safetyScore === 'number') STATE.scores.safety = snap.safetyScore;
+            if (STATE.ws2.t1Done) {
+              document.getElementById('t1-liquid')?.setAttribute('fill', '#F8FAFC');
+              document.getElementById('t1-ppt')?.setAttribute('opacity', '1');
+              const s1 = document.getElementById('t1-status-box');
+              if (s1) s1.innerHTML = '<strong>Positive:</strong> Orange Br₂ decolorized; white <em>p</em>-bromoacetanilide precipitate formed.';
+              document.getElementById('t1-badge')?.classList.remove('hidden');
+              document.getElementById('t1-check-box')?.classList.remove('hidden');
+            }
+            if (STATE.ws2.t2Done) {
+              document.getElementById('t2-liquid')?.setAttribute('fill', '#FEF08A');
+              const s2 = document.getElementById('t2-status-box');
+              if (s2) s2.innerHTML = '<strong>Negative for Phenol:</strong> Pale yellow tint only (no violet Fe(III) complex).';
+              document.getElementById('t2-badge')?.classList.remove('hidden');
+              document.getElementById('t2-check-box')?.classList.remove('hidden');
+            }
+            if (STATE.ws2.t3Done) {
+              document.getElementById('t3-check-box')?.classList.remove('hidden');
+              const s3 = document.getElementById('t3-status-box');
+              if (s3) s3.innerHTML = STATE.ws2.sampleIsCrude
+                ? '<strong>Positive (Crude Sample):</strong> Pungent phenyl isocyanide vapor detected from unreacted aniline impurity!'
+                : '<strong>Negative (Odorless):</strong> No foul phenyl isocyanide odor; pure acetanilide confirmed.';
+            }
+            if (STATE.ws2.t4Step === 3) {
+              document.getElementById('t4-liquid')?.setAttribute('d', 'M92.5,58 L92.5,106 A7.5,7.5 0 0,0 107.5,106 L107.5,58 Z');
+              document.getElementById('t4-liquid')?.setAttribute('fill', STATE.ws2.t4Overheated ? '#D97706' : '#FEF08A');
+              document.getElementById('t4-ppt')?.setAttribute('opacity', '1');
+              document.getElementById('t4-check-box')?.classList.remove('hidden');
+              const s4 = document.getElementById('t4-status-box');
+              if (s4) s4.innerHTML = '<strong>Positive:</strong> Pale-yellow <em>p</em>-nitroacetanilide precipitated upon cold H₂O quench.';
+            }
+            setLabMode(STATE.mode || 'guided');
             updateScoreDisplay();
             renderWS1();
             renderMpCurve();

@@ -3,58 +3,34 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#1E3A8A" />
+<meta name="theme-color" content="#0F172A" />
 <meta name="description" content="NU BS Pharmacy Virtual Lab — Experiment 6: Benzocaine Synthesis via Fischer Esterification with Liebig Water Condenser Reflux, pH Neutralization & Local Anesthetic SAR Explorer." />
 <link rel="manifest" href="/manifest.json" />
 <link rel="icon" type="image/svg+xml" href="/icon.svg" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <title>Experiment 6 — Synthesis of Benzocaine (Fischer Esterification) | NU BS Pharmacy Virtual Lab</title>
+<link rel="stylesheet" href="/lab-theme.css" />
 <link rel="stylesheet" href="/lab-core.css" />
 <style>
   :root {
     --nu-blue: #1E3A8A;
     --nu-blue-dark: #172554;
     --teal: #0F766E;
-    --bg: #F8FAFC;
+    --bg: #F4F7FA;
     --card: #FFFFFF;
     --ink: #0F172A;
     --muted: #475569;
     --border: #E2E8F0;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
   .hidden { display: none !important; }
-  .topbar {
-    background: linear-gradient(135deg, #172554 0%, #1E3A8A 62%, #0F766E 100%);
-    color: #fff; padding: 0.9rem 1.25rem; border-bottom: 3px solid #F59E0B;
-  }
-  .topbar-inner { max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
-  .brand-kicker { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 800; color: #FDE68A; }
-  .topbar h1 { margin: 2px 0 0; font-size: 1.15rem; font-weight: 800; }
-  .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-  .nav-pill {
-    display: inline-flex; align-items: center; padding: 0.42rem 0.8rem; border-radius: 999px;
-    font-size: 12px; font-weight: 700; text-decoration: none;
-    border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.12); color: #fff; cursor: pointer;
-  }
-  .nav-pill:hover { background: rgba(255,255,255,0.22); }
-  .nav-pill.active-mode { background: #F59E0B; color: #1E293B; border-color: #F59E0B; }
-
-  .container { max-width: 1280px; margin: 1rem auto 2.5rem; padding: 0 1rem; }
-  .hud-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.65rem; margin-bottom: 1rem; }
   .hud-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 0.65rem 0.85rem; }
   .hud-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 800; color: var(--muted); }
   .hud-val { font-size: 1.05rem; font-weight: 800; color: var(--ink); margin-top: 2px; font-variant-numeric: tabular-nums; }
   .hud-sub { font-size: 11px; color: var(--muted); }
 
-  .tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.6rem; }
-  .tab-btn { padding: 0.52rem 0.95rem; border-radius: 10px; border: 1px solid var(--border); background: #fff; color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer; }
-  .tab-btn.active { background: var(--nu-blue); color: #fff; border-color: var(--nu-blue); }
-
   .layout-2 { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); gap: 1rem; align-items: start; }
   @media (max-width: 960px) { .layout-2 { grid-template-columns: 1fr; } }
-  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1rem; box-shadow: 0 4px 16px rgba(15,23,42,0.04); }
-  .panel h2 { margin: 0 0 0.25rem; font-size: 1rem; font-weight: 800; color: var(--nu-blue-dark); }
   .panel-sub { font-size: 12.5px; color: var(--muted); margin: 0 0 0.85rem; }
 
   .bench-stage { background: linear-gradient(180deg, #F1F5F9 0%, #E2E8F0 100%); border: 1px solid #CBD5E1; border-radius: 14px; overflow: auto; padding: 0.5rem; }
@@ -63,23 +39,19 @@
   .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.5rem; margin-top: 0.85rem; }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
-    padding: 0.55rem 0.8rem; border-radius: 10px; border: 1px solid #CBD5E1; background: #fff;
-    color: var(--ink); font-size: 12.5px; font-weight: 700; cursor: pointer;
+    padding: 0.55rem 0.8rem; border-radius: 9px; border: 1px solid #CBD5E1; background: #fff;
+    color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer;
   }
   .btn:hover:not(:disabled) { background: #F8FAFC; border-color: #94A3B8; }
   .btn:disabled { opacity: 0.48; cursor: not-allowed; }
   .btn-primary { background: var(--teal); color: #fff; border-color: var(--teal); }
-  .btn-navy { background: var(--nu-blue); color: #fff; border-color: var(--nu-blue); }
+  .btn-navy { background: #1E293B; color: #fff; border-color: #1E293B; }
   .btn-warn { background: #FEF3C7; color: #92400E; border-color: #F59E0B; }
   .btn-done { background: #ECFDF5; color: #065F46; border-color: #10B981; }
 
   .step-list { display: flex; flex-direction: column; gap: 0.45rem; }
-  .step-item { display: flex; gap: 0.55rem; align-items: flex-start; padding: 0.55rem 0.65rem; border-radius: 10px; border: 1px solid var(--border); background: #F8FAFC; font-size: 12px; }
-  .step-item.done { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
-  .step-item.current { background: #EFF6FF; border-color: #93C5FD; color: #1E3A8A; font-weight: 700; }
+  .step-item { display: flex; gap: 0.55rem; align-items: flex-start; padding: 0.55rem 0.65rem; border-radius: 12px; border: 1px solid var(--border); background: #FFFFFF; font-size: 12px; }
   .step-num { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; background: #E2E8F0; color: #334155; }
-  .step-item.done .step-num { background: #10B981; color: #fff; }
-  .step-item.current .step-num { background: #1E3A8A; color: #fff; }
 
   .toast { margin-top: 0.75rem; padding: 0.65rem 0.8rem; border-radius: 10px; font-size: 12.5px; font-weight: 600; border: 1px solid #CBD5E1; background: #F8FAFC; color: #0F172A; }
   .toast.ok { background: #ECFDF5; border-color: #6EE7B7; color: #065F46; }
@@ -89,7 +61,7 @@
   .sar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; }
   .sar-card { border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem; background: #F8FAFC; cursor: pointer; text-align: left; }
   .sar-card.selected { border-color: var(--teal); background: #F0FDFA; box-shadow: 0 0 0 2px rgba(15,118,110,0.18); }
-  .sar-card h3 { margin: 0 0 0.25rem; font-size: 13.5px; font-weight: 800; color: var(--nu-blue-dark); }
+  .sar-card h3 { margin: 0 0 0.25rem; font-size: 13.5px; font-weight: 800; color: #0F172A; }
   .sar-tag { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 6px; background: #E0F2FE; color: #0369A1; margin-bottom: 0.4rem; }
 
   .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-bottom: 0.65rem; }
@@ -101,57 +73,99 @@
   .checksum-code { font-size: 1.05rem; font-weight: 800; color: #FDE68A; letter-spacing: 0.06em; }
 </style>
 </head>
-<body>
-<header class="topbar no-print">
-  <div class="topbar-inner">
-    <div>
-      <a href="index.html" class="nu-portal-kicker-link" title="Return to NU BS Pharmacy Virtual Lab Portal">← NU BS PHARMACY LAB PORTAL • DEPARTMENT OF PHARMACY</a>
-      <h1>Experiment 6: Synthesis of Benzocaine (Fischer Esterification &amp; Reflux)</h1>
+<body class="acet-shell">
+<header class="acet-header no-print">
+  <div class="acet-header-inner">
+    <div class="acet-top-row">
+      <div class="acet-brand">
+        <a href="index.html" class="acet-emblem" title="Back to NU BS Pharmacy Virtual Lab Portal">
+          <svg viewBox="0 0 64 64" aria-label="Pharmacy Bowl of Hygieia Emblem">
+            <circle cx="32" cy="32" r="28" fill="#065F46" stroke="#EAB308" stroke-width="3.2"/>
+            <path d="M27,13 H37 V27 H51 V37 H37 V51 H27 V37 H13 V27 H27 Z" fill="#10B981" fill-opacity="0.18"/>
+            <path d="M20,21 H44 C44,30 37.5,34 32,34 C26.5,34 20,30 20,21 Z" fill="#FACC15"/>
+            <rect x="30" y="33" width="4" height="13" rx="1.5" fill="#FACC15"/>
+            <path d="M23,49 H41 L38.5,45.5 H25.5 Z" fill="#FACC15"/>
+            <path d="M26,45 C22,42 23,37 32,36 C41,35 42,29 36,27 C31,25.5 29,21 33,17 C35,15 38,15.5 39,17.5" fill="none" stroke="#FEF9C3" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </a>
+        <div>
+          <div class="acet-kicker-row">
+            <a href="index.html" class="nu-portal-kicker-link" title="Return to NU BS Pharmacy Virtual Lab Portal">← NU BS PHARMACY LAB PORTAL • DEPARTMENT OF PHARMACY</a>
+            <span id="hud-locked-stamp" class="acet-stamp acet-stamp-emerald hidden">GRADED REPORT LOCKED ✓</span>
+          </div>
+          <h1 class="acet-title">Experiment 6: Synthesis of Benzocaine (Fischer Esterification &amp; Reflux)</h1>
+        </div>
+      </div>
+
+      <div class="acet-actions">
+        <div class="session-pill" title="Active randomized gravimetric dataset">
+          <span class="session-dot" aria-hidden="true"></span>
+          <span class="session-label">Session:</span>
+          <span id="hud-dataset" class="session-code">BNZ-201</span>
+          <button id="btn-new-dataset" type="button" class="session-reset-btn" title="Generate a fresh randomized sample dataset">↻ New Dataset</button>
+          <button id="btn-reset-lab" type="button" class="session-reset-btn" title="Reset Experiment 6 back to Step 1">↺ Reset</button>
+        </div>
+        <div class="mode-switch-group" role="group" aria-label="Laboratory Assessment Mode">
+          <button id="btn-mode-guided" type="button" class="mode-switch-btn active-mode">🧭 Guided Pre-Lab</button>
+          <button id="btn-mode-graded" type="button" class="mode-switch-btn">🎓 Graded Assessment</button>
+        </div>
+        <button id="btn-manual-drawer" type="button" class="acet-hdr-btn">📋 Outcomes &amp; Materials ▾</button>
+        <button id="btn-exp6-hdr-save" type="button" class="acet-hdr-save" title="Sync current lab progress and scores to your NU Firebase account">☁️ Save to Account</button>
+        <a id="lab-account-badge" href="index.html#create-account" class="acet-hdr-acct">👤 Create Account</a>
+      </div>
     </div>
-    <div class="top-actions">
-      <a href="index.html" class="nav-pill">← Portal</a>
-      <button id="btn-mode-guided" type="button" class="nav-pill active-mode">Guided Mode</button>
-      <button id="btn-mode-graded" type="button" class="nav-pill">Graded Mode</button>
-      <button id="btn-new-dataset" type="button" class="nav-pill">New Dataset</button>
-      <button id="btn-reset-lab" type="button" class="nav-pill">Reset Lab</button>
+
+    <!-- Collapsible Outcomes & Materials Drawer -->
+    <div id="manual-drawer" class="acet-drawer hidden">
+      <div class="acet-drawer-card">
+        <div class="acet-drawer-title">Learning Outcomes</div>
+        <ul>
+          <li>Synthesize ethyl <i>p</i>-aminobenzoate (Benzocaine) via H₂SO₄-catalyzed Fischer esterification under Liebig reflux.</li>
+          <li>Neutralize the anilinium salt with 10% Na₂CO₃ (pH 8–9) to precipitate insoluble Benzocaine free base.</li>
+          <li>Relate local anesthetic ester/amide structure-activity relationships (SAR) and verify melting point (88–90 °C).</li>
+        </ul>
+      </div>
+      <div class="acet-drawer-card">
+        <div class="acet-drawer-title">Reagents &amp; Apparatus</div>
+        <p><i>p</i>-Aminobenzoic acid (PABA, 1.20 g), absolute ethanol (15 mL), conc. H₂SO₄ (1.2 mL), boiling chips, 10% Na₂CO₃ solution, pH indicator strips; 100 mL round-bottom flask, Liebig condenser (bottom-in cooling water), electric heating mantle, Büchner funnel, MP apparatus.</p>
+      </div>
     </div>
+
+    <!-- Workstation Navigation Tabs + Right-Aligned Telemetry Pill -->
+    <div class="acet-tabs-bar">
+      <nav class="acet-tabs-scroll" aria-label="Simulator Workstations">
+        <button class="tab-btn acet-tab-btn active" data-tab="bench" type="button">I. Fischer Reflux &amp; Neutralization <span id="tab-badge-1" class="acet-tab-badge">0/8</span></button>
+        <button class="tab-btn acet-tab-btn" data-tab="sar" type="button">II. Local Anesthetic SAR &amp; MP <span id="tab-badge-2" class="acet-tab-badge">0/4</span></button>
+        <button class="tab-btn acet-tab-btn" data-tab="report" type="button">III. Digital Report &amp; Export <span id="tab-badge-3" class="acet-tab-badge">0%</span></button>
+      </nav>
+      <div class="acet-score-pill">
+        <span id="hud-mode-label" class="mode-lbl">Guided Pre-Lab</span>
+        <span class="timer-lbl">• ⏱ <span id="hud-timer">00:00</span></span>
+        <span>•</span>
+        <span>Procedural / Safety: <strong id="hud-scores">100% / 100%</strong></span>
+        <span>•</span>
+        <span>Progress: <strong id="hud-progress">0%</strong></span>
+      </div>
+    </div>
+  </div>
+  <div class="acet-progress-track">
+    <div id="global-progress-bar" class="acet-progress-fill" style="width: 0%;"></div>
   </div>
 </header>
 
 <main class="container">
-  <section class="hud-strip" aria-label="Experiment Telemetry">
-    <div class="hud-card">
-      <div class="hud-label">Assigned Dataset</div>
-      <div id="hud-dataset" class="hud-val mono">BNZ-201</div>
-      <div id="hud-student" class="hud-sub">Guest Session</div>
+  <section class="acet-telemetry-bar no-print" aria-label="Live Bench Telemetry">
+    <div class="acet-tele-group">
+      <span class="acet-tele-pill">🎯 <span id="hud-stage">Step 1: Charge RBF with PABA</span></span>
+      <span class="acet-tele-chip">Condenser: <strong id="hud-condenser">Water OFF · 24 °C</strong></span>
+      <span class="acet-tele-chip"><strong id="hud-ph">pH: Pending</strong></span>
+      <span class="acet-tele-chip">MP: <strong id="hud-mp">88–90 °C Ref</strong></span>
     </div>
-    <div class="hud-card">
-      <div class="hud-label">Lab Progress</div>
-      <div id="hud-progress" class="hud-val">0%</div>
-      <div id="hud-stage" class="hud-sub">Step 1: Charge RBF with PABA</div>
-    </div>
-    <div class="hud-card">
-      <div class="hud-label">Procedural / Safety</div>
-      <div id="hud-scores" class="hud-val">100% / 100%</div>
-      <div id="hud-deduct-count" class="hud-sub">0 deductions</div>
-    </div>
-    <div class="hud-card">
-      <div class="hud-label">Condenser &amp; Mantle</div>
-      <div id="hud-condenser" class="hud-val">Water OFF · 24 °C</div>
-      <div id="hud-ph" class="hud-sub">pH: Pending</div>
-    </div>
-    <div class="hud-card">
-      <div class="hud-label">MP &amp; Timer</div>
-      <div id="hud-mp" class="hud-val">88–90 °C Ref</div>
-      <div id="hud-timer" class="hud-sub mono">00:00</div>
+    <div class="acet-tele-group">
+      <span class="acet-tele-chip">Audit: <strong id="hud-deduct-count">0 deductions</strong></span>
+      <span class="acet-tele-chip">👤 <strong id="hud-student">Guest Session</strong></span>
     </div>
   </section>
-
-  <nav class="tabs no-print" aria-label="Simulator Workstations">
-    <button class="tab-btn active" data-tab="bench" type="button">1. Fischer Reflux &amp; Neutralization Bench</button>
-    <button class="tab-btn" data-tab="sar" type="button">2. Local Anesthetic SAR &amp; MP Check</button>
-    <button class="tab-btn" data-tab="report" type="button">3. Stoichiometry, Checksum &amp; Cloud Lock</button>
-  </nav>
 
   <!-- TAB 1: REFLUX BENCH -->
   <section id="tab-bench" class="tab-panel">
@@ -472,16 +486,24 @@
       neutralized: state.steps.neutralized,
       phChecked: state.steps.phChecked,
       filtered: state.steps.filtered,
+      sar_benzocaine: Boolean(state.sarViewed.benzocaine),
+      sar_procaine: Boolean(state.sarViewed.procaine),
+      sar_lidocaine: Boolean(state.sarViewed.lidocaine),
       mpDone: state.mpDone,
       calcVerified: state.calcVerified,
+      yieldPenalty: state.yieldPenalty || 0,
+      elapsedSeconds: state.elapsedSeconds || 0,
+      locked: Boolean(state.locked),
       proceduralScore: state.proceduralScore,
       safetyScore: state.safetyScore
     };
   }
-  function syncCloud(ev) {
-    if (!window.NULabSync) return;
+  async function syncCloud(ev) {
+    if (!window.NULabSync) {
+      return { ok: false, reason: 'not_loaded', message: 'Account sync module is still loading. Local progress is saved.' };
+    }
     const pct = computeProgress();
-    void window.NULabSync.saveLabProgress({
+    return window.NULabSync.saveLabProgress({
       experimentId: 'exp6_benzocaine',
       experimentTitle: 'Experiment 6 — Benzocaine Fischer Esterification',
       mode: state.mode,
@@ -497,13 +519,38 @@
       deductions: state.deductions.slice(0, 10),
       stateSnapshot: buildSnapshot()
     });
-    if (ev && !state.locked) {
-      // saveLabProgress already writes progress_saved to simulatorLogs
-    }
   }
   function setToast(id, msg, tone) {
     const el = document.getElementById(id);
     if (el) { el.textContent = msg; el.className = 'toast' + (tone ? ' ' + tone : ''); }
+  }
+  function showFloatingToast(msg, tone) {
+    let box = document.getElementById('acet-floating-toast');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'acet-floating-toast';
+      box.setAttribute('role', 'status');
+      box.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:80;max-width:360px;padding:10px 14px;border-radius:10px;font-size:12.5px;font-weight:700;box-shadow:0 10px 24px rgba(15,23,42,0.22);transition:opacity 0.2s;';
+      document.body.appendChild(box);
+    }
+    const colors = tone === 'ok'
+      ? 'background:#065F46;color:#FFFFFF;border:1px solid #10B981;'
+      : tone === 'err'
+        ? 'background:#991B1B;color:#FFFFFF;border:1px solid #F87171;'
+        : 'background:#92400E;color:#FFFFFF;border:1px solid #F59E0B;';
+    box.style.cssText = 'position:fixed;bottom:16px;right:16px;z-index:80;max-width:360px;padding:10px 14px;border-radius:10px;font-size:12.5px;font-weight:700;box-shadow:0 10px 24px rgba(15,23,42,0.22);' + colors;
+    box.textContent = msg;
+    clearTimeout(box._t);
+    box._t = setTimeout(() => { box.style.opacity = '0'; }, 4000);
+    box.style.opacity = '1';
+  }
+  function clearFormOnReset() {
+    ['inp-theo5', 'inp-pct5'].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ''; });
+    const tEl = document.getElementById('hud-timer');
+    if (tEl) tEl.textContent = '00:00';
+    setToast('bench-toast', 'Verify PPE first, then charge PABA + absolute ethanol + conc. H₂SO₄.', '');
+    setToast('sar-detail', 'Click a local anesthetic card above to compare ester vs amide SAR.', '');
+    setToast('report-toast', 'Isolate Benzocaine and enter your Theoretical & Percent Yield to verify.', '');
   }
 
   function renderAll() {
@@ -520,6 +567,18 @@
 
     document.getElementById('btn-mode-guided').classList.toggle('active-mode', state.mode === 'guided');
     document.getElementById('btn-mode-graded').classList.toggle('active-mode', state.mode === 'graded');
+    const gBar = document.getElementById('global-progress-bar');
+    if (gBar) gBar.style.width = `${pct}%`;
+    const mLbl = document.getElementById('hud-mode-label');
+    if (mLbl) mLbl.textContent = state.mode === 'graded' ? 'Graded Assessment' : 'Guided Pre-Lab';
+    const lStamp = document.getElementById('hud-locked-stamp');
+    if (lStamp) lStamp.classList.toggle('hidden', !state.locked);
+    const b1 = document.getElementById('tab-badge-1');
+    if (b1) b1.textContent = `${STEPS.filter((x) => state.steps[x.key]).length}/${STEPS.length}`;
+    const b2 = document.getElementById('tab-badge-2');
+    if (b2) b2.textContent = `${Object.values(state.sarViewed).filter(Boolean).length + (state.mpDone ? 1 : 0)}/4`;
+    const b3 = document.getElementById('tab-badge-3');
+    if (b3) b3.textContent = `${pct}%`;
 
     // SVG Apparatus Updates
     document.getElementById('svg-rbf-liquid').setAttribute('opacity', state.steps.charged ? '0.88' : '0.15');
@@ -542,6 +601,14 @@
     btnMap.forEach(([id, k]) => {
       const b = document.getElementById(id);
       if (b) { b.className = state.steps[k] ? 'btn btn-done' : 'btn'; b.disabled = state.locked; }
+    });
+    ['btn-run-mp5', 'btn-verify5'].forEach((id) => {
+      const b = document.getElementById(id);
+      if (b) b.disabled = state.locked;
+    });
+    ['inp-theo5', 'inp-pct5'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.readOnly = state.locked;
     });
 
     const firstOpen = STEPS.findIndex((x) => !state.steps[x.key]);
@@ -597,7 +664,7 @@
     state.steps.charged = true;
     setToast('bench-toast', `Charged RBF with ${state.pabaMass.toFixed(2)} g PABA, 15 mL absolute ethanol, and 1.0 mL conc. H₂SO₄.`, 'ok');
     if (window.NULabCore) window.NULabCore.playTone('ok');
-    renderAll(); syncCloud('charge_rbf');
+    renderAll(); void syncCloud('charge_rbf');
   };
   document.getElementById('b-chips').onclick = () => {
     if (state.steps.chips || state.locked) return;
@@ -630,7 +697,7 @@
     state.steps.refluxed = true;
     setToast('bench-toast', 'Steady 78 °C Fischer esterification reflux completed — clear condensate ring stabilized in lower third of condenser.', 'ok');
     if (window.NULabCore) window.NULabCore.playTone('ok');
-    renderAll(); syncCloud('reflux_done');
+    renderAll(); void syncCloud('reflux_done');
   };
   document.getElementById('b-cool').onclick = () => {
     if (state.steps.cooled || state.locked) return;
@@ -646,7 +713,7 @@
     state.steps.neutralized = true;
     setToast('bench-toast', 'Added 10% Na₂CO₃ dropwise — vigorous CO₂ effervescence subsided as insoluble white Benzocaine free base precipitated!', 'ok');
     if (window.NULabCore) window.NULabCore.playTone('ok');
-    renderAll(); syncCloud('neutralized');
+    renderAll(); void syncCloud('neutralized');
   };
   document.getElementById('b-ph').onclick = () => {
     if (state.steps.phChecked || state.locked) return;
@@ -663,14 +730,14 @@
     state.steps.filtered = true;
     setToast('bench-toast', `Isolated ${getActual().toFixed(3)} g dry white Benzocaine crystals via Büchner vacuum filtration.`, 'ok');
     if (window.NULabCore) window.NULabCore.playTone('ok');
-    renderAll(); syncCloud('filtered');
+    renderAll(); void syncCloud('filtered');
   };
 
   // SAR Cards & MP
   document.querySelectorAll('.sar-card').forEach((card) => {
     card.addEventListener('click', () => {
       const k = card.dataset.drug;
-      state.sarViewed[k] = true;
+      if (!state.locked) state.sarViewed[k] = true;
       document.getElementById('sar-detail').textContent = SAR_INFO[k] || '';
       document.getElementById('sar-detail').className = 'toast ok';
       if (window.NULabCore) window.NULabCore.playTone('click');
@@ -678,6 +745,7 @@
     });
   });
   document.getElementById('btn-run-mp5').onclick = () => {
+    if (state.locked) return;
     if (!state.steps.filtered) {
       const sd = document.getElementById('sar-detail');
       if (sd) { sd.textContent = 'Isolate Benzocaine on the Wet Bench tab first before measuring melting point.'; sd.className = 'toast warn'; }
@@ -689,11 +757,12 @@
     const ds = DATASETS[state.datasetIndex] || DATASETS[0];
     if (sd) { sd.textContent = `Melting Point Recorded: ${ds.mp[0]}–${ds.mp[1]} °C (matches USP Benzocaine 88–90 °C ✓).`; sd.className = 'toast ok'; }
     if (window.NULabCore) window.NULabCore.playTone('ok');
-    renderAll(); syncCloud('mp_done');
+    renderAll(); void syncCloud('mp_done');
   };
 
   // Calculations & Lock
   document.getElementById('btn-verify5').onclick = () => {
+    if (state.locked) return;
     if (!state.steps.filtered) { setToast('report-toast', 'Isolate Benzocaine before verifying stoichiometry.', 'warn'); return; }
     const rawTheo = (document.getElementById('inp-theo5').value || '').trim();
     const rawPct = (document.getElementById('inp-pct5').value || '').trim();
@@ -706,7 +775,7 @@
       state.calcVerified = true;
       setToast('report-toast', `Verified ✓ Theoretical Yield = ${tTheo.toFixed(2)} g, Percent Yield = ${tPct.toFixed(1)}%.`, 'ok');
       if (window.NULabCore) window.NULabCore.playTone('ok');
-      renderAll(); syncCloud('calc_ok');
+      renderAll(); void syncCloud('calc_ok');
     } else {
       addDeduction('procedural', 3, 'Submitted inaccurate Benzocaine stoichiometry calculation.');
       setToast('report-toast', 'Check math (-3%): (mass PABA / 137.14) × 165.19 = Theoretical Yield.', 'err');
@@ -714,7 +783,11 @@
     }
   };
   document.getElementById('btn-lock5').onclick = async () => {
+    if (state.locked) return;
     if (computeProgress() < 75) { setToast('report-toast', 'Reach at least 75% progress before locking.', 'warn'); return; }
+    const prevMode = state.mode;
+    state.mode = 'graded';
+    state.checksum = computeChecksum();
     if (window.NULabSync && window.NULabSync.lockGradedAttempt) {
       const res = await window.NULabSync.lockGradedAttempt({
         experimentId: 'exp6_benzocaine',
@@ -731,11 +804,13 @@
         stateSnapshot: buildSnapshot()
       });
       if (res && res.ok === false && res.reason !== 'not_signed_in' && res.reason !== 'offline_queued') {
+        state.mode = prevMode;
+        state.checksum = computeChecksum();
+        renderAll();
         setToast('report-toast', res.message || 'Could not lock graded attempt on server. Please retry.', 'err');
         return;
       }
     }
-    state.mode = 'graded';
     state.locked = true;
     renderAll();
     setToast('report-toast', `Graded submission locked! Official Verification Checksum: ${state.checksum}`, 'ok');
@@ -743,8 +818,39 @@
 
   document.getElementById('btn-mode-guided').onclick = () => { if (!state.locked) { state.mode = 'guided'; renderAll(); } };
   document.getElementById('btn-mode-graded').onclick = () => { if (!state.locked && (!labPolicy || labPolicy.gradedEnabled !== false)) { state.mode = 'graded'; renderAll(); } };
-  document.getElementById('btn-new-dataset').onclick = () => { if (state.steps.charged && !confirm('Start a new dataset? Current progress will reset.')) return; state = makeDefault(state.datasetIndex + 1); renderAll(); };
-  document.getElementById('btn-reset-lab').onclick = () => { if (!confirm('Reset Experiment 6?')) return; state = makeDefault(state.datasetIndex); renderAll(); };
+  document.getElementById('btn-new-dataset').onclick = () => {
+    if (state.steps.charged && !confirm('Start a new dataset? Current progress will reset.')) return;
+    state = makeDefault(state.datasetIndex + 1);
+    clearFormOnReset();
+    renderAll();
+  };
+  document.getElementById('btn-reset-lab').onclick = () => {
+    if (!confirm('Reset Experiment 6?')) return;
+    state = makeDefault(state.datasetIndex);
+    clearFormOnReset();
+    renderAll();
+  };
+  document.getElementById('btn-manual-drawer').onclick = () => {
+    const d = document.getElementById('manual-drawer');
+    if (d) d.classList.toggle('hidden');
+  };
+  document.getElementById('btn-exp6-hdr-save').onclick = async () => {
+    const btn = document.getElementById('btn-exp6-hdr-save');
+    if (btn) { btn.disabled = true; btn.textContent = '☁️ Saving...'; }
+    try {
+      const res = await syncCloud('manual_save');
+      if (res && res.ok) {
+        showFloatingToast(res.message || '☁️ Lab progress synced to your NU Firebase account.', 'ok');
+        if (window.NULabCore) window.NULabCore.playTone('ok');
+      } else {
+        showFloatingToast((res && res.message) || 'Sign in on the NU Lab Portal to sync progress (local backup saved).', 'warn');
+      }
+    } catch (_) {
+      showFloatingToast('Could not sync to Firebase right now. Local progress remains saved.', 'warn');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '☁️ Save to Account'; }
+    }
+  };
   document.getElementById('btn-print-inline').onclick = () => { if (suiteApi) suiteApi.printReport(); else window.print(); };
 
   setInterval(() => {
@@ -797,15 +903,30 @@
           state.datasetCode = ds.code; state.pabaMass = ds.pabaMass;
           state.mode = snap.mode === 'graded' ? 'graded' : 'guided';
           STEPS.forEach((x) => { if (typeof snap[x.key] === 'boolean') state.steps[x.key] = snap[x.key]; });
+          if (typeof snap.sar_benzocaine === 'boolean') state.sarViewed.benzocaine = snap.sar_benzocaine;
+          if (typeof snap.sar_procaine === 'boolean') state.sarViewed.procaine = snap.sar_procaine;
+          if (typeof snap.sar_lidocaine === 'boolean') state.sarViewed.lidocaine = snap.sar_lidocaine;
           state.mpDone = !!snap.mpDone;
           state.calcVerified = !!snap.calcVerified;
+          if (typeof snap.yieldPenalty === 'number') state.yieldPenalty = snap.yieldPenalty;
+          if (typeof snap.elapsedSeconds === 'number') state.elapsedSeconds = snap.elapsedSeconds;
+          if (typeof snap.locked === 'boolean') state.locked = snap.locked;
           if (typeof snap.proceduralScore === 'number') state.proceduralScore = snap.proceduralScore;
           if (typeof snap.safetyScore === 'number') state.safetyScore = snap.safetyScore;
           renderAll();
         },
         onPolicyLoaded: (cfg) => { labPolicy = cfg; renderAll(); },
-        notify: (msg, tone) => setToast('bench-toast', msg, tone),
-        getPrintMeta: () => ({ datasetCode: state.datasetCode, checksum: state.checksum, mode: state.mode, proceduralScore: state.proceduralScore, safetyScore: state.safetyScore })
+        notify: (msg, tone) => showFloatingToast(msg, tone),
+        getPrintMeta: () => ({
+          datasetCode: state.datasetCode,
+          checksum: state.checksum,
+          mode: state.mode,
+          proceduralScore: state.proceduralScore,
+          safetyScore: state.safetyScore,
+          studentName: (document.getElementById('rep-name')?.value || '').trim(),
+          studentNumber: (document.getElementById('rep-student-number')?.value || '').trim(),
+          courseSection: (document.getElementById('rep-section')?.value || '').trim()
+        })
       });
     }
     let exp6OpenLogged = false;

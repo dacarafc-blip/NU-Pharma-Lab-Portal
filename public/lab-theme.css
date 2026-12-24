@@ -101,22 +101,68 @@ body.nu-high-contrast .lab-card,
 body.nu-high-contrast .nulab-suite-bar,
 body.nu-high-contrast .nulab-modal-card,
 body.nu-high-contrast .nu-progress-strip,
-body.nu-high-contrast .nu-surface-card {
+body.nu-high-contrast .nu-surface-card,
+body.nu-high-contrast .modal-card,
+body.nu-high-contrast .info-panel,
+body.nu-high-contrast .acct-panel,
+body.nu-high-contrast .admin-stat,
+body.nu-high-contrast .attempt-row,
+body.nu-high-contrast .nulab-question-card,
+body.nu-high-contrast .nulab-waste-item,
+body.nu-high-contrast .nulab-check-card,
+body.nu-high-contrast .nulab-policy-bar {
   background: #0F172A !important;
   color: #F8FAFC !important;
   border-color: #334155 !important;
+}
+body.nu-high-contrast .nulab-rationale-box,
+body.nu-high-contrast .nulab-option-btn,
+body.nu-high-contrast .sds-table th,
+body.nu-high-contrast .nulab-mw-table th {
+  background: #1E293B !important;
+  color: #F8FAFC !important;
+  border-color: #475569 !important;
+}
+body.nu-high-contrast .nulab-check-card.checked,
+body.nu-high-contrast .nulab-waste-item.is-ok,
+body.nu-high-contrast .nulab-option-btn.opt-correct {
+  background: #064E3B !important;
+  border-color: #10B981 !important;
+  color: #ECFDF5 !important;
+}
+body.nu-high-contrast .nulab-option-btn.opt-wrong {
+  background: #7F1D1D !important;
+  border-color: #F87171 !important;
+  color: #FEF2F2 !important;
 }
 body.nu-high-contrast .exp-title,
 body.nu-high-contrast h1,
 body.nu-high-contrast h2,
 body.nu-high-contrast h3,
-body.nu-high-contrast strong {
+body.nu-high-contrast h4,
+body.nu-high-contrast strong,
+body.nu-high-contrast .nulab-question-title,
+body.nu-high-contrast .nulab-score-row,
+body.nu-high-contrast .admin-stat .val,
+body.nu-high-contrast .modal-head h3,
+body.nu-high-contrast .nulab-modal-head h3,
+body.nu-high-contrast #exp-empty-state h4 {
   color: #F8FAFC !important;
 }
 body.nu-high-contrast .exp-desc,
 body.nu-high-contrast .course-label,
-body.nu-high-contrast p {
+body.nu-high-contrast p,
+body.nu-high-contrast .nulab-muted-note,
+body.nu-high-contrast .nulab-calc-row label,
+body.nu-high-contrast .info-panel li,
+body.nu-high-contrast .modal-card label,
+body.nu-high-contrast .modal-card td,
+body.nu-high-contrast .nulab-mw-table td,
+body.nu-high-contrast .admin-stat .lbl {
   color: #CBD5E1 !important;
+}
+body.nu-high-contrast .nulab-kicker {
+  color: #5EEAD4 !important;
 }
 body.nu-high-contrast .btn-outline,
 body.nu-high-contrast .nulab-btn {
@@ -124,12 +170,41 @@ body.nu-high-contrast .nulab-btn {
   color: #F8FAFC !important;
   border-color: #475569 !important;
 }
+body.nu-high-contrast .nulab-btn-done {
+  background: #064E3B !important;
+  border-color: #10B981 !important;
+  color: #ECFDF5 !important;
+}
+body.nu-high-contrast .nulab-btn-warn {
+  background: #78350F !important;
+  border-color: #F59E0B !important;
+  color: #FEF3C7 !important;
+}
+body.nu-high-contrast .nulab-btn-primary {
+  background: #0F766E !important;
+  border-color: #14B8A6 !important;
+  color: #FFFFFF !important;
+}
 body.nu-high-contrast input,
 body.nu-high-contrast select,
 body.nu-high-contrast textarea {
   background: #1E293B !important;
   color: #F8FAFC !important;
   border-color: #475569 !important;
+}
+
+/* Shared Tailwind-compatible utility classes used across Experiments 1, 4, 5 */
+.bg-black\/25 { background-color: rgba(0, 0, 0, 0.25); }
+.min-h-screen { min-height: 100vh; }
+.mb-2\.5 { margin-bottom: 0.625rem; }
+.px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+.pb-2 { padding-bottom: 0.5rem; }
+.py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+.space-y-0\.5 > * + * { margin-top: 0.125rem; }
+@media (min-width: 640px) {
+  .sm\:gap-2 { gap: 0.5rem !important; }
+  .sm\:text-lg { font-size: 1.125rem !important; line-height: 1.75rem !important; }
+  .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 }
 
 /* Color-blind safe assay badges revealed in body.cb-safe */
@@ -146,3 +221,529 @@ body.nu-high-contrast textarea {
 body.cb-safe .cb-assay-badge {
   display: inline-block;
 }
+
+/* ==========================================================================
+   Acetanilide Synthesis Unified UI Shell (Shared across Experiments 1–7)
+   ========================================================================== */
+body.acet-shell {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #F4F7FA;
+  color: #0F172A;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Sticky Dark-Navy HUD Header (exact Exp 3 Acetanilide aesthetic) */
+.acet-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: #0F172A;
+  color: #FFFFFF;
+  border-bottom: 1px solid #1E293B;
+}
+.acet-header-inner {
+  max-width: 96rem;
+  margin: 0 auto;
+  padding: 0.625rem 1.25rem;
+}
+.acet-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.625rem;
+}
+.acet-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+.acet-emblem {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.75rem;
+  background: #020617;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  flex-shrink: 0;
+  text-decoration: none;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.acet-emblem:hover {
+  transform: translateY(-1px);
+  border-color: rgba(94, 234, 212, 0.85);
+}
+.acet-emblem svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.acet-kicker-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.acet-kicker-row .nu-portal-kicker-link {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #5EEAD4;
+}
+.acet-stamp {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+}
+.acet-stamp-amber { background: #D97706; }
+.acet-stamp-emerald { background: #047857; }
+.acet-title {
+  margin: 1px 0 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.25;
+}
+.acet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+/* High-Contrast Session Pill + Reset/New Dataset (exact Exp 3 match) */
+.acet-header .session-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 5px 4px 10px;
+  border-radius: 10px;
+  background: #0B1120;
+  border: 1px solid #334155;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  color: #E2E8F0;
+}
+.acet-header .session-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #34D399;
+  box-shadow: 0 0 6px rgba(52, 211, 153, 0.75);
+  flex-shrink: 0;
+}
+.acet-header .session-label {
+  color: #94A3B8;
+  font-weight: 500;
+}
+.acet-header .session-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+  color: #5EEAD4;
+}
+.acet-header .session-reset-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  min-height: 28px;
+  border-radius: 7px;
+  background: #1E293B;
+  border: 1px solid #475569;
+  color: #E2E8F0;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.acet-header .session-reset-btn:hover {
+  background: #334155;
+  border-color: #5EEAD4;
+  color: #FFFFFF;
+}
+
+/* Segmented Mode Switcher (supports both .active-guided/.active-graded and .active-mode) */
+.acet-header .mode-switch-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #0B1120;
+  border: 1px solid #334155;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+.acet-header .mode-switch-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  min-height: 30px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94A3B8;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: nowrap;
+}
+.acet-header .mode-switch-btn:hover:not(.active-guided):not(.active-graded):not(.active-mode) {
+  background: rgba(255, 255, 255, 0.08);
+  color: #F8FAFC;
+}
+.acet-header .mode-switch-btn.active-guided,
+.acet-header #btn-mode-guided.active-mode {
+  background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
+  color: #FFFFFF;
+  border-color: rgba(94, 234, 212, 0.45);
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.4);
+}
+.acet-header .mode-switch-btn.active-graded,
+.acet-header #btn-mode-graded.active-mode {
+  background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
+  color: #FFFFFF;
+  border-color: rgba(253, 224, 71, 0.45);
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.4);
+}
+
+/* Header Action Buttons — shared across ALL 7 experiments */
+.acet-hdr-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #1E293B;
+  border: 1px solid #334155;
+  color: #E2E8F0;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+.acet-hdr-btn:hover {
+  background: #334155;
+  color: #FFFFFF;
+}
+.acet-hdr-btn-teal {
+  color: #99F6E4;
+}
+.acet-hdr-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #0F766E;
+  border: 1px solid rgba(20, 184, 166, 0.55);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+}
+.acet-hdr-save:hover {
+  background: #0D9488;
+  border-color: #2DD4BF;
+}
+.acet-hdr-acct {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #1E293B;
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  color: #FDE68A;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+}
+.acet-hdr-acct:hover {
+  background: #334155;
+  border-color: rgba(251, 191, 36, 0.72);
+  color: #FEF3C7;
+}
+
+/* Collapsible Outcomes & Materials Drawer */
+.acet-drawer {
+  margin-top: 0.625rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid #1E293B;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  font-size: 12px;
+  color: #CBD5E1;
+}
+@media (max-width: 768px) {
+  .acet-drawer { grid-template-columns: 1fr; }
+}
+.acet-drawer-card {
+  background: rgba(30, 41, 59, 0.72);
+  border: 1px solid rgba(51, 65, 85, 0.85);
+  border-radius: 12px;
+  padding: 0.75rem;
+}
+.acet-drawer-title {
+  font-weight: 700;
+  color: #5EEAD4;
+  margin-bottom: 0.3rem;
+}
+.acet-drawer-card ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.acet-drawer-card p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* Workstation Navigation Tabs Row + Right-Aligned Amber Telemetry Pill */
+.acet-tabs-bar {
+  margin-top: 0.625rem;
+  padding-bottom: 0.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.acet-tabs-scroll {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-x: auto;
+  max-width: 100%;
+}
+.acet-header .tab-btn,
+.acet-tab-btn {
+  padding: 8px 13px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #CBD5E1;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: all 0.16s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.acet-header .tab-btn:hover:not(.tab-locked),
+.acet-tab-btn:hover:not(.tab-locked) {
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+}
+.acet-header .tab-btn.active,
+.acet-tab-btn.active {
+  background: #0D9488;
+  color: #FFFFFF;
+  border-color: #2DD4BF;
+  box-shadow: 0 2px 10px rgba(13, 148, 136, 0.35);
+}
+.acet-tab-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.26);
+  color: inherit;
+}
+.acet-score-pill {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: rgba(69, 26, 3, 0.8);
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  font-size: 11px;
+  font-weight: 600;
+  color: #FEF3C7;
+}
+.acet-score-pill .mode-lbl { color: #FCD34D; font-weight: 700; }
+.acet-score-pill .timer-lbl {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #5EEAD4;
+  font-weight: 700;
+}
+
+/* Flush 4px Teal Global Progress Bar */
+.acet-progress-track {
+  width: 100%;
+  height: 4px;
+  background: #1E293B;
+}
+.acet-progress-fill {
+  height: 100%;
+  background: #2DD4BF;
+  transition: width 0.3s ease;
+}
+
+/* Compact Live Bench Telemetry Strip inside Main Workspace (Exp 2, 6, 7) */
+body.acet-shell .container {
+  max-width: 96rem;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 2.25rem;
+  flex: 1;
+}
+.acet-telemetry-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 0.55rem 0.9rem;
+  margin-bottom: 0.9rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  font-size: 12px;
+}
+.acet-tele-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+}
+.acet-tele-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #475569;
+  font-weight: 600;
+}
+.acet-tele-chip strong {
+  color: #0F172A;
+  font-weight: 700;
+}
+.acet-tele-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  background: #F0FDFA;
+  border: 1px solid #99F6E4;
+  color: #0F766E;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+/* Crisp Acetanilide Lab-Card Surface Styling for Exp 2, 6, 7 */
+body.acet-shell .panel {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+body.acet-shell .panel h2 {
+  margin: 0 0 0.25rem;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #0F172A;
+}
+body.acet-shell .btn {
+  min-height: 36px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+}
+body.acet-shell .btn-primary {
+  background: #0F766E;
+  border-color: #0F766E;
+  color: #FFFFFF;
+}
+body.acet-shell .btn-primary:hover:not(:disabled) {
+  background: #115E59;
+  border-color: #115E59;
+}
+body.acet-shell .btn-navy {
+  background: #1E293B;
+  border-color: #1E293B;
+  color: #FFFFFF;
+}
+body.acet-shell .btn-navy:hover:not(:disabled) {
+  background: #0F172A;
+  border-color: #0F172A;
+}
+body.acet-shell .step-item {
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #FFFFFF;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+body.acet-shell .step-item.current {
+  border-color: #0D9488;
+  background: #F0FDFA;
+  color: #0F172A;
+}
+body.acet-shell .step-item.current .step-num {
+  background: #0D9488;
+  color: #FFFFFF;
+}
+body.acet-shell .step-item.done {
+  border-color: #BBF7D0;
+  background: #F8FAFC;
+  color: #065F46;
+}
+body.acet-shell .step-item.done .step-num {
+  background: #10B981;
+  color: #FFFFFF;
+}
+
+/* High-Contrast Dark Mode compatibility for Acetanilide Shell */
+body.nu-high-contrast .panel,
+body.nu-high-contrast .acet-telemetry-bar,
+body.nu-high-contrast .step-item,
+body.nu-high-contrast .tube-card,
+body.nu-high-contrast .sar-card,
+body.nu-high-contrast .pathway-card {
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+  border-color: #334155 !important;
+}
+body.nu-high-contrast .acet-tele-chip { color: #CBD5E1 !important; }
+body.nu-high-contrast .acet-tele-chip strong { color: #F8FAFC !important; }
+
+@media print {
+  .no-print { display: none !important; }
+}
+

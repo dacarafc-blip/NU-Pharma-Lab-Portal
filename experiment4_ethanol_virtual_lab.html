@@ -8,6 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="/icon.svg" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <title>Experiment 4: Ethanol Synthesis via Sucrose Fermentation — NU BS Pharmacy</title>
+  <link rel="stylesheet" href="/lab-theme.css" />
   <link rel="stylesheet" href="/lab-core.css" />
   <style>
     * { box-sizing: border-box; }
@@ -347,9 +348,10 @@
       white-space: nowrap;
     }
     .tab-btn.active {
-      background: #0284C7;
+      background: #0D9488;
       color: #FFFFFF;
-      border-color: #38BDF8;
+      border-color: #2DD4BF;
+      box-shadow: 0 2px 10px rgba(13, 148, 136, 0.35);
     }
     .tab-btn.tab-locked {
       opacity: 0.48;
@@ -551,6 +553,8 @@
           <button type="button" onclick="openModal('modal-pathways')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-teal-200">🧬 Pathways</button>
           <button type="button" onclick="toggleManualDrawer()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">📋 Outcomes &amp; Materials ▾</button>
           <button id="btn-audio-toggle" type="button" onclick="toggleAudio()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-teal-200" title="Toggle Sound Effects">🔊</button>
+          <button id="btn-exp4-hdr-save" type="button" onclick="syncExp4ToCloud(false)" class="acet-hdr-save" title="Sync current lab progress and scores to your NU Firebase account">☁️ Save to Account</button>
+          <a id="lab-account-badge" href="index.html#create-account" class="acet-hdr-acct">👤 Create Account</a>
         </div>
       </div>
 
@@ -2831,6 +2835,14 @@
 
     function requestModeSwitch(target) {
       if (STATE.mode === target) return;
+      if (STATE.gradedFinalized) {
+        showToast('Graded submission is finalized and locked. Start a New Dataset to practice again.', 'warn');
+        return;
+      }
+      if (target === 'graded' && window.exp4Policy && window.exp4Policy.gradedEnabled === false) {
+        showToast('Graded Assessment Mode is currently paused by your instructor.', 'warn');
+        return;
+      }
       if (target === 'graded') openModal('modal-start-graded');
       else if (target === 'guided' && STATE.mode === 'graded') openModal('modal-exit-graded');
       else setLabMode(target);
@@ -3242,7 +3254,9 @@
                 playTone('alert');
                 showToast('<strong>Thermal Kill (-15%):</strong> 70 °C broth denatured <em>S. cerevisiae</em> enzymes! Cool to 32 °C &amp; re-pitch yeast.', 'error');
               } else {
+                const wasKilled = Boolean(m.yeastKilled);
                 m.yeastKilled = false;
+                if (wasKilled || m.fermented) { m.fermented = false; m.day = 0; }
                 playTone('beep');
                 logAudit(`Pitched 8.0 g baker's yeast into ${m.brothTemp} °C sucrose-Pasteur broth.`);
                 showToast(`🥄 Scooped <strong>8.0 g baker's yeast</strong> granules into ${m.brothTemp} °C broth — shake vigorously next!`, 'ok');
@@ -3362,7 +3376,7 @@
 
       const btnH2o = document.getElementById('btn-m1-h2o');
       if (btnH2o) btnH2o.textContent = `💧 Measure 175 mL H₂O (${m.waterCount}/2)`;
-      document.getElementById('btn-m1-repitch')?.classList.toggle('hidden', !(m.yeastKilled && STATE.mode === 'guided'));
+      document.getElementById('btn-m1-repitch')?.classList.toggle('hidden', !m.yeastKilled);
 
       const mound = document.getElementById('ws1-sucrose-mound');
       if (mound && !ws1Busy) mound.setAttribute('opacity', (m.sucroseAdded && !m.shaken) ? '0.95' : '0');
@@ -4178,11 +4192,12 @@
         ? 'locked'
         : (m.progressPercent >= 95 ? 'completed' : 'in_progress');
       const elapsedSeconds = Math.max(0, GRADED_LIMIT_SEC - Math.round(STATE.gradedRemainingSec ?? GRADED_LIMIT_SEC));
-      const btn = document.getElementById('btn-exp4-cloud-save');
-      if (btn) { btn.disabled = true; btn.textContent = '☁️ Saving...'; }
+      const saveBtns = ['btn-exp4-cloud-save', 'btn-exp4-hdr-save']
+        .map(id => document.getElementById(id))
+        .filter(Boolean);
+      saveBtns.forEach(b => { b.disabled = true; b.textContent = '☁️ Saving...'; });
       try {
         const res = await window.NULabSync.saveLabProgress({
-          attemptId: datasetCode,
           experimentId: 'exp4_ethanol',
           experimentTitle: 'Experiment 4: Ethanol Synthesis via Sucrose Fermentation',
           mode: STATE.mode === 'graded' ? 'graded' : 'guided',
@@ -4216,6 +4231,7 @@
             saltedOut: Boolean(STATE.m2.saltedOut),
             potLoaded: Boolean(STATE.m2.potLoaded),
             fractionCut: Boolean(STATE.m2.fractionCut),
+            distVol: Number(STATE.m2.distVol || 0),
             hydrometerDone: Boolean(STATE.m2.hydrometerDone),
             t1Done: Boolean(STATE.tests.t1Ethanol && STATE.tests.t1Kmn && STATE.tests.t1Cr),
             t2Done: Boolean(STATE.tests.t2Done),
@@ -4233,7 +4249,7 @@
         console.error('Exp 4 cloud sync error:', err);
         showToast('Could not sync to Firebase right now. Local progress remains saved.', 'warn');
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '☁️ Save to Account'; }
+        saveBtns.forEach(b => { b.disabled = false; b.textContent = '☁️ Save to Account'; });
       }
     }
 
@@ -4282,9 +4298,12 @@
           benchSvgSelector: '#ws1-svg',
           onPolicyLoaded: (cfg) => {
             window.exp4Policy = cfg;
-            if (cfg && cfg.gradedEnabled === false) {
-              const gBtn = document.getElementById('btn-mode-graded');
-              if (gBtn) gBtn.setAttribute('title', 'Graded Mode is currently paused by instructor.');
+            const gBtn = document.getElementById('btn-mode-graded');
+            if (gBtn && cfg) {
+              const paused = cfg.gradedEnabled === false;
+              gBtn.disabled = paused;
+              if (paused) gBtn.setAttribute('title', 'Graded Mode is currently paused by instructor.');
+              else gBtn.removeAttribute('title');
             }
           },
           sdsSummary: 'Ethanol (GHS02 highly flammable — extinguish ignition sources near distillate). Methanol (GHS02/GHS06/GHS08 optic nerve toxicity). Acidified K₂Cr₂O₇/H₂SO₄ (GHS05/GHS06/GHS08/GHS09 oxidizer & Cr(VI) hazard). Ba(OH)₂, KMnO₄, I₂/KI & 10% NaOH (corrosive/irritant).',
@@ -4320,6 +4339,7 @@
           },
           applyCloudSnapshot: (snap) => {
             if (typeof snap.activeTab === 'number') STATE.activeTab = snap.activeTab;
+            if (snap.mode === 'guided' || snap.mode === 'graded') STATE.mode = snap.mode;
             if (typeof snap.sucroseAdded === 'boolean') STATE.m1.sucroseAdded = snap.sucroseAdded;
             if (typeof snap.waterCount === 'number') STATE.m1.waterCount = snap.waterCount;
             if (typeof snap.saltAdded === 'boolean') STATE.m1.saltAdded = snap.saltAdded;
@@ -4337,6 +4357,12 @@
             }
             if (typeof snap.potLoaded === 'boolean') STATE.m2.potLoaded = snap.potLoaded;
             if (typeof snap.fractionCut === 'boolean') STATE.m2.fractionCut = snap.fractionCut;
+            if (typeof snap.distVol === 'number' && snap.distVol > 0) {
+              STATE.m2.distVol = snap.distVol;
+            } else if (STATE.m2.fractionCut && (!STATE.m2.distVol || STATE.m2.distVol <= 0)) {
+              const theoMass = (STATE.session.sucroseMass / 342.30) * 4 * 46.07;
+              STATE.m2.distVol = Number(((theoMass * STATE.session.baseEff) / (0.822 * 0.862)).toFixed(1));
+            }
             if (typeof snap.hydrometerDone === 'boolean') {
               STATE.m2.hydrometerDone = snap.hydrometerDone;
               if (snap.hydrometerDone && STATE.m2.density === null) {
@@ -4371,6 +4397,7 @@
             }
             if (typeof snap.proceduralScore === 'number') STATE.scores.procedural = snap.proceduralScore;
             if (typeof snap.safetyScore === 'number') STATE.scores.safety = snap.safetyScore;
+            setLabMode(STATE.mode || 'guided');
             renderAll();
             switchTab(STATE.activeTab || 1);
             saveState();
@@ -4400,6 +4427,8 @@
         document.getElementById('receipt-timestamp').textContent = STATE.gradedFinalizedAt || '—';
         document.getElementById('receipt-checksum').textContent = computeChecksum();
         document.getElementById('receipt-duration').textContent = formatDuration(STATE.gradedRemainingSec);
+        const riEl = document.getElementById('receipt-integrity');
+        if (riEl) riEl.textContent = STATE.guidedAccessedInGraded ? 'Guided Mode Accessed Mid-Attempt' : 'Clean Independent Attempt ✓';
       }
       renderAll();
       switchTab(STATE.activeTab || 1);
